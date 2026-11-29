@@ -70,6 +70,42 @@ class RunMetadata:
     repeats: int
 
 
+def write_classification_report(
+    *,
+    metadata: RunMetadata,
+    metrics: Mapping[str, object],
+    cases: Sequence[Mapping[str, object]],
+    reports_dir: Path,
+) -> tuple[Path, Path]:
+    """分類の run の結果を、Markdown と JSON のレポートに書き出す。
+
+    本文は `render_classification_markdown` で、metrics から作る。JSON に書く metrics と
+    同じ値から本文を作り、2 つのレポートの中身が食い違わないようにするため。
+    分類の型 (`ClassificationRunResult`) は受け取らない。report が分類の module を
+    import せずに済み、互いに import し合わないようにするため。
+
+    Args:
+        metadata: run の条件。suite は classification。
+        metrics: `run_classification` が集計した指標。
+        cases: 予測ごとの結果。呼び出し側が `asdict(prediction)` の list にして渡す。
+        reports_dir: レポートを置く directory。無ければ作る。
+
+    Returns:
+        書き出した Markdown と JSON のパス。
+
+    Raises:
+        ValueError: label が、ファイル名に使えない文字を含むとき。
+    """
+
+    return write_report(
+        metadata=metadata,
+        metrics=metrics,
+        cases=cases,
+        markdown=render_classification_markdown(metadata, metrics),
+        reports_dir=reports_dir,
+    )
+
+
 def write_report(
     *,
     metadata: RunMetadata,
@@ -259,10 +295,7 @@ def report_paths(
         ValueError: label が、ファイル名に使えない文字を含むとき。
     """
 
-    if not _LABEL_PATTERN.fullmatch(label):
-        raise ValueError(
-            f"label must use only lowercase letters, digits, '.', '_' and '-', got {label!r}"
-        )
+    validate_label(label)
 
     stem = f"{started_at.date().isoformat()}-{suite}-{label}"
     run_number = 1
@@ -273,6 +306,30 @@ def report_paths(
         if not md_path.exists() and not json_path.exists():
             return (md_path, json_path)
         run_number += 1
+
+
+def validate_label(label: str) -> None:
+    """label がレポートのファイル名に使える形か確かめる。
+
+    label はそのままファイル名の一部になる。`/` や `..` が入るとレポートの置き場所の外に
+    書けてしまい、大文字や空白は OS によって扱いが変わる。そのため英小文字、数字、
+    `.`、`_`、`-` だけを許す。先頭は英小文字か数字に限る。`-` で始まると CLI の
+    option に見え、`.` で始まると隠しファイルになるため。
+
+    規則を 1 か所にまとめるために public にしている。report_paths と、CLI の引数の
+    確認の両方から呼ぶ。
+
+    Args:
+        label: run の名前。
+
+    Raises:
+        ValueError: label が規則に合わないとき。
+    """
+
+    if not _LABEL_PATTERN.fullmatch(label):
+        raise ValueError(
+            f"label must use only lowercase letters, digits, '.', '_' and '-', got {label!r}"
+        )
 
 
 def _metadata_section(metadata: RunMetadata) -> str:

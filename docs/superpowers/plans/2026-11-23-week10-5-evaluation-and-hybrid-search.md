@@ -260,7 +260,7 @@ def test_mean_and_std() -> None:
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_metrics.py -v`
 Expected: FAIL(`ModuleNotFoundError: hibi.evals.metrics`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **evals**(`evals/metrics.py`、純粋関数)
 
@@ -269,12 +269,12 @@ Expected: FAIL(`ModuleNotFoundError: hibi.evals.metrics`)
 - `percentile`: 昇順に並べ、`max(1, ceil(q * n / 100))` 番目(1 始まり)。下限を 1 にするのは、q = 0 で 0 番目になり、`[-1]` が黙って最大値を返すのを防ぐため。`q * n / 100` の順にするのは、整数のまま掛けてから割るため
 - `mean_and_std`: `statistics.mean` と `statistics.stdev`
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_metrics.py -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add apps/api/src/hibi/evals/metrics.py apps/api/tests/test_eval_metrics.py
@@ -309,7 +309,7 @@ git commit -m "feat(evals): add classification and retrieval metrics"
   - `render_classification_markdown(metadata: RunMetadata, result: ClassificationRunResult) -> str`
   - `hibi.evals.__main__.main(argv: Sequence[str] | None = None) -> int` — 0: 完了、2: 引数・評価データ・キーの不備、130: 中断
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/test_eval_report.py`
 
@@ -375,12 +375,12 @@ def test_main_requires_a_jev_key(tmp_path, monkeypatch) -> None: ...
     # HIBI_JEV_API_KEY が空で --classifier jev → 2、何も呼ばない
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_report.py apps/api/tests/test_eval_classification.py -v`
 Expected: FAIL(`ModuleNotFoundError`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **ai**(`ai/usage.py`)
 
@@ -411,7 +411,7 @@ eval-classification *args:
     cd apps/api && uv run python -m hibi.evals classification {{args}}
 ```
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_report.py apps/api/tests/test_eval_classification.py -v`、`ruff check`、`ruff format --check`、`ty check apps/api/src`
 Expected: PASS
