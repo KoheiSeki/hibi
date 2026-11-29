@@ -1,6 +1,6 @@
 # 現状アーキテクチャ(Week 10 時点)
 
-Week 10 までに実装した Hibi の構成をまとめる。方針は [01-architecture.md](./01-architecture.md)、週ごとの詳細は各週の文書にある。この文書は「いま何が動いているか」の地図で、方針の正本ではない。図は `docs/architecture/hibi-architecture.pptx`(Keynote 版は `architecture.key`)と同じ内容。
+Week 10 までに実装した Hibi の構成をまとめる。方針は [01-architecture.md](./01-architecture.md)、週ごとの詳細は各週の文書にある。この文書は「いま何が動いているか」の地図で、方針の正本ではない。構成図はこの文書の「全体像」を正本とする。
 
 ## 全体像
 
