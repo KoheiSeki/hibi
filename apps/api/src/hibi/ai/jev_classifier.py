@@ -14,6 +14,7 @@ from hibi.ai.classification import (
     CAPTURE_CATEGORY_NOTE,
     CAPTURE_CATEGORY_REMINDER,
     CAPTURE_CATEGORY_SHOPPING,
+    CallUsage,
     Classification,
     ClassificationTimeoutError,
 )
@@ -69,6 +70,10 @@ class JevCaptureClassifier:
                     ),
                     urgency_score=(result.scores["urgency"].score if has_urgency else 0.0),
                     question_version=question_version,
+                    usage=CallUsage(
+                        input_tokens=result.usage.input_tokens,
+                        output_tokens=result.usage.output_tokens,
+                    ),
                 )
             except (
                 TypeSafeAPITimeoutError,
