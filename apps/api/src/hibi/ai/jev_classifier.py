@@ -28,12 +28,14 @@ _CATEGORY_CRITERIA: dict[str, str] = {
     CAPTURE_CATEGORY_CHAT: "会話、感想、上のどれにも決まらない雑談",
 }
 
+JEV_MODEL = "jev-1.13.0"
+
 
 class JevCaptureClassifier:
     async def classify_capture(self, text: str, *, question_version: str) -> Classification:
         async with AsyncTypeSafeClient(
             api_key=get_settings().jev_api_key.get_secret_value(),
-            model="jev-1.13.0",
+            model=JEV_MODEL,
             retry=RetryPolicy(max_retries=0),
         ) as client:
             try:

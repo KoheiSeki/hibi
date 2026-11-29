@@ -13,10 +13,19 @@ CAPTURE_CATEGORY_NOTE = "note"
 CAPTURE_CATEGORY_CHAT = "chat"
 
 CaptureCategory = Literal["shopping", "reminder", "expense", "note", "chat"]
-CAPTURE_CATEGORIES: frozenset[str] = frozenset(get_args(CaptureCategory))
+CAPTURE_CATEGORY_ORDER: tuple[str, ...] = get_args(CaptureCategory)
+CAPTURE_CATEGORIES: frozenset[str] = frozenset(CAPTURE_CATEGORY_ORDER)
 
 CLARIFICATION_FALLBACK_TEXT = "もう少し具体的に教えてください。"
 CLARIFICATION_TEXT_MAX_LENGTH = 500
+
+
+@dataclass(frozen=True, slots=True)
+class CallUsage:
+    """1 回の呼び出しのトークン数。サーバーが返さなければ None。"""
+
+    input_tokens: int | None
+    output_tokens: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +34,7 @@ class Classification:
     confidence: Decimal
     urgency_score: float
     question_version: str
+    usage: CallUsage | None = None
 
 
 @dataclass
