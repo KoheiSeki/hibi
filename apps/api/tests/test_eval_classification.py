@@ -5,10 +5,12 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
+from typing import ClassVar
 
-import hibi.evals.__main__ as cli
 import pytest
 
+import hibi.evals.__main__ as cli
 from hibi.ai.classification import (
     CAPTURE_QUESTION_VERSION,
     CallUsage,
@@ -16,6 +18,7 @@ from hibi.ai.classification import (
     ClassificationTimeoutError,
 )
 from hibi.ai.jev_classifier import JEV_MODEL, JevCaptureClassifier
+from hibi.ai.llm_classifier import CAPTURE_LLM_CLASSIFY_PROMPT_VERSION
 from hibi.core.config import get_settings
 from hibi.evals.classification import (
     ClassificationRunResult,
@@ -686,19 +689,239 @@ def test_main_records_the_jev_model_and_question_version(
     assert "test-key" not in json.dumps(report)
 
 
-def test_main_rejects_the_llm_classifier_until_task_5(tmp_path: Path) -> None:
+class _FakeSdkClient:
+    """SdkClassificationClient の代わり。作ったときの引数を、クラスの属性に残す。"""
+
+    created: ClassVar[list[dict[str, object]]] = []
+
+    def __init__(self, **kwargs: object) -> None:
+        _FakeSdkClient.created.append(kwargs)
+
+    async def complete_json(self, *, text: str) -> object:
+        del text
+        return SimpleNamespace(
+            content='{"category":"shopping","confidence":0.9,"urgency":0.1}',
+            input_tokens=None,
+            output_tokens=None,
+        )
+
+
+@pytest.fixture
+def fake_sdk_client(monkeypatch: pytest.MonkeyPatch) -> type[_FakeSdkClient]:
+    _FakeSdkClient.created = []
+    monkeypatch.setattr(cli, "SdkClassificationClient", _FakeSdkClient)
+    return _FakeSdkClient
+
+
+def _llm_args(dataset: Path, reports_dir: Path, *extra: str) -> list[str]:
+    return [
+        "classification",
+        "--classifier",
+        "llm",
+        "--dataset",
+        str(dataset),
+        "--reports-dir",
+        str(reports_dir),
+        *extra,
+    ]
+
+
+def test_main_allows_a_local_llm_without_a_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
     dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "")
+    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
 
     code = cli.main(
-        [
-            "classification",
-            "--classifier",
-            "llm",
-            "--dataset",
-            str(dataset),
-            "--reports-dir",
-            str(tmp_path / "reports"),
-        ]
+        _llm_args(dataset, reports_dir, "--base-url", "http://localhost:8080/v1", "--model", "qwen")
+    )
+
+    assert code == 0
+    assert fake_sdk_client.created == [{"base_url": "http://localhost:8080/v1", "model": "qwen"}]
+    report = json.loads(next(reports_dir.glob("*.json")).read_text(encoding="utf-8"))
+    assert report["metadata"]["implementation"] == "llm"
+    assert report["metadata"]["model"] == "qwen"
+    assert report["metadata"]["base_url_host"] == "localhost:8080"
+    assert report["metadata"]["temperature"] == 0.0
+    assert report["metadata"]["prompt_version"] == CAPTURE_LLM_CLASSIFY_PROMPT_VERSION
+    # 手元のサーバーはトークン数を返さない。0 ではなく「記録なし」になる
+    assert report["metrics"]["usage"] == {"calls": 2, "input_tokens": None, "output_tokens": None}
+
+
+def test_main_requires_a_key_or_a_base_url_for_llm(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "")
+
+    code = cli.main(_llm_args(dataset, reports_dir))
+
+    assert code == 2
+    assert "HIBI_OPEN_AI_API_KEY" in capsys.readouterr().err
+    assert fake_sdk_client.created == []
+    assert list(reports_dir.glob("*")) == []
+
+
+def test_main_records_the_llm_endpoint_from_the_settings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    # --base-url を省くと、client は設定の接続先を呼ぶ。レポートにも、その host を残す
+    dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "https://user:secret@api.example.com/v1")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+
+    code = cli.main(_llm_args(dataset, reports_dir))
+
+    assert code == 0
+    assert fake_sdk_client.created == [{"base_url": None, "model": None}]
+    report_text = next(reports_dir.glob("*.json")).read_text(encoding="utf-8")
+    metadata = json.loads(report_text)["metadata"]
+    assert metadata["base_url_host"] == "api.example.com"
+    assert metadata["model"] == "settings-model"
+    assert metadata["temperature"] == 0.0
+    assert metadata["prompt_version"] == CAPTURE_LLM_CLASSIFY_PROMPT_VERSION
+    assert "secret" not in report_text
+    assert "test-key" not in report_text
+
+
+def test_main_leaves_the_host_empty_when_no_endpoint_is_configured(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    # --base-url も設定の URL も無いときは、SDK の既定の接続先を呼ぶ。host を取り出せない
+    # 空の文字列で止まらず、レポートには「なし」と残す
+    dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+
+    code = cli.main(_llm_args(dataset, reports_dir))
+
+    assert code == 0
+    report = json.loads(next(reports_dir.glob("*.json")).read_text(encoding="utf-8"))
+    assert report["metadata"]["base_url_host"] is None
+    assert report["metadata"]["model"] == "settings-model"
+
+
+def test_main_requires_a_model_with_a_base_url(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    # 設定のモデルは、既定の API の名前。手元のサーバーに送ると、サーバーが拒否するか、
+    # レポートに、実際に答えたモデルとは違う名前が残る。設定のモデルがあっても、
+    # --base-url には --model を求める。評価データのパスは存在しない。引数だけで分かる
+    # 確認なので、評価データを読む前に止まる
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+
+    code = cli.main(
+        _llm_args(tmp_path / "missing.jsonl", reports_dir, "--base-url", "http://localhost:8080/v1")
     )
 
     assert code == 2
+    err = capsys.readouterr().err
+    assert "--model" in err
+    assert "missing.jsonl" not in err
+    assert fake_sdk_client.created == []
+    assert list(reports_dir.glob("*")) == []
+
+
+def test_main_requires_a_model_without_a_base_url(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    # 空のモデル名で呼ぶと、API が 400 で拒否し、最初の 1 件で評価が止まる。呼ぶ前に止める
+    dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "")
+
+    code = cli.main(_llm_args(dataset, reports_dir))
+
+    assert code == 2
+    err = capsys.readouterr().err
+    assert "--model" in err
+    assert "HIBI_OPEN_AI_MODEL" in err
+    assert fake_sdk_client.created == []
+    assert list(reports_dir.glob("*")) == []
+
+
+def test_main_prefers_the_given_model_over_the_settings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+) -> None:
+    dataset = _two_case_dataset(tmp_path)
+    reports_dir = tmp_path / "reports"
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+
+    code = cli.main(_llm_args(dataset, reports_dir, "--model", "given-model"))
+
+    assert code == 0
+    assert fake_sdk_client.created == [{"base_url": None, "model": "given-model"}]
+    report = json.loads(next(reports_dir.glob("*.json")).read_text(encoding="utf-8"))
+    assert report["metadata"]["model"] == "given-model"
+
+
+@pytest.mark.parametrize(
+    ("extra", "expected"),
+    [
+        (("--base-url", "http://localhost:8080/v1", "--model", "qwen"), 1),
+        ((), 4),
+        (("--base-url", "http://localhost:8080/v1", "--model", "qwen", "--concurrency", "3"), 3),
+    ],
+    ids=["local_server", "provider", "given"],
+)
+def test_main_runs_one_call_at_a_time_against_a_local_server_by_default(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    clear_settings: None,
+    fake_sdk_client: type[_FakeSdkClient],
+    extra: tuple[str, ...],
+    expected: int,
+) -> None:
+    # 手元のサーバーは、並べて呼んでも速くならず、メモリだけを使う
+    dataset = _two_case_dataset(tmp_path)
+    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    seen: list[int] = []
+
+    async def _recording_run(*args: object, concurrency: int, **kwargs: object) -> object:
+        seen.append(concurrency)
+        return await run_classification(*args, concurrency=concurrency, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(cli, "run_classification", _recording_run)
+
+    code = cli.main(_llm_args(dataset, tmp_path / "reports", *extra))
+
+    assert code == 0
+    assert seen == [expected]

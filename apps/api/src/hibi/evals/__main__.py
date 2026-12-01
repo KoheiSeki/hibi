@@ -12,13 +12,18 @@ import argparse
 import asyncio
 import sys
 from collections.abc import Sequence
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
 from hibi.ai.classification import CAPTURE_QUESTION_VERSION, CaptureClassifier
 from hibi.ai.fake_classifier import FakeCaptureClassifier
 from hibi.ai.jev_classifier import JEV_MODEL, JevCaptureClassifier
+from hibi.ai.llm_classifier import (
+    CAPTURE_LLM_CLASSIFY_PROMPT_VERSION,
+    LlmCaptureClassifier,
+    SdkClassificationClient,
+)
 from hibi.core.config import get_settings
 from hibi.evals.classification import run_classification
 from hibi.evals.constants import CLASSIFICATION_DATASET, REPO_ROOT, REPORTS_DIR
@@ -48,6 +53,31 @@ _CLASSIFIER_JEV = "jev"
 _CLASSIFIER_LLM = "llm"
 _CLASSIFIERS = (_CLASSIFIER_FAKE, _CLASSIFIER_JEV, _CLASSIFIER_LLM)
 
+# --concurrency の既定値。手元のサーバー(--base-url を指定したとき)は、並べて呼んでも
+# 速くならず、メモリを使うだけなので 1 にする
+_DEFAULT_CONCURRENCY = 4
+_LOCAL_SERVER_CONCURRENCY = 1
+
+
+@dataclass(frozen=True, slots=True)
+class _CallConditions:
+    """分類器の呼び出しの条件。分類器によって変わる、metadata の項目をまとめたもの。
+
+    4 つを tuple で返すと、同じ `str | None` の項目を取り違えても気づけない。名前を
+    付けて、`RunMetadata` の同じ名前の項目に、そのまま渡せるようにする。
+
+    Attributes:
+        model: モデル名。モデルを選ばない実装 (fake) なら None。
+        base_url_host: 呼んだ API の host と port。API を指定しない実装なら None。
+        prompt_version: prompt か question の版。版を持たない実装なら None。
+        temperature: 生成の temperature。指定しない実装なら None。
+    """
+
+    model: str | None
+    base_url_host: str | None
+    prompt_version: str | None
+    temperature: float | None
+
 
 def main(argv: Sequence[str] | None = None) -> int:
     """評価の CLI を動かし、終了コードを返す。
@@ -76,7 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (DatasetError, FileNotFoundError) as error:
         return _fail(str(error))
 
-    if (reason := _missing_key(args)) is not None:
+    if (reason := _missing_setting(args)) is not None:
         return _fail(reason)
 
     started_at = datetime.now().astimezone()
@@ -95,7 +125,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         result = asyncio.run(
             run_classification(
-                dataset.cases, classifier, repeats=args.repeats, concurrency=args.concurrency
+                dataset.cases, classifier, repeats=args.repeats, concurrency=_concurrency(args)
             )
         )
     except KeyboardInterrupt:
@@ -121,7 +151,8 @@ def _build_parser() -> argparse.ArgumentParser:
     (search) を同じ CLI に足すため。
 
     --label には既定値を付けない。既定は --classifier の名前で、2 つを読んだ後でないと
-    決められないため、main で `args.label or args.classifier` とする。--dataset と
+    決められないため、`_label` で決める。--concurrency も同じ理由で既定値を付けず、
+    `_concurrency` で決める。--dataset と
     --reports-dir の既定は、リポジトリの中の評価データとレポートの置き場所。
 
     引数の誤り (必須の引数が無い、--classifier の値が違う、数が読めない) は、
@@ -172,8 +203,8 @@ def _build_parser() -> argparse.ArgumentParser:
     classification.add_argument(
         "--concurrency",
         type=int,
-        default=4,
-        help="how many classifier calls to run at once",
+        default=None,
+        help="how many classifier calls to run at once (default: 1 with --base-url, else 4)",
     )
     classification.add_argument(
         "--dataset",
@@ -222,14 +253,18 @@ def _invalid_argument(args: argparse.Namespace) -> str | None:
 
     if args.repeats < 1:
         return "--repeats must be 1 or more"
-    if args.concurrency < 1:
+    if args.concurrency is not None and args.concurrency < 1:
         return "--concurrency must be 1 or more"
     if args.max_cases is not None and args.max_cases < 1:
         return "--max-cases must be 1 or more"
-    if args.classifier == _CLASSIFIER_LLM:
-        return "--classifier llm is not available yet"
+    if args.classifier == _CLASSIFIER_LLM and args.base_url is not None and not args.model:
+        return (
+            "--model is required with --base-url; "
+            "HIBI_OPEN_AI_MODEL names the default API's model, not this server's"
+        )
+
     try:
-        validate_label(args.label or args.classifier)
+        validate_label(_label(args))
     except ValueError as error:
         return str(error)
     return None
@@ -263,27 +298,42 @@ def _load_cases(path: Path, max_cases: int | None) -> LoadedDataset[Classificati
     return replace(dataset, cases=dataset.cases[:max_cases])
 
 
-def _missing_key(args: argparse.Namespace) -> str | None:
-    """選んだ分類器に要る API キーが無ければ、その理由を返す。揃っていれば None。
+def _missing_setting(args: argparse.Namespace) -> str | None:
+    """選んだ分類器に要るキーかモデルが、設定と引数に無ければ、その理由を返す。揃っていれば None。
 
     分類器を作る前、評価データを読んだ後に確かめる。キーが無いまま始めると、
     1 件目の呼び出しで認証の誤りになり、全ケースが失敗として数えられたレポートが
-    残ってしまうため。
+    残ってしまう。モデルが無いまま始めると、空のモデル名で呼んだ API が 400 で拒否し、
+    最初の 1 件で評価が止まるため。
 
     空白だけの値も、無いものとして扱う。.env に `HIBI_JEV_API_KEY= ` と書いた
     ときに、設定したつもりのまま認証の誤りになるのを防ぐため。
 
+    llm は、`--base-url` を指定したときは、ここでは何も確かめない。手元のサーバー
+    (`mlx_lm.server` など) はキーを見ないため。モデルは、`--base-url` があるとき
+    `--model` を必須にしており、それは引数だけで分かる確認なので `_invalid_argument` が
+    行う。`--base-url` が無いときは、キー (`HIBI_OPEN_AI_API_KEY`)、モデル
+    (`--model` か `HIBI_OPEN_AI_MODEL`) の順に確かめる。両方が無いときは、先に確かめた
+    キーの理由を返す。
+
     Args:
-        args: 読んだ引数。--classifier で、どのキーが要るかを決める。
+        args: 読んだ引数。--classifier で、どの設定が要るかを決める。
 
     Returns:
-        足りないキーの環境変数名を含む理由。fake はキーが要らないので、常に None。
+        足りない設定の名前 (環境変数名か引数名) を含む理由。fake は何も要らないので、
+        常に None。
     """
 
-    if (
-        args.classifier == _CLASSIFIER_JEV
-        and not get_settings().jev_api_key.get_secret_value().strip()
-    ):
+    setting = get_settings()
+    if args.classifier == _CLASSIFIER_LLM and args.base_url is None:
+        if not setting.open_ai_api_key.get_secret_value().strip():
+            return (
+                "HIBI_OPEN_AI_API_KEY is required for --classifier llm unless --base-url is given"
+            )
+        if not args.model and not setting.open_ai_model.strip():
+            return "--model or HIBI_OPEN_AI_MODEL is required for --classifier llm"
+
+    if args.classifier == _CLASSIFIER_JEV and not setting.jev_api_key.get_secret_value().strip():
         return "HIBI_JEV_API_KEY is required for --classifier jev"
     return None
 
@@ -302,9 +352,8 @@ def _build_metadata(
     git の状態は、分類器を呼ぶ前に読む。run の途中で commit や変更をしても、
     評価したときのコードを指すようにするため。
 
-    分類器ごとに変わるのは model と prompt_version だけ。fake はモデルも版も
-    持たないので None にし、jev は `JEV_MODEL` と `CAPTURE_QUESTION_VERSION` を
-    記録する。
+    分類器ごとに変わる項目 (model、base_url_host、prompt_version、temperature) は、
+    `_call_conditions` が決める。ここでは、どの分類器でも同じ項目だけを集める。
 
     Args:
         args: 読んで確かめた引数。
@@ -323,7 +372,7 @@ def _build_metadata(
 
     git_sha, git_dirty = git_state(REPO_ROOT)
     datasets = dataset_ref(dataset.path, dataset.sha256, repo_root=REPO_ROOT)
-    is_jev = args.classifier == _CLASSIFIER_JEV
+    conditions = _call_conditions(args)
 
     return RunMetadata(
         suite=args.suite,
@@ -333,10 +382,10 @@ def _build_metadata(
         git_dirty=git_dirty,
         datasets=(datasets,),
         implementation=args.classifier,
-        model=JEV_MODEL if is_jev else None,
-        base_url_host=base_url_host(args.base_url),
-        prompt_version=CAPTURE_QUESTION_VERSION if is_jev else None,
-        temperature=None,
+        model=conditions.model,
+        base_url_host=conditions.base_url_host,
+        prompt_version=conditions.prompt_version,
+        temperature=conditions.temperature,
         repeats=args.repeats,
     )
 
@@ -364,9 +413,74 @@ def _build_classifier(args: argparse.Namespace) -> CaptureClassifier:
         評価する分類器。
     """
 
-    if args.classifier == _CLASSIFIER_JEV:
+    classifier = args.classifier
+    if classifier == _CLASSIFIER_JEV:
         return JevCaptureClassifier()
-    return FakeCaptureClassifier()
+    elif classifier == _CLASSIFIER_LLM:
+        return LlmCaptureClassifier(
+            SdkClassificationClient(base_url=args.base_url, model=args.model)
+        )
+    else:
+        return FakeCaptureClassifier()
+
+
+def _call_conditions(args: argparse.Namespace) -> _CallConditions:
+    """選んだ分類器の、モデル、接続先、prompt の版、temperature を決める。
+
+    llm は、引数を優先し、無ければ設定の値を使う。`--base-url` を省いたときも、
+    実際に呼ぶ設定の接続先の host をレポートに残す。残さないと、どの API で測った
+    結果か分からなくなるため。設定の URL が空のときは、None にする。空の文字列を
+    `base_url_host` に渡すと `ValueError` になり、SDK の既定の接続先で測る場合まで
+    止まってしまう。
+
+    jev は、モデルと question の版を固定の値で残す。接続先は SDK が決めるので、残さない。
+    fake は、どれも持たないので、すべて None にする。
+
+    Args:
+        args: 読んで確かめた引数。
+
+    Returns:
+        metadata に残す、呼び出しの条件。
+
+    Raises:
+        ValueError: --base-url から host を取り出せないとき。
+    """
+
+    classifier = args.classifier
+    if classifier == _CLASSIFIER_JEV:
+        return _CallConditions(
+            model=JEV_MODEL,
+            base_url_host=None,
+            prompt_version=CAPTURE_QUESTION_VERSION,
+            temperature=None,
+        )
+    elif classifier == _CLASSIFIER_LLM:
+        return _CallConditions(
+            model=args.model or get_settings().open_ai_model,
+            base_url_host=base_url_host(args.base_url or get_settings().open_ai_base_url or None),
+            prompt_version=CAPTURE_LLM_CLASSIFY_PROMPT_VERSION,
+            temperature=0.0,
+        )
+    else:
+        return _CallConditions(
+            model=None,
+            base_url_host=None,
+            prompt_version=None,
+            temperature=None,
+        )
+
+
+def _concurrency(args: argparse.Namespace) -> int:
+    """同時に呼ぶ回数を返す。--concurrency が無ければ、接続先から既定値を決める。
+
+    `--base-url` を指定したときは、手元のサーバーに向けていることが多い。手元のサーバーは
+    並べて呼んでも速くならず、メモリを使うだけなので、1 にする。商用の API に向けるときは、
+    `--concurrency` を指定すれば上げられる。
+    """
+
+    if args.concurrency is not None:
+        return args.concurrency
+    return _LOCAL_SERVER_CONCURRENCY if args.base_url is not None else _DEFAULT_CONCURRENCY
 
 
 if __name__ == "__main__":
