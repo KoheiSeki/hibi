@@ -295,18 +295,18 @@ git commit -m "feat(evals): add classification and retrieval metrics"
 
 - Consumes: Task 1 の dataset、Task 3 の指標、`hibi.ai.classification.CaptureClassifier`、`ClassificationTimeoutError`、`CAPTURE_QUESTION_VERSION`、`hibi.modules.captures.policies.normalize_classification`、`decide_capture_route`、`CAPTURE_ROUTE_CLARIFY`、`CAPTURE_CATEGORIES`
 - Produces:
-  - `hibi.ai.usage.LlmUsage`(可変の dataclass): `calls: int = 0`、`input_tokens: int | None = 0`、`output_tokens: int | None = 0`、`invalid_outputs: int = 0`、`add(*, input_tokens: int | None, output_tokens: int | None) -> None`(片方でも None が来たら、その項目を以後 None にする。「不明」を 0 と混ぜない)、`record_invalid() -> None`
+  - `hibi.ai.classification.CallUsage(input_tokens: int | None, output_tokens: int | None)` と `Classification.usage: CallUsage | None = None` — 1 回の呼び出しのトークン数。分類器が返す。報告されない値は None。Jev は SDK の `result.usage` を入れる
+  - `hibi.ai.usage.LlmUsage`(可変の dataclass): `calls: int = 0`、`input_tokens: int | None = 0`、`output_tokens: int | None = 0`、`add(*, input_tokens: int | None, output_tokens: int | None) -> None`(片方でも None が来たら、その項目を以後 None にする。「不明」を 0 と混ぜない)。評価の側で、予測の `usage` を足し合わせるのに使う
   - `DatasetRef(path: str, sha256: str)` — path はリポジトリからの相対パス
   - `RunMetadata(suite: str, label: str, started_at: datetime, git_sha: str, git_dirty: bool, datasets: tuple[DatasetRef, ...], implementation: str, model: str | None, base_url_host: str | None, prompt_version: str | None, temperature: float | None, repeats: int)`
   - `base_url_host(base_url: str | None) -> str | None` — `urlsplit(...).hostname` と port だけ
   - `git_state(repo_root: Path) -> tuple[str, bool]` — `git rev-parse HEAD` と `git status --porcelain` が空でないか
   - `report_paths(reports_dir: Path, *, suite: str, label: str, started_at: datetime) -> tuple[Path, Path]` — 既にあれば `-2`、`-3` を付ける
   - `write_report(*, metadata: RunMetadata, metrics: Mapping[str, object], cases: Sequence[Mapping[str, object]], markdown: str, reports_dir: Path) -> tuple[Path, Path]` — JSON は `{"metadata", "metrics", "cases"}`
-  - `render_metadata_markdown(metadata: RunMetadata) -> str`
-  - `ClassificationPrediction(case_id: str, repeat: int, category: str, confidence: float | None, route: str | None, latency_ms: float, error: str | None)` — 失敗は `category="error"`、`error="timeout"`
+  - `ClassificationPrediction(case_id: str, repeat: int, category: str, confidence: float | None, route: str | None, latency_ms: float, error: str | None, usage: CallUsage | None, invalid_output: bool)` — 失敗は `category="error"`、`error="timeout"`。`invalid_output` は、正規化する前の category が `CAPTURE_CATEGORIES` に無いとき True
   - `ClassificationRunResult(predictions: tuple[ClassificationPrediction, ...], metrics: dict[str, object])`
-  - `async run_classification(cases: Sequence[ClassificationCase], classifier: CaptureClassifier, *, repeats: int = 1, concurrency: int = 4, usage: LlmUsage | None = None, clock: Callable[[], float] = time.perf_counter) -> ClassificationRunResult`
-  - `render_classification_markdown(metadata: RunMetadata, result: ClassificationRunResult) -> str`
+  - `async run_classification(cases: Sequence[ClassificationCase], classifier: CaptureClassifier, *, repeats: int = 1, concurrency: int = 4, clock: Callable[[], float] = time.perf_counter) -> ClassificationRunResult`
+  - `render_classification_markdown(metadata: RunMetadata, metrics: Mapping[str, object]) -> str` — `## Run` の節は private な `_metadata_section` が作る
   - `hibi.evals.__main__.main(argv: Sequence[str] | None = None) -> int` — 0: 完了、2: 引数・評価データ・キーの不備、130: 中断
 
 - [x] **Step 1: Write the failing tests**
@@ -416,12 +416,12 @@ eval-classification *args:
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_report.py apps/api/tests/test_eval_classification.py -v`、`ruff check`、`ruff format --check`、`ty check apps/api/src`
 Expected: PASS
 
-- [ ] **Step 5: baseline を取る**
+- [x] **Step 5: baseline を取る**
 
 Run: `just eval-classification --classifier fake` と、`HIBI_JEV_API_KEY` を設定して `just eval-classification --classifier jev`
 Expected: `docs/ai/reports/` に、`classification-fake` と `classification-jev` の md と json ができる。fake は、評価データの多くを `chat 0.5` にするので、指標が低いのが正しい(仕組みの確認用)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/api/src/hibi/ai/usage.py apps/api/src/hibi/evals apps/api/tests/test_eval_report.py apps/api/tests/test_eval_classification.py justfile docs/ai/reports
@@ -440,13 +440,13 @@ git commit -m "feat(evals): run the classification evaluation and write reports"
 
 **Interfaces:**
 
-- Consumes: `Classification`、`ClassificationTimeoutError`、`hibi.ai.metrics.record_llm_call`、Task 4 の `LlmUsage`
+- Consumes: `Classification`、`CallUsage`、`ClassificationTimeoutError`、`hibi.ai.metrics.record_llm_call`、Task 4 の `__main__.py`(`_invalid_argument`、`_missing_key`、`_build_metadata`、`_build_classifier`)
 - Produces:
   - `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION = "capture-llm-classify-v1"`
   - `CompletionResult(content: str, input_tokens: int | None, output_tokens: int | None)`
   - `ClassificationModelClient`(Protocol): `async complete_json(self, *, text: str) -> CompletionResult`
   - `SdkClassificationClient(*, base_url: str | None = None, model: str | None = None, api_key: str | None = None)` — None の項目は設定値(`open_ai_base_url`、`open_ai_model`、`open_ai_api_key`)を使う
-  - `LlmCaptureClassifier(client: ClassificationModelClient | None = None, *, usage: LlmUsage | None = None)`、`async classify_capture(self, text: str, *, question_version: str) -> Classification`
+  - `LlmCaptureClassifier(client: ClassificationModelClient | None = None)`、`async classify_capture(self, text: str, *, question_version: str) -> Classification` — トークン数は `Classification.usage` で返す。分類器は集計を持たない(Task 4 で、集計は評価の側の `_total_usage` に寄せた)
 
 - [ ] **Step 1: Write the failing tests** in `tests/test_llm_classifier.py`(偽の client。例外の作り方は `test_llm_review_summary.py` の `_Timeout` などと同じ)
 
@@ -456,30 +456,40 @@ async def test_reads_a_valid_json_output() -> None: ...
     # Classification(category="shopping", confidence=Decimal("0.82"), urgency_score=0.3,
     #                question_version="capture-classify-v1")
 
-async def test_invalid_output_becomes_unknown_and_is_counted() -> None: ...
+async def test_invalid_output_becomes_unknown_and_keeps_the_usage() -> None: ...
     # "not json"、'{"category":"shopping"}'、confidence 1.5 の 3 通り →
-    # category "unknown"、confidence Decimal("0")、usage.invalid_outputs が 1 ずつ増える
+    # category "unknown"、confidence Decimal("0")、urgency_score 0.0。トークンは使ったので、
+    # usage は CompletionResult のまま残る。invalid の件数は run_classification が
+    # 「category が CAPTURE_CATEGORIES に無い」で数えるので、分類器は数えない
 
 async def test_provider_failures_become_classification_timeout() -> None: ...
     # APITimeoutError、APIConnectionError、RateLimitError、InternalServerError → ClassificationTimeoutError
 
 async def test_records_tokens_and_llm_calls() -> None: ...
-    # CompletionResult(input_tokens=120, output_tokens=15) → usage が (1, 120, 15)、llm_call_count() == 1
+    # CompletionResult(input_tokens=120, output_tokens=15) → result.usage == CallUsage(120, 15)、
+    # llm_call_count() == 1
 
 async def test_missing_usage_from_a_local_server_does_not_crash() -> None: ...
-    # input_tokens=None, output_tokens=None → 正しい Classification、usage.input_tokens is None
+    # input_tokens=None, output_tokens=None → 正しい Classification、
+    # result.usage == CallUsage(None, None)(0 にしない)
 
 def test_sdk_client_sends_temperature_zero_and_json_mode(monkeypatch) -> None: ...
     # AsyncOpenAI を偽物に替え、create の kwargs に temperature=0、
     # response_format={"type": "json_object"}、引数の model が入る。system の文に "JSON" が入る
 ```
 
-`tests/test_eval_classification.py` に足す:
+`tests/test_eval_classification.py` に足す(Task 4 の `test_main_rejects_the_llm_classifier_until_task_5` は消す。下の 1 件目の後半「--base-url も key も無ければ 2」が置き換える):
 
 ```python
 def test_main_allows_a_local_llm_without_a_key(tmp_path, monkeypatch) -> None: ...
     # --classifier llm --base-url http://localhost:8080/v1 --model m で、HIBI_OPEN_AI_API_KEY が空でも 2 にならない
     # (SdkClassificationClient を偽物に替える)。--base-url も key も無ければ 2
+
+def test_main_records_the_llm_endpoint_from_the_settings(tmp_path, monkeypatch) -> None: ...
+    # --base-url を省き、HIBI_OPEN_AI_BASE_URL=https://user:secret@api.example.com/v1 と
+    # HIBI_OPEN_AI_API_KEY を設定 → metadata の base_url_host == "api.example.com"、
+    # model は設定値、temperature == 0.0、prompt_version == CAPTURE_LLM_CLASSIFY_PROMPT_VERSION。
+    # レポートに "secret" とキーが出ない
 ```
 
 - [ ] **Step 2: Run to verify it fails**
@@ -506,12 +516,18 @@ urgency は、この一文の緊急度を 0 から 1 で書く。
 ```
 
 - `SdkClassificationClient.complete_json`: `AsyncOpenAI(api_key=..., base_url=..., timeout=open_ai_timeout_seconds, max_retries=0)`。`temperature=0`、`response_format={"type": "json_object"}`。`completion.usage` が無ければトークンは None。4 つの例外を `ClassificationTimeoutError` にする。api_key が空のときは `"local"` を渡す(手元のサーバーはキーを見ない)
-- `LlmCaptureClassifier.classify_capture`: `record_llm_call()` → `complete_json` → usage に足す → Pydantic(`category: str`、`confidence: float = Field(ge=0, le=1)`、`urgency: float = Field(ge=0, le=1)`、`extra="ignore"`)で読む。`json.JSONDecodeError` と `ValidationError` は `record_invalid()` して `category="unknown"`、`confidence=Decimal("0")`、`urgency_score=0.0`。confidence は `Decimal(str(value))`
+- `LlmCaptureClassifier.classify_capture`: `record_llm_call()` → `complete_json` → Pydantic(`category: str`、`confidence: float = Field(ge=0, le=1)`、`urgency: float = Field(ge=0, le=1)`、`extra="ignore"`)で読む。`json.JSONDecodeError` と `ValidationError` は `category="unknown"`、`confidence=Decimal("0")`、`urgency_score=0.0`。confidence は `Decimal(str(value))`。どの場合も `usage=CallUsage(completion.input_tokens, completion.output_tokens)` を付ける(読めない出力でも、トークンは使っている)
 - `factory.py` には繋がない
 
 **cli**(`evals/__main__.py`)
 
-- `--classifier llm`: `--base-url` も `HIBI_OPEN_AI_API_KEY` も無ければ 2。`LlmUsage` を作って分類器と `run_classification` の両方に渡す。metadata の `model` は `--model` か設定値、`prompt_version` は `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION`、`temperature` は 0.0。`--concurrency` を指定しなければ、`--base-url` があるときは 1
+- `_invalid_argument` の「llm はまだ使えない」を外す
+- `_missing_key`: `--classifier llm` で、`--base-url` も `HIBI_OPEN_AI_API_KEY` も無ければ理由を返す(2)
+- `_build_classifier`: `LlmCaptureClassifier(SdkClassificationClient(base_url=args.base_url, model=args.model))`。分類器の名前が 3 つになるので `match` に書き換える
+- `_build_metadata`(llm): `model` は `args.model or settings.open_ai_model`、`base_url_host` は `base_url_host(args.base_url or settings.open_ai_base_url or None)`、`prompt_version` は `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION`、`temperature` は 0.0
+  - **base URL を設定値からも取る理由:** `--base-url` を省くと、`SdkClassificationClient` は設定の `open_ai_base_url` を呼ぶ。`args.base_url` だけを見ると、実際に呼んだ接続先があるのにレポートが `-` になり、どの API で測ったかが残らない。`or None` は、設定の既定値の空文字を「指定なし」にそろえるため
+  - jev と fake は今のまま(`args.base_url` は None なので `-`)
+- `--concurrency` を指定しなければ、`--base-url` があるときは 1(手元のサーバーは並べても速くならず、メモリを使う)。parser の既定を `None` にして main で決める(`--base-url` があれば 1、無ければ 4)。決めた値を `run_classification` に渡す。`_invalid_argument` の `args.concurrency < 1` は、None だと `TypeError` になるので `is not None` を先に確かめる(`--max-cases` と同じ形)
 
 - [ ] **Step 4: Run to verify it passes**
 
