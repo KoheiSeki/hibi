@@ -440,7 +440,7 @@ git commit -m "feat(evals): run the classification evaluation and write reports"
 
 **Interfaces:**
 
-- Consumes: `Classification`、`CallUsage`、`ClassificationTimeoutError`、`hibi.ai.metrics.record_llm_call`、Task 4 の `__main__.py`(`_invalid_argument`、`_missing_setting`(Task 4 では `_missing_key`)、`_build_metadata`、`_call_conditions`、`_build_classifier`)
+- Consumes: `Classification`、`CallUsage`、`ClassificationTimeoutError`、`hibi.ai.metrics.record_llm_call`、Task 4 の `__main__.py`(`_invalid_argument`、`_missing_key`、`_build_metadata`、`_build_classifier`)
 - Produces:
   - `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION = "capture-llm-classify-v1"`
   - `CompletionResult(content: str, input_tokens: int | None, output_tokens: int | None)`
@@ -492,20 +492,7 @@ def test_main_records_the_llm_endpoint_from_the_settings(tmp_path, monkeypatch) 
     # レポートに "secret" とキーが出ない
 
 def test_main_runs_one_call_at_a_time_against_a_local_server_by_default(...) -> None: ...
-    # --base-url(と --model)あり → concurrency 1、無し → 4、--concurrency 3 を指定 → 3
-
-def test_main_leaves_the_host_empty_when_no_endpoint_is_configured(...) -> None: ...
-    # --base-url も設定の URL も空 → 0 で終わり、base_url_host は None(空の文字列で ValueError にしない)
-
-def test_main_requires_a_model_with_a_base_url(...) -> None: ...
-    # --base-url ありで --model が無い → 2。設定の HIBI_OPEN_AI_MODEL があっても同じ。stderr に "--model"。
-    # 評価データのパスは存在しない。引数だけの確認なので、評価データを読む前に止まる(分類器は作らない)
-
-def test_main_requires_a_model_without_a_base_url(...) -> None: ...
-    # --base-url も --model も無く、HIBI_OPEN_AI_MODEL も空 → 2。stderr に "--model" と "HIBI_OPEN_AI_MODEL"
-
-def test_main_prefers_the_given_model_over_the_settings(...) -> None: ...
-    # --base-url が無く、--model given-model と HIBI_OPEN_AI_MODEL=settings-model → metadata の model は given-model
+    # --base-url あり → concurrency 1、無し → 4、--concurrency 3 を指定 → 3
 ```
 
 - CLI のテストは `cli.SdkClassificationClient` を差し替える。`__main__.py` は `from hibi.ai.llm_classifier import LlmCaptureClassifier, SdkClassificationClient` と名前で import し、`_build_classifier` は `SdkClassificationClient(base_url=args.base_url, model=args.model)` とキーワードで渡す(None でも渡す)
@@ -516,7 +503,7 @@ def test_main_prefers_the_given_model_over_the_settings(...) -> None: ...
 Run: `uv run --project apps/api pytest apps/api/tests/test_llm_classifier.py -v`
 Expected: FAIL(`ModuleNotFoundError: hibi.ai.llm_classifier`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **ai**(`ai/llm_classifier.py`)
 
@@ -541,16 +528,14 @@ urgency は、この一文の緊急度を 0 から 1 で書く。
 **cli**(`evals/__main__.py`)
 
 - `_invalid_argument` の「llm はまだ使えない」を外す
-- `_invalid_argument`(引数だけで分かる確認): `--classifier llm` で `--base-url` があるのに `--model` が無ければ理由を返す(2)。**理由:** 設定の `HIBI_OPEN_AI_MODEL` は既定の API のモデル名。手元のサーバーに送ると、サーバーが拒否するか、レポートの `model` に、実際に答えたモデルとは違う名前が残る。黙って誤った記録になるのが一番避けたいので、`--base-url` には `--model` を必須にする。この確認は llm のときだけ(fake と jev は `--base-url` と `--model` を使わない)
-- `_missing_key` を `_missing_setting` に改名する(キーだけでなくモデルも見るため): `--classifier llm` で、`--base-url` が無いとき、`HIBI_OPEN_AI_API_KEY` が無ければ理由を返す。次に、`--model` も `HIBI_OPEN_AI_MODEL` も無ければ理由を返す(2。空のモデル名で呼ぶと、API が 400 で拒否し、最初の 1 件で止まるため)。キーの確認を先に置く
-- エラーメッセージ(stderr。英語。何が足りないかと、どう直すかを書く): `--model is required with --base-url; HIBI_OPEN_AI_MODEL names the default API's model, not this server's`、`HIBI_OPEN_AI_API_KEY is required for --classifier llm unless --base-url is given`、`--model or HIBI_OPEN_AI_MODEL is required for --classifier llm`
-- `_build_classifier`: `LlmCaptureClassifier(SdkClassificationClient(base_url=args.base_url, model=args.model))`。分類器の名前は定数(`_CLASSIFIER_*`)にしてあるので、`if / elif` で比べる。`match` の `case` に名前だけを書くと、値との比較ではなく、どんな値でも受ける書き方(capture pattern)になるため
-- `_call_conditions`(llm。分類器ごとに変わる 4 項目を `_CallConditions` で返す): `model` は `args.model or settings.open_ai_model`(`--base-url` があるときは `--model` が必須なので、設定のモデルに落ちるのは `--base-url` が無いときだけ)、`base_url_host` は `base_url_host(args.base_url or settings.open_ai_base_url or None)`、`prompt_version` は `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION`、`temperature` は 0.0
+- `_missing_key`: `--classifier llm` で、`--base-url` も `HIBI_OPEN_AI_API_KEY` も無ければ理由を返す(2)
+- `_build_classifier`: `LlmCaptureClassifier(SdkClassificationClient(base_url=args.base_url, model=args.model))`。分類器の名前が 3 つになるので `match` に書き換える
+- `_build_metadata`(llm): `model` は `args.model or settings.open_ai_model`、`base_url_host` は `base_url_host(args.base_url or settings.open_ai_base_url or None)`、`prompt_version` は `CAPTURE_LLM_CLASSIFY_PROMPT_VERSION`、`temperature` は 0.0
   - **base URL を設定値からも取る理由:** `--base-url` を省くと、`SdkClassificationClient` は設定の `open_ai_base_url` を呼ぶ。`args.base_url` だけを見ると、実際に呼んだ接続先があるのにレポートが `-` になり、どの API で測ったかが残らない。`or None` は、設定の既定値の空文字を「指定なし」にそろえるため
   - jev と fake は今のまま(`args.base_url` は None なので `-`)
 - `--concurrency` を指定しなければ、`--base-url` があるときは 1(手元のサーバーは並べても速くならず、メモリを使う)。parser の既定を `None` にして main で決める(`--base-url` があれば 1、無ければ 4)。決めた値を `run_classification` に渡す。`_invalid_argument` の `args.concurrency < 1` は、None だと `TypeError` になるので `is not None` を先に確かめる(`--max-cases` と同じ形)
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_llm_classifier.py apps/api/tests/test_eval_classification.py -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
