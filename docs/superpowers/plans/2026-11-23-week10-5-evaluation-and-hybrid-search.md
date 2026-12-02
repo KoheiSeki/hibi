@@ -575,7 +575,7 @@ git commit -m "feat(ai): add an LLM capture classifier for evaluation"
 
 **Files:**
 
-- Modify: `apps/api/src/hibi/modules/captures/search.py`、`types.py`、`service.py`、`router.py`、`packages/api-client/src/generated/*`(`just openapi`)
+- Modify: `apps/api/src/hibi/modules/captures/search.py`、`constants.py`、`types.py`、`service.py`、`router.py`、`packages/api-client/src/generated/*`(`just openapi`)
 - Test: `apps/api/tests/test_capture_search.py`、`apps/api/tests/test_capture_search_service.py`、`apps/api/tests/test_capture_api.py`
 
 **Interfaces:**
@@ -584,11 +584,11 @@ git commit -m "feat(ai): add an LLM capture classifier for evaluation"
 - Produces:
   - `RRF_K = 60`
   - `async rank_captures_by_hybrid(documents: Sequence[SearchDocument], *, user_id: UUID, query: str, embedder: TextEmbedder) -> list[UUID]`
-  - `CAPTURE_SEARCH_MODE_HYBRID = "hybrid"`、`CaptureSearchMode = Literal["keyword", "semantic", "hybrid"]`
+  - `CAPTURE_SEARCH_MODE_HYBRID = "hybrid"`、`CaptureSearchMode = Literal["keyword", "semantic", "hybrid"]`(どちらも `constants.py`。`d3c9b17` で、検索の mode の定数は `types.py` から `constants.py` に移っている)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
-`tests/test_capture_search.py`(質問の embedding は、test の中の stub embedder が dict で返す。文書の embedding は `_document(..., embedding=Embedding(...))` で直接持たせる)
+`tests/test_capture_search.py`(質問の embedding は、test の中の `_StubEmbedder` が dict で返す。文書の embedding は `_vector_document(..., vector)` で直接持たせる。点は `1 / (60 + 順位)`)
 
 ```python
 async def test_hybrid_puts_a_document_found_by_both_methods_first() -> None: ...
@@ -602,16 +602,31 @@ async def test_hybrid_breaks_ties_by_capture_id() -> None: ...
     # keyword だけの 1 位 UUID(int=5) と、semantic だけの 1 位 UUID(int=3) → [UUID(int=3), UUID(int=5)]
 
 async def test_hybrid_ignores_other_users_and_unfinished_captures() -> None: ...
+    # 他人の行と pending の行は、どちらの方法でも除かれ、本人の完了済みだけが残る
+
+async def test_hybrid_keeps_the_semantic_order_when_the_keyword_finds_nothing() -> None: ...
+    # 質問「ミルク」と同じ語の文書が無い → semantic の順がそのまま残る。
+    # capture_id の順とは逆(10 が遠く、20 が近い)にして、tie の並びと区別する → [20, 10]
+
+async def test_hybrid_still_finds_a_document_without_an_embedding() -> None: ...
+    # embedding が無い行(job が終わっていない、または失敗)も、語が重なれば keyword で見つかる
+
+async def test_hybrid_returns_nothing_when_neither_method_matches() -> None: ...
 ```
 
-`tests/test_capture_search_service.py`: `mode="hybrid"` で hybrid の順に Capture が返る 1 件。`tests/test_capture_api.py`: `GET /api/v1/captures/search?q=牛乳&mode=hybrid` が 200、`mode=other` が 422 の 2 件。
+`tests/test_capture_search_service.py`:
 
-- [ ] **Step 2: Run to verify it fails**
+- `test_hybrid_search_returns_the_captures_found_by_either_method`: 質問「ミルク」。「牛乳を買う」は意味だけ、「ミルクを買う」は語だけで見つかる(keyword だけなら後者、semantic だけなら前者だけ)。点は同じ 1/61 なので、capture_id の順 `[_MILK_ID, _MILK_WORD_ID]`
+- 既存の `test_search_skips_unfinished_captures` と `test_search_skips_other_owners` の mode の parametrize に hybrid を足す
+
+`tests/test_capture_api.py`: `test_search_captures_passes_the_hybrid_mode`(`mode=hybrid` が 200 で、service に `"hybrid"` が渡る)。`mode=other` が 422 になることは、既存の `bad_mode`(`bogus`)が確かめている
+
+- [x] **Step 2: Run to verify it fails**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_capture_search.py apps/api/tests/test_capture_search_service.py apps/api/tests/test_capture_api.py -v -k hybrid`
 Expected: FAIL(`ImportError: rank_captures_by_hybrid`)
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 **domain**(`modules/captures/search.py`)
 
@@ -620,16 +635,16 @@ Expected: FAIL(`ImportError: rank_captures_by_hybrid`)
 
 **types / service / router**
 
-- `types.py`: `CAPTURE_SEARCH_MODE_HYBRID`、`CaptureSearchMode` に `"hybrid"`。`SearchCapturesQuery` の docstring も 3 つにする
+- `constants.py`: `CAPTURE_SEARCH_MODE_HYBRID`、`CaptureSearchMode` に `"hybrid"`。`types.py`: `SearchCapturesQuery` の docstring も 3 つにする
 - `service.py`: `search_captures` の分岐に hybrid を足す
 - `router.py`: 既定は `keyword` のまま。docstring に「mode=hybrid は両方の順位をまとめる」と足す。`just openapi` で再生成する
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests -v -k "search or hybrid"`、`ruff check`、`ty check apps/api/src`、`just openapi`、`corepack pnpm typecheck`
 Expected: PASS。生成物の差分は `mode` の enum に `hybrid` が増えるだけ
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add apps/api/src/hibi/modules/captures apps/api/tests packages/api-client/src/generated
