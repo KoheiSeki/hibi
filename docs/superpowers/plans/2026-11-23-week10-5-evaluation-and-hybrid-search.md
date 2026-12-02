@@ -48,6 +48,7 @@
 | `apps/api/src/hibi/ai/usage.py` (新規) | LLM の呼び出し回数、トークン数、不正な出力の数を数える入れ物 |
 | `apps/api/src/hibi/ai/llm_classifier.py` (新規) | `LlmCaptureClassifier` |
 | `apps/api/src/hibi/ai/provider_embedder.py` (変更) | 次元を引数で受ける |
+| `apps/api/src/hibi/ai/tokens.py` (変更。Task 9) | keyword 検索の語の分け方。表記をそろえてから分ける |
 | `apps/api/src/hibi/modules/captures/{search,types,service,router}.py` (変更) | hybrid |
 | `docs/ai/evals/capture-classification-v1.jsonl`、`capture-search-corpus-v1.jsonl`、`capture-search-queries-v1.jsonl` (新規) | 評価データ |
 | `docs/ai/reports/` (新規) | レポート |
@@ -658,7 +659,7 @@ git commit -m "feat(search): add hybrid search with reciprocal rank fusion"
 **Files:**
 
 - Create: `docs/ai/evals/capture-search-corpus-v1.jsonl`、`docs/ai/evals/capture-search-queries-v1.jsonl`、`apps/api/src/hibi/evals/search.py`
-- Modify: `apps/api/src/hibi/ai/provider_embedder.py`、`apps/api/src/hibi/evals/__main__.py`、`justfile`
+- Modify: `apps/api/src/hibi/ai/provider_embedder.py`、`apps/api/src/hibi/evals/report.py`、`apps/api/src/hibi/evals/__main__.py`、`justfile`
 - Test: `apps/api/tests/test_eval_search.py`、`apps/api/tests/test_provider_embedder.py`、`apps/api/tests/test_eval_datasets.py`
 
 **Interfaces:**
@@ -670,45 +671,99 @@ git commit -m "feat(search): add hybrid search with reciprocal rank fusion"
   - `QueryResult(query_id: str, mode: str, ranked_doc_ids: tuple[str, ...], latency_ms: float)`
   - `SearchRunResult(results: tuple[QueryResult, ...], metrics: dict[str, object])`
   - `async run_search(corpus: Sequence[SearchDocumentCase], queries: Sequence[SearchQueryCase], *, embedder: TextEmbedder, clock: Callable[[], float] = time.perf_counter) -> SearchRunResult`
-  - `render_search_markdown(metadata: RunMetadata, result: SearchRunResult) -> str`
+  - `report.py` に足す(レポートを作る関数は `report.py` にまとめる。分類と同じく、型ではなく metrics の dict を受け取り、`report.py` と `search.py` が import し合わないようにする):
+    - `render_search_markdown(metadata: RunMetadata, metrics: Mapping[str, object]) -> str`
+    - `write_search_report(*, metadata: RunMetadata, metrics: Mapping[str, object], cases: Sequence[Mapping[str, object]], reports_dir: Path) -> tuple[Path, Path]`
+  - `run_search` の `metrics`: `documents`(corpus の件数)、`queries`(指標に入れた質問の数)、`disputed`、`dimensions`(embedding の次元数。8 次元と 256 次元を、label だけに頼らず記録する)、mode ごと(`keyword`、`semantic`、`hybrid`)に `recall_at_5`、`recall_at_10`、`mrr`、`ndcg_at_5`、`latency_p50_ms`、`latency_p95_ms`、`by_tag`(tag → `{"recall_at_5", "queries"}`。tag は名前の順。質問が持つ tag のすべてに数える)
+  - `run_search` の `results`: 質問の順に、その中で `SEARCH_MODES` の順。`ranked_doc_ids` は、見つかった文書の全件(doc_id の並び)。何も見つからなければ空の tuple
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/test_provider_embedder.py` に足す:
 
 ```python
-async def test_embedder_uses_the_requested_dimensions() -> None: ...
-    # dimensions=256 → client に 256 が渡り、Embedding.dimensions == 256。長さが違えば EmbeddingProviderError
+async def test_provider_embedder_uses_the_requested_dimensions() -> None: ...
+    # dimensions=256 → client に 256 が渡り、Embedding.dimensions == 256、len(vector) == 256
+async def test_provider_embedder_rejects_a_vector_of_another_length_than_requested() -> None: ...
+    # 256 を求めたのに 8 次元が返る → EmbeddingProviderError
 ```
 
-`tests/test_eval_search.py`(stub embedder、文書 4 件、質問 2 件、clock の stub)
+`tests/test_eval_search.py`(`_StubEmbedder` が本文ごとの固定ベクトルを返す。文書 4 件、質問 2 件。`_Clock` は呼ぶたびに 0.01 秒進み、`advance` で任意の秒数も進められる)
+
+- 質問「牛乳」(正解 doc-001、tag exact): keyword は doc-001 だけ。semantic は doc-001、doc-004、doc-003
+- 質問「ミルク」(正解 doc-001 と doc-004、tag synonym と notation): keyword は doc-004 だけ(語が重なる)。semantic は doc-001、doc-004、doc-003。hybrid は doc-004、doc-001、doc-003
 
 ```python
+def test_the_search_modes_match_the_production_modes() -> None: ...
+    # SEARCH_MODES == ("keyword", "semantic", "hybrid") で、本番の CaptureSearchMode と同じ集合
+
 async def test_run_search_scores_every_mode() -> None: ...
-    # metrics["keyword"]、["semantic"]、["hybrid"] に recall_at_5、recall_at_10、mrr、ndcg_at_5、
-    # latency_p50_ms、latency_p95_ms、by_tag がある。keyword の値は手で計算した値と一致
+    # keyword: recall_at_5 = (1 + 0.5) / 2、mrr = 1、ndcg_at_5 = (1 + 1 / (1 + 1 / log2(3))) / 2。
+    # semantic と hybrid は、すべて 1.0。documents 4、queries 2、disputed 0、dimensions 2
+
+async def test_run_search_scores_the_queries_by_tag() -> None: ...
+    # 2 つの tag を持つ質問は、それぞれの tag に数える。tag は名前の順 (exact、notation、synonym)
+
+async def test_run_search_returns_every_query_for_every_mode() -> None: ...
+    # 質問の順に mode の順。ranked_doc_ids は doc_id の並び (UUID は外に出さない)
 
 async def test_run_search_embeds_the_corpus_once() -> None: ...
-    # stub embedder の呼び出し = 文書 4 件 + 質問の embedding(semantic と hybrid で質問ごとに 1 回ずつ)
+    # 文書は 1 回ずつ、質問は semantic と hybrid で 2 回ずつ。計 4 + 2 * 2 回
 
-def test_main_writes_a_search_report_with_the_fake_embedder(tmp_path) -> None: ...
+async def test_run_search_counts_the_query_embedding_in_the_latency() -> None: ...
+    # embedding 1 回に 0.1 秒。keyword 10 ms、semantic と hybrid は 110 ms。文書の embedding は入れない
+
+async def test_run_search_leaves_disputed_queries_out_of_the_metrics() -> None: ...
+    # 正解を外す disputed の質問を足しても、指標と by_tag は変わらない。results には残る
+
+async def test_run_search_scores_an_empty_ranking_as_zero() -> None: ...
+    # keyword が何も見つけない質問は、飛ばさず 0 点で平均に入れる
+
+async def test_render_search_markdown_compares_the_modes() -> None: ...
+    # 見出しは ## Run、## Comparison、## By tag、## Latency の順。
+    # "| Mode | Recall@5 | Recall@10 | MRR | nDCG@5 |"、"| keyword | 0.750 | 0.750 | 1.000 | 0.807 |"、
+    # "| Tag | Queries | keyword | semantic | hybrid |"、"| synonym | 1 | 0.500 | 1.000 | 1.000 |"、
+    # "| Mode | p50 | p95 |"、"| keyword | 10.0 ms | 10.0 ms |"
+
+def test_main_writes_a_search_report_with_the_fake_embedder(tmp_path, capsys) -> None: ...
+    # label は fake-8d、model と base_url_host は None、datasets は corpus と queries の 2 件の sha256、
+    # metrics.dimensions は 8、cases は質問 x mode の件数 (キーは query_id、mode、ranked_doc_ids、latency_ms)。
+    # 「ミルク」は fake の固定ベクトルで semantic が見つけ、keyword 0.5 に対し hybrid 1.0。パスは stdout
+
+def test_main_requires_the_embedding_key_for_the_provider_embedder(...) -> None: ...
+    # HIBI_OPEN_AI_EMBEDDING_API_KEY が空 → 2。embedder は作らない
+
+def test_main_passes_the_dimensions_to_the_provider_embedder(...) -> None: ...
+    # --dimensions 256 → ProviderTextEmbedder(dimensions=256)。label は provider-256d、model は設定値、
+    # base_url_host は設定の URL の host だけ。レポートに認証情報とキーが出ない
+
+def test_main_defaults_the_provider_dimensions_to_the_production_ones(...) -> None: ...
+    # --dimensions を省く → ProviderTextEmbedder(dimensions=8)
+
+def test_main_rejects_unusable_dimensions_before_reading_anything(...) -> None: ...
+    # fake に --dimensions を付ける、provider に --dimensions 0 → 2。corpus のパスは存在しない (読む前に止まる)
+
+def test_main_stops_before_embedding_on_a_broken_search_dataset(...) -> None: ...
+    # 正解が corpus に無い → 2、stderr に queries のファイル名。embedder は作らない
 ```
 
-`tests/test_eval_datasets.py` に足す:
+`tests/test_eval_datasets.py` に足す(評価データのファイルは、Step 3 で作った):
 
 ```python
-def test_the_committed_search_dataset_is_valid() -> None:
-    corpus, queries = load_search_dataset(SEARCH_CORPUS, SEARCH_QUERIES)
-    assert len(corpus.cases) >= 60 and len(queries.cases) >= 30
-    assert {"exact", "synonym", "paraphrase", "notation"} <= {t for q in queries.cases for t in q.tags}
+def test_the_committed_search_dataset_is_valid() -> None: ...
+    # corpus 60 件以上、queries 30 件以上、tag に exact、synonym、paraphrase、notation がすべて出る
+def test_the_committed_search_queries_cover_each_kind() -> None: ...
+    # disputed を除いて、4 つの tag がそれぞれ 6 件以上
+def test_the_committed_search_queries_use_only_known_tags() -> None: ...
+    # tag は 4 つと disputed だけ (綴りの違いで、tag ごとの集計が割れるのを防ぐ)
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_search.py apps/api/tests/test_provider_embedder.py -v`
 Expected: FAIL(`ModuleNotFoundError: hibi.evals.search`、`TypeError: dimensions`)
 
-- [ ] **Step 3: 評価データの案を Claude が作り、ユーザーが確定する**
+- [x] **Step 3: 評価データの案を Claude が作り、ユーザーが確定する**
 
 - 文書 60〜70 件(5 つの category にまたがる、実際に記録しそうな本文)、ID は `doc-001` から
 - 質問 30〜35 件。`exact`、`synonym`(牛乳とミルク)、`paraphrase`(意味だけ近い)、`notation`(かなとカナ、全角と半角)をそれぞれ 6 件以上
@@ -724,11 +779,11 @@ Expected: FAIL(`ModuleNotFoundError: hibi.evals.search`、`TypeError: dimensions
 - 文書は `SearchDocument(capture_id=uuid5(NAMESPACE_URL, doc_id), user_id=UUID(int=1), status=CAPTURE_STATUS_COMPLETED, text=..., embedding=...)` にする。embedding は run の最初に 1 件ずつ作る。UUID から doc_id へ戻す dict を持つ
 - 質問ごと、mode ごとに順位付けの関数を呼び、`clock` で latency を測る(semantic と hybrid は質問の embedding を含む)
 - mode ごとに Recall@5、Recall@10、MRR、nDCG@5、tags ごとの Recall@5、latency の p50 と p95。`disputed` の質問は外す
-- `render_search_markdown`: 英語。`## Run`、`## Comparison`(mode を行にした 1 つの表)、`## By tag`、`## Latency`
+- `render_search_markdown` と `write_search_report` は `report.py` に置く(上の Interfaces)。英語。`## Run`、`## Comparison`(mode を行にした 1 つの表)、`## By tag`(tag を行、mode を列にした Recall@5)、`## Latency`(mode ごとの p50 と p95)
 
 **cli**(`evals/__main__.py`)
 
-- subcommand `search`: `--embedder {fake,provider}`(必須)、`--dimensions`(provider だけ。既定 8)、`--label`(既定 `<embedder>-<dimensions>d`)、`--corpus`、`--queries`、`--reports-dir`。`provider` は `HIBI_OPEN_AI_EMBEDDING_API_KEY` が無ければ 2
+- subcommand `search`: `--embedder {fake,provider}`(必須)、`--dimensions`(provider だけ。省くと 8。fake に付けるか、1 未満なら、評価データを読む前に 2)、`--label`(既定 `<embedder>-<dimensions>d`。fake は 8)、`--corpus`、`--queries`、`--reports-dir`。`provider` は `HIBI_OPEN_AI_EMBEDDING_API_KEY` が無ければ 2。`__main__.py` は `ProviderTextEmbedder` を名前で import し(テストが `cli.ProviderTextEmbedder` を差し替える)、`dimensions=` をキーワードで渡す。metadata は fake が model、base_url_host、prompt_version、temperature すべて None。provider は model が `HIBI_OPEN_AI_EMBEDDING_MODEL`、base_url_host が `HIBI_OPEN_AI_EMBEDDING_BASE_URL` の host(空なら None)。`datasets` は corpus、queries の順の 2 件。順番は分類の CLI と同じ(引数 → 評価データ → キー → metadata → embedding)
 
 **justfile**
 
@@ -769,6 +824,7 @@ git commit -m "feat(evals): compare keyword, semantic and hybrid search"
 - 分類: Jev、商用の LLM、手元のモデルの accuracy、macro-F1、clarify の F1、p50 latency、トークン数の表と、レポートへのリンク。calibration から見て、閾値 0.70 が妥当か
 - 検索: 3 方式の Recall@5、MRR、p50 の表。spec の規則(hybrid の MRR と Recall@5 が、どちらも 2 方式以上)で、既定を hybrid に変えるかの結論。変える場合は、画面の整理の作業で行うと書く
 - embedding の次元: 8 次元と 256 次元の semantic の差と、本番の次元を見直すかの提案(見直すなら、migration を伴う別の作業)
+- keyword の語の分け方: 改善前の数字(notation の質問の keyword の結果)を記録し、Task 9 で改善することを書く。改善後の数字は、Task 9 の最後に、この節へ追記する
 
 - [ ] **Step 2: Run every gate**
 
@@ -781,6 +837,81 @@ Expected: すべて GREEN(`test_auth_supabase_local.py` の 2 件は既存の失
 git add docs/architecture/30-week10-5-evaluation-and-hybrid-search.md docs/architecture/11-implementation-schedule.md
 git commit -m "docs: record the week 10.5 evaluation results"
 ```
+
+---
+
+### Task 9: keyword の語の分け方の改善(Task 8 の後)
+
+Task 7 の評価で、keyword 検索が、書き方の違いと英字を扱えないことが分かった。notation の質問と、keyword の結果を根拠に直す。**直す前の baseline を、Task 7 と Task 8 で記録してから**行う。先に直すと、直す前の数字が残らず、改善を示せなくなる。
+
+**Files:**
+
+- Modify: `apps/api/src/hibi/ai/tokens.py`
+- Test: `apps/api/tests/test_tokens.py`(新規)、`apps/api/tests/test_capture_search.py`
+- Modify: `docs/architecture/30-week10-5-evaluation-and-hybrid-search.md`(`## 結果と判断` に、改善後の数字を追記)
+
+**Interfaces:**
+
+- Consumes: Task 7 の baseline のレポート(改善前)、Task 8 の `## 結果と判断`
+- Produces: `tokenize_text(text: str) -> list[str]`(シグネチャは変えない)。語の分け方は次のとおり
+  - 先に `unicodedata.normalize("NFKC", text).casefold()` で、表記をそろえる(半角カナは全角に、全角の数字と英字は半角に、英字は小文字になる)
+  - 語は、ひらがな、カタカナ(長音を含む)、漢字、英字(a から z)、数字の、それぞれの連なり
+
+- [ ] **Step 1: Write the failing tests**
+
+`tests/test_tokens.py`:
+
+```python
+def test_tokenize_text_keeps_the_existing_splits() -> None: ...
+    # "牛乳を買う" → ["牛乳", "を", "買", "う"]、"ランチ 1200 円" → ["ランチ", "1200", "円"]
+def test_tokenize_text_folds_half_width_katakana() -> None: ...
+    # "ﾗﾝﾁ" → ["ランチ"]
+def test_tokenize_text_folds_full_width_digits_and_letters() -> None: ...
+    # "１２００円" → ["1200", "円"]、"ＳＵＩＣＡ" → ["suica"]
+def test_tokenize_text_makes_latin_words_searchable() -> None: ...
+    # "Suicaに3000円チャージ" → ["suica", "に", "3000", "円", "チャージ"]
+def test_tokenize_text_splits_a_hyphenated_word() -> None: ...
+    # "Wi-Fi のパスワード" → ["wi", "fi", "の", "パスワード"]。既知の限界: 「wifi」とは一致しない
+```
+
+`tests/test_capture_search.py` に足す:
+
+```python
+def test_keyword_search_finds_a_latin_word_in_any_case_and_width() -> None: ...
+    # 本文「Suicaに3000円チャージ」を、「suica」「SUICA」「ＳＵＩＣＡ」で引くと見つかる
+def test_keyword_search_finds_half_width_katakana() -> None: ...
+    # 本文「ランチ 1200 円」を、「ﾗﾝﾁ」で引くと見つかる
+```
+
+- [ ] **Step 2: Run to verify it fails**
+
+Run: `uv run --project apps/api pytest apps/api/tests/test_tokens.py apps/api/tests/test_capture_search.py -v -k "tokenize or latin or half_width"`
+Expected: FAIL
+
+- [ ] **Step 3: Implement**
+
+- `tokenize_text` の先頭で NFKC と casefold をかけ、パターンに `[a-z]+` を足す
+- docstring に、なぜ正規化するか(表記ゆれ)と、直せない限界を書く: 読みと漢字(`ぎゅうにゅう` と `牛乳`)、別の言葉(`スイカ` と `Suica`、`珈琲` と `コーヒー`)、ハイフンで分かれる語(`Wi-Fi`)、漢字の連なりが 1 語になること(`医者` と `歯医者`)。これらは semantic 検索が受け持つ
+- `FakeTextEmbedder` の hash のベクトルも `tokenize_text` を使う。全テストを流し、fake のベクトルに依存するテストが変わっていないか確かめる(英字と全角を含まない文は、分け方が変わらないので、通常は変わらない)
+
+- [ ] **Step 4: Run to verify it passes**
+
+Run: `uv run --project apps/api pytest apps/api/tests -v`、`ruff check`、`ty check apps/api/src`
+Expected: PASS
+
+- [ ] **Step 5: 改善後を測る**
+
+Run: Task 7 の baseline と同じ条件の `just eval-search --embedder provider`(label は `provider-8d-tokens` など、別の名前)。commit してから測る
+Expected: notation の質問のうち、`ﾗﾝﾁ`(q-028)と `１２００円`(q-029)の keyword の結果が改善する。`ワイファイ`、`スイカ`、`珈琲`、`ぎゅうにゅう` は、別の言葉や読みなので、変わらない。英字を含む質問は、評価データ v1 に無いので、数字には出ない(単体テストで確かめる)。英字の質問も測りたいときは、v1 を残したまま、v2 のファイルを足す
+
+- [ ] **Step 6: Commit と記録**
+
+```bash
+git add apps/api/src/hibi/ai/tokens.py apps/api/tests docs/ai/reports
+git commit -m "feat(search): normalize notation before splitting words"
+```
+
+改善前と改善後の、notation の keyword と hybrid の数字を、`## 結果と判断` に追記して、別に commit する(`docs: record the effect of the tokenizer change`)。
 
 ---
 
