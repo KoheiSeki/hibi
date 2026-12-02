@@ -115,7 +115,8 @@ class SearchCapturesQuery:
     Attributes:
         user_id: 検証済みの所有者。検索はこのユーザーの行だけを対象にする。
         q: 検索語。router が1〜200文字で検証済み。
-        mode: CAPTURE_SEARCH_MODE_KEYWORD か CAPTURE_SEARCH_MODE_SEMANTIC。
+        mode: CAPTURE_SEARCH_MODE_KEYWORD、CAPTURE_SEARCH_MODE_SEMANTIC、
+            CAPTURE_SEARCH_MODE_HYBRID のどれか。router が検証済み。
     """
 
     user_id: UUID

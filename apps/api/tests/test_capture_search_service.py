@@ -11,6 +11,7 @@ from hibi.ai.fake_clarification import FakeClarificationGenerator
 from hibi.ai.fake_classifier import FakeCaptureClassifier
 from hibi.ai.fake_embedder import FakeTextEmbedder
 from hibi.modules.captures.constants import (
+    CAPTURE_SEARCH_MODE_HYBRID,
     CAPTURE_SEARCH_MODE_KEYWORD,
     CAPTURE_SEARCH_MODE_SEMANTIC,
     CAPTURE_STATUS_COMPLETED,
@@ -164,10 +165,29 @@ async def test_semantic_search_does_not_return_milk_for_a_lunch_query() -> None:
     assert [capture.id for capture in found] == [_LUNCH_ID]
 
 
+_MILK_WORD_ID = UUID(int=4)
+
+
+@pytest.mark.asyncio
+async def test_hybrid_search_returns_the_captures_found_by_either_method() -> None:
+    # 質問「ミルク」: 「牛乳を買う」は意味だけで見つかり、「ミルクを買う」は語だけで見つかる。
+    # keyword だけなら後者、semantic だけなら前者だけが返る。点は同じ 1/61 なので、
+    # capture_id の順に並ぶ
+    repository = FakeSearchRepository(
+        [*_default_captures(), _capture(_MILK_WORD_ID, "ミルクを買う")]
+    )
+
+    found = await _service(repository).search_captures(
+        _query("ミルク", mode=CAPTURE_SEARCH_MODE_HYBRID)
+    )
+
+    assert [capture.id for capture in found] == [_MILK_ID, _MILK_WORD_ID]
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "mode",
-    [CAPTURE_SEARCH_MODE_KEYWORD, CAPTURE_SEARCH_MODE_SEMANTIC],
+    [CAPTURE_SEARCH_MODE_KEYWORD, CAPTURE_SEARCH_MODE_SEMANTIC, CAPTURE_SEARCH_MODE_HYBRID],
 )
 async def test_search_skips_unfinished_captures(mode: str) -> None:
     repository = FakeSearchRepository(
@@ -184,7 +204,7 @@ async def test_search_skips_unfinished_captures(mode: str) -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "mode",
-    [CAPTURE_SEARCH_MODE_KEYWORD, CAPTURE_SEARCH_MODE_SEMANTIC],
+    [CAPTURE_SEARCH_MODE_KEYWORD, CAPTURE_SEARCH_MODE_SEMANTIC, CAPTURE_SEARCH_MODE_HYBRID],
 )
 async def test_search_skips_other_owners(mode: str) -> None:
     repository = FakeSearchRepository([_capture(_MILK_ID, "牛乳を買う", user_id=_OTHER_ID)])

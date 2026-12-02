@@ -486,6 +486,17 @@ def test_search_captures_passes_the_requested_mode() -> None:
     assert fake.search_calls == [("ミルク", "semantic")]
 
 
+def test_search_captures_passes_the_hybrid_mode() -> None:
+    fake = FakeCaptureService()
+
+    response = _client(fake).get(
+        "/api/v1/captures/search", params={"q": "ミルク", "mode": "hybrid"}
+    )
+
+    assert response.status_code == 200
+    assert fake.search_calls == [("ミルク", "hybrid")]
+
+
 def test_search_captures_returns_an_empty_array_without_hits() -> None:
     fake = FakeCaptureService()
     fake.captures[CAPTURE_ID] = _capture(status="completed")

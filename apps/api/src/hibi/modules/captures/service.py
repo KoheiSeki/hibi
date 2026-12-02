@@ -21,6 +21,7 @@ from hibi.modules.captures.constants import (
     CAPTURE_ROUTE_CLARIFY,
     CAPTURE_ROUTE_REMINDER,
     CAPTURE_SEARCH_LIMIT,
+    CAPTURE_SEARCH_MODE_HYBRID,
     CAPTURE_SEARCH_MODE_SEMANTIC,
     CAPTURE_STATUS_COMPLETED,
     CAPTURE_STATUS_FAILED,
@@ -46,7 +47,11 @@ from hibi.modules.captures.policies import (
     propose_capture_scenario,
 )
 from hibi.modules.captures.repository import CaptureRepository
-from hibi.modules.captures.search import rank_capture_by_keyword, rank_captures_by_semantic
+from hibi.modules.captures.search import (
+    rank_capture_by_keyword,
+    rank_captures_by_hybrid,
+    rank_captures_by_semantic,
+)
 from hibi.modules.captures.today import rank_today
 from hibi.modules.captures.types import (
     Capture,
@@ -254,7 +259,9 @@ class CaptureService:
 
         順位付けは search.py に任せる。mode が semantic ならクエリ文だけを
         embedder でベクトル化し、保存済みの embedding と比べる。本文の
-        embedding は作り直さない。それ以外は TF-IDF のキーワード検索。
+        embedding は作り直さない。hybrid は、キーワードと意味の両方の順位を
+        Reciprocal Rank Fusion でまとめる。語が重なる記録も、意味が近い記録も
+        落とさないため。それ以外は TF-IDF のキーワード検索。
         0件なら空リストを返し、例外にはしない。
 
         Args:
@@ -268,6 +275,10 @@ class CaptureService:
 
         if query.mode == CAPTURE_SEARCH_MODE_SEMANTIC:
             ranked = await rank_captures_by_semantic(
+                documents, user_id=query.user_id, query=query.q, embedder=self._embedder
+            )
+        elif query.mode == CAPTURE_SEARCH_MODE_HYBRID:
+            ranked = await rank_captures_by_hybrid(
                 documents, user_id=query.user_id, query=query.q, embedder=self._embedder
             )
         else:

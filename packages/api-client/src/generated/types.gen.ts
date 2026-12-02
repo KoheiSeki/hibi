@@ -498,7 +498,7 @@ export type SearchCapturesData = {
     /**
      * Mode
      */
-    mode?: "keyword" | "semantic";
+    mode?: "keyword" | "semantic" | "hybrid";
   };
   url: "/api/v1/captures/search";
 };
