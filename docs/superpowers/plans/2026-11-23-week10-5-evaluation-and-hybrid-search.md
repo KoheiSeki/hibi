@@ -797,12 +797,12 @@ eval-search *args:
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_search.py apps/api/tests/test_provider_embedder.py apps/api/tests/test_eval_datasets.py -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
 
-- [ ] **Step 6: run する**
+- [x] **Step 6: run する**
 
 Run: `just eval-search --embedder fake`、`just eval-search --embedder provider`(本番と同じ 8 次元)、`just eval-search --embedder provider --dimensions 256`
 Expected: 3 つのレポート。8 次元と 256 次元の semantic の差が、本番の次元を見直すかの材料になる
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add docs/ai/evals/capture-search-*.jsonl apps/api/src/hibi/evals/search.py apps/api/src/hibi/evals/__main__.py apps/api/src/hibi/ai/provider_embedder.py apps/api/tests justfile docs/ai/reports
@@ -817,7 +817,7 @@ git commit -m "feat(evals): compare keyword, semantic and hybrid search"
 
 - Modify: `docs/architecture/30-week10-5-evaluation-and-hybrid-search.md`、`docs/architecture/11-implementation-schedule.md`
 
-- [ ] **Step 1: 結果を spec の末尾に記録する**
+- [x] **Step 1: 結果を spec の末尾に記録する**
 
 `## 結果と判断` の節を足す。
 
@@ -826,12 +826,12 @@ git commit -m "feat(evals): compare keyword, semantic and hybrid search"
 - embedding の次元: 8 次元と 256 次元の semantic の差と、本番の次元を見直すかの提案(見直すなら、migration を伴う別の作業)
 - keyword の語の分け方: 改善前の数字(notation の質問の keyword の結果)を記録し、Task 9 で改善することを書く。改善後の数字は、Task 9 の最後に、この節へ追記する
 
-- [ ] **Step 2: Run every gate**
+- [x] **Step 2: Run every gate**
 
 Run: `uv run --project apps/api ruff format --check apps/api/src apps/api/tests scripts`、`ruff check`(同じ範囲)、`ty check apps/api/src`、`uv run --project apps/api pytest apps/api/tests`、`corepack pnpm typecheck && corepack pnpm lint && corepack pnpm test && corepack pnpm build`、`just openapi` で差分が出ない
 Expected: すべて GREEN(`test_auth_supabase_local.py` の 2 件は既存の失敗)。build のあと `git checkout apps/web/next-env.d.ts`
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/architecture/30-week10-5-evaluation-and-hybrid-search.md docs/architecture/11-implementation-schedule.md
