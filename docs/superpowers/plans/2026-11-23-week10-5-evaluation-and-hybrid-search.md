@@ -844,6 +844,11 @@ git commit -m "docs: record the week 10.5 evaluation results"
 
 Task 7 の評価で、keyword 検索が、書き方の違いと英字を扱えないことが分かった。notation の質問と、keyword の結果を根拠に直す。**直す前の baseline を、Task 7 と Task 8 で記録してから**行う。先に直すと、直す前の数字が残らず、改善を示せなくなる。
 
+**進め方:** 2 つの段階に分ける。**A(Step 1 から 6)を先に行い、B(Step 7)は、A の結果を見てから行うかを決める。** B の効果は、評価データでは 1 問(`こーひー`)だけで、その 1 問のために評価データが作られたように見えるのを避けるため。A と B は別の commit にし、それぞれの効果を、別々に測れるようにする。
+
+- **A:** 表記をそろえる(NFKC と小文字化)。半角カナ、全角の数字と英字を直し、英字を語にする。保存した索引は無いので、移行は要らない
+- **B(条件つき):** ひらがなをカタカナにそろえる。A の後で、keyword の notation がまだ弱く、実際の入力で必要だと判断したときだけ行う
+
 **Files:**
 
 - Modify: `apps/api/src/hibi/ai/tokens.py`
@@ -901,7 +906,7 @@ Expected: PASS
 
 - [ ] **Step 5: 改善後を測る**
 
-Run: Task 7 の baseline と同じ条件の `just eval-search --embedder provider`(label は `provider-8d-tokens` など、別の名前)。commit してから測る
+Run: まず `just eval-search --embedder fake --reports-dir /tmp/hibi-smoke` で、keyword の数字だけを、API を呼ばずに確かめる(keyword は embedder に依存しない)。次に、commit してから、Task 7 の baseline と同じ条件の `just eval-search --embedder provider` と `--dimensions 256`(label は `provider-8d-tokens`、`provider-256d-tokens` など、別の名前)
 Expected: notation の質問のうち、`ﾗﾝﾁ`(q-028)と `１２００円`(q-029)の keyword の結果が改善する。`ワイファイ`、`スイカ`、`珈琲`、`ぎゅうにゅう` は、別の言葉や読みなので、変わらない。英字を含む質問は、評価データ v1 に無いので、数字には出ない(単体テストで確かめる)。英字の質問も測りたいときは、v1 を残したまま、v2 のファイルを足す
 
 - [ ] **Step 6: Commit と記録**
@@ -911,7 +916,16 @@ git add apps/api/src/hibi/ai/tokens.py apps/api/tests docs/ai/reports
 git commit -m "feat(search): normalize notation before splitting words"
 ```
 
-改善前と改善後の、notation の keyword と hybrid の数字を、`## 結果と判断` に追記して、別に commit する(`docs: record the effect of the tokenizer change`)。
+改善前と改善後の、notation の keyword と hybrid の数字を、`## 結果と判断` に追記して、別に commit する(`docs: record the effect of the tokenizer change`)。追記には、B を行うかの判断(行う、または見送る)と、その理由も書く。
+
+- [ ] **Step 7: B を行うか決める(条件つき)**
+
+Step 5 と 6 の結果を見て、次のどちらかにする。判断は、`## 結果と判断` に書く。
+
+- **見送る:** keyword の notation が十分に上がった、または仮名の違いが実際の入力で起きにくいと判断したとき。理由を書いて終える
+- **行う:** `tokenize_text` で、語に分けたあとの、ひらがなの語をカタカナにする。**分ける前にそろえない。** 先にそろえると、ひらがなとカタカナの連なりが 1 つの語につながり、語の境目が変わる。テストを足し(`test_tokens.py` に、`こーひー` が `コーヒー` と一致すること、既存の分け方が変わらないこと)、A と同じ手順(fake で keyword を確かめ、commit し、provider の 8 次元と 256 次元を測る。label は `-kana` など)で測り、結果を追記する
+
+B の commit は、`feat(search): fold hiragana into katakana when splitting words` とする。
 
 ---
 
