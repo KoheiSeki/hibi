@@ -792,7 +792,7 @@ eval-search *args:
     cd apps/api && uv run python -m hibi.evals search {{args}}
 ```
 
-- [ ] **Step 5: Run to verify it passes**
+- [x] **Step 5: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_eval_search.py apps/api/tests/test_provider_embedder.py apps/api/tests/test_eval_datasets.py -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
