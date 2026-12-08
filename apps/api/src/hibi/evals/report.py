@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import urlsplit
 
+from hibi.modules.captures.constants import CAPTURE_SEARCH_MODES
+
 _LABEL_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 
@@ -54,6 +56,8 @@ class RunMetadata:
         prompt_version: プロンプトか、Jev の question の版。版を持たない実装なら None。
         temperature: 生成の temperature。指定しない実装なら None。
         repeats: 同じ評価を流した回数。1 以上。
+        dimensions: embedding の次元数。search だけが使う。次元数を持たない評価
+            (classification)は None。
     """
 
     suite: str
@@ -68,6 +72,7 @@ class RunMetadata:
     prompt_version: str | None
     temperature: float | None
     repeats: int
+    dimensions: int | None = None
 
 
 def write_classification_report(
@@ -102,6 +107,42 @@ def write_classification_report(
         metrics=metrics,
         cases=cases,
         markdown=render_classification_markdown(metadata, metrics),
+        reports_dir=reports_dir,
+    )
+
+
+def write_search_report(
+    *,
+    metadata: RunMetadata,
+    metrics: Mapping[str, object],
+    cases: Sequence[Mapping[str, object]],
+    reports_dir: Path,
+) -> tuple[Path, Path]:
+    """検索の run の結果を、Markdown と JSON のレポートに書き出す。
+
+    本文は `render_search_markdown` で、metrics から作る。JSON に書く metrics と同じ値
+    から本文を作り、2 つのレポートの中身が食い違わないようにするため。検索の型
+    (`SearchRunResult`)は受け取らない。report が検索の module を import せずに済み、
+    互いに import し合わないようにするため。
+
+    Args:
+        metadata: run の条件。suite は search。
+        metrics: `run_search` が集計した指標。
+        cases: 質問と mode ごとの結果。呼び出し側が `asdict(result)` の list にして渡す。
+        reports_dir: レポートを置く directory。無ければ作る。
+
+    Returns:
+        書き出した Markdown と JSON のパス。
+
+    Raises:
+        ValueError: label が、ファイル名に使えない文字を含むとき。
+    """
+
+    return write_report(
+        metadata=metadata,
+        metrics=metrics,
+        cases=cases,
+        markdown=render_search_markdown(metadata, metrics),
         reports_dir=reports_dir,
     )
 
@@ -184,6 +225,34 @@ def render_classification_markdown(metadata: RunMetadata, metrics: Mapping[str, 
         _calibration_section(metrics),
         _by_tag_section(metrics),
         _latency_and_cost_section(metrics),
+    ]
+    return "\n".join(sections)
+
+
+def render_search_markdown(metadata: RunMetadata, metrics: Mapping[str, object]) -> str:
+    """検索の run の結果を、レポートの Markdown の本文にする。
+
+    `## Run` の後に、Comparison、By tag、Latency の節を、この順に並べる。3 つの mode を
+    同じ表に並べて、どの mode が良いかを 1 度に見比べられるようにするため。本文は
+    英語にする。
+
+    `run_search` の型ではなく、metrics の dict を受け取る。JSON に書くのと同じ値を表に
+    して、2 つのレポートの中身が食い違わないようにするため。また、report が検索の
+    module を import せずに済み、互いに import し合わないようにするため。
+
+    Args:
+        metadata: run の条件。
+        metrics: `run_search` が集計した指標。構造は `run_search` の docstring を参照。
+
+    Returns:
+        レポートの本文。節の間は空行で区切り、末尾は改行で終わる。
+    """
+
+    sections = [
+        _metadata_section(metadata),
+        _search_comparison_section(metrics),
+        _search_by_tag_section(metrics),
+        _search_latency_section(metrics),
     ]
     return "\n".join(sections)
 
@@ -365,6 +434,7 @@ def _metadata_section(metadata: RunMetadata) -> str:
         ("Prompt version", _or_dash(metadata.prompt_version)),
         ("Temperature", _or_dash(metadata.temperature)),
         ("Repeats", str(metadata.repeats)),
+        ("Dimensions", _or_dash(metadata.dimensions)),
     ]
     rows.extend(
         ("Dataset", f"{dataset.path} (sha256:{dataset.sha256[:12]})")
@@ -504,6 +574,99 @@ def _latency_and_cost_section(metrics: Mapping[str, object]) -> str:
         + _markdown_table(["Item", "Value"], rows)
     )
     return _markdown_section("Latency and cost", body)
+
+
+def _search_comparison_section(metrics: Mapping[str, object]) -> str:
+    """3 つの mode の Recall、MRR、nDCG を 1 つの表に並べ、表の上に件数を書く。
+
+    mode を行にして並べるのは、どの mode が良いかを 1 度に見比べられるようにするため。
+    行の順は `CAPTURE_SEARCH_MODES` で、他の節の列の順と同じになる。
+
+    表の上に、文書と質問の件数を書く。平均の分母が分からないと、数字の重みを読み
+    取れないため。disputed の質問は、指標から外した数も一緒に書く。外した数が見えない
+    と、質問の数が評価データの件数より少ない理由が、レポートから分からなくなる。
+
+    指標に入れる質問が無いときの値(None)は、`-` と書く。0 と書くと、「全部外した」と
+    区別できなくなるため。
+    """
+
+    keys = ("recall_at_5", "recall_at_10", "mrr", "ndcg_at_5")
+    rows: list[list[str]] = []
+    for mode in CAPTURE_SEARCH_MODES:
+        mode_metrics = cast(dict[str, object], metrics[mode])
+        row = [mode, *(_format_ratio(cast(float | None, mode_metrics[key])) for key in keys)]
+        rows.append(row)
+    documents = cast(int, metrics["documents"])
+    scored = cast(int, metrics["queries"])
+    disputed = cast(int, metrics["disputed"])
+    summary = (
+        f"Documents: {documents}. Queries: {scored} scored, {disputed} disputed (excluded).\n\n"
+    )
+    body = summary + _markdown_table(["Mode", "Recall@5", "Recall@10", "MRR", "nDCG@5"], rows)
+    return _markdown_section("Comparison", body)
+
+
+def _search_by_tag_section(metrics: Mapping[str, object]) -> str:
+    """tag ごとの Recall@5 を、mode を列にして並べる。
+
+    どの種類の質問(言い換え、表記ゆれなど)に、どの mode が強いかを見るための表。
+    mode を列にするのは、hybrid が keyword や semantic より効く tag を、1 行で見つけ
+    られるようにするため。
+
+    1 つの tag の質問は 8 問ほどで、1 問の違いで値が大きく動く。そのため、質問の数
+    (`Queries`)も一緒に書く。数字の差が、たまたまの 1 問によるものか、読む人が判断
+    できるようにするため。
+
+    3 つの mode は同じ質問の集まりで数えるので、tag と質問の数は、どの mode でも同じ。
+    最初の mode の値を使う。
+    """
+
+    by_tag = {
+        mode: cast(
+            dict[str, dict[str, float]],
+            cast(dict[str, object], metrics[mode])["by_tag"],
+        )
+        for mode in CAPTURE_SEARCH_MODES
+    }
+    first = by_tag[CAPTURE_SEARCH_MODES[0]]
+    rows = [
+        [
+            tag,
+            _format_count(int(scores["queries"])),
+            *(_format_ratio(by_tag[mode][tag]["recall_at_5"]) for mode in CAPTURE_SEARCH_MODES),
+        ]
+        for tag, scores in first.items()
+    ]
+    body = _markdown_table(["Tag", "Queries", *CAPTURE_SEARCH_MODES], rows)
+    return _markdown_section("By tag", body)
+
+
+def _search_latency_section(metrics: Mapping[str, object]) -> str:
+    """mode ごとの検索 1 回の latency を、p50 と p95 で並べる。
+
+    表の上に、何を測った時間かを書く。semantic と hybrid は、質問の embedding を作る
+    API の呼び出しを含み、keyword は含まない。注記が無いと、keyword が速いのは検索の
+    方式の差なのか、API を呼ばない差なのか、読む人が区別できないため。
+
+    disputed の質問も数える。速さは、正解かどうかに関係ないため。
+    """
+
+    rows: list[list[str]] = []
+    for mode in CAPTURE_SEARCH_MODES:
+        mode_metrics = cast(dict[str, object], metrics[mode])
+        rows.append(
+            [
+                mode,
+                _format_ms(cast(float | None, mode_metrics["latency_p50_ms"])),
+                _format_ms(cast(float | None, mode_metrics["latency_p95_ms"])),
+            ]
+        )
+    body = (
+        "Latency is per query. semantic and hybrid include embedding the query, "
+        "keyword does not. Disputed queries are counted.\n\n"
+        + _markdown_table(["Mode", "p50", "p95"], rows)
+    )
+    return _markdown_section("Latency", body)
 
 
 def _confusion_cell(expected: str, predicted: str, count: int) -> str:

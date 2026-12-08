@@ -110,6 +110,27 @@ async def test_provider_embedder_rejects_other_dimensions(vector: list[float]) -
 
 
 @pytest.mark.asyncio
+async def test_provider_embedder_uses_the_requested_dimensions() -> None:
+    client = FakeEmbeddingClient([0.5] * 256)
+
+    embedding = await ProviderTextEmbedder(client, dimensions=256).embed_text("牛乳を買う")
+
+    assert client.calls == [("牛乳を買う", _MODEL, 256)]
+    assert embedding.dimensions == 256
+    assert len(embedding.vector) == 256
+    assert embedding.version == CAPTURE_EMBED_VERSION
+
+
+@pytest.mark.asyncio
+async def test_provider_embedder_rejects_a_vector_of_another_length_than_requested() -> None:
+    # 256 次元を求めたのに、本番の 8 次元が返ってきたとき。次元の違うベクトルは比べられない
+    client = FakeEmbeddingClient([0.5] * CAPTURE_EMBED_DIMENSIONS)
+
+    with pytest.raises(EmbeddingProviderError):
+        await ProviderTextEmbedder(client, dimensions=256).embed_text("牛乳を買う")
+
+
+@pytest.mark.asyncio
 async def test_provider_embedder_reraises_provider_error() -> None:
     with pytest.raises(EmbeddingProviderError):
         await ProviderTextEmbedder(FakeEmbeddingClient(EmbeddingProviderError())).embed_text(

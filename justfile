@@ -33,3 +33,6 @@ check:
 
 eval-classification *args:
     cd apps/api && uv run python -m hibi.evals classification {{args}}
+
+eval-search *args:
+    cd apps/api && uv run python -m hibi.evals search {{args}}

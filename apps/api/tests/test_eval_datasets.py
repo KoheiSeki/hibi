@@ -7,7 +7,12 @@ from typing import Any
 import pytest
 
 from hibi.ai.classification import CAPTURE_CATEGORIES
-from hibi.evals.constants import CLASSIFICATION_DATASET, DISPUTED_TAG
+from hibi.evals.constants import (
+    CLASSIFICATION_DATASET,
+    DISPUTED_TAG,
+    SEARCH_CORPUS,
+    SEARCH_QUERIES,
+)
 from hibi.evals.datasets import (
     ClassificationCase,
     DatasetError,
@@ -323,3 +328,36 @@ def test_each_category_has_more_than_basic_cases() -> None:
         harder = [case for case in in_category if set(case.tags) - {"basic"}]
 
         assert len(harder) * 2 >= len(in_category), category
+
+
+_SEARCH_KINDS = frozenset({"exact", "synonym", "paraphrase", "notation"})
+
+
+def test_the_committed_search_dataset_is_valid() -> None:
+    corpus, queries = load_search_dataset(SEARCH_CORPUS, SEARCH_QUERIES)
+
+    assert len(corpus.cases) >= 60
+    assert len(queries.cases) >= 30
+    assert _SEARCH_KINDS <= {tag for query in queries.cases for tag in query.tags}
+
+
+def test_the_committed_search_queries_cover_each_kind() -> None:
+    # 語が重なる、同義語、言い換え、表記のゆれ。どれか 1 つに偏ると、keyword と semantic の
+    # 差が、評価データの偏りで決まってしまう。disputed の質問は、指標に入らないので数えない
+    _, queries = load_search_dataset(SEARCH_CORPUS, SEARCH_QUERIES)
+
+    counts = Counter(
+        tag for query in queries.cases if DISPUTED_TAG not in query.tags for tag in query.tags
+    )
+
+    for kind in _SEARCH_KINDS:
+        assert counts[kind] >= 6, kind
+
+
+def test_the_committed_search_queries_use_only_known_tags() -> None:
+    # tag の綴りの違い(synonyms など)で、tag ごとの集計が割れるのを防ぐ
+    _, queries = load_search_dataset(SEARCH_CORPUS, SEARCH_QUERIES)
+
+    used = {tag for query in queries.cases for tag in query.tags}
+
+    assert used <= _SEARCH_KINDS | {DISPUTED_TAG}

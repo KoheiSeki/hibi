@@ -326,6 +326,12 @@ def mean_and_std(values: Sequence[float]) -> tuple[float, float]:
     return (mean, std)
 
 
+def mean(values: Sequence[float]) -> float | None:
+    """平均を返す。値が無ければ None。"""
+
+    return sum(values) / len(values) if values else None
+
+
 def _paired[A, B](first: Sequence[A], second: Sequence[B]) -> list[tuple[A, B]]:
     """同じ件数の 2 つの列を、先頭から 1 件ずつ組にする。件数が違えば止める。
 
