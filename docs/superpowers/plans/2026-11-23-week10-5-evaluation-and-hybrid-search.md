@@ -299,7 +299,7 @@ git commit -m "feat(evals): add classification and retrieval metrics"
   - `hibi.ai.classification.CallUsage(input_tokens: int | None, output_tokens: int | None)` と `Classification.usage: CallUsage | None = None` — 1 回の呼び出しのトークン数。分類器が返す。報告されない値は None。Jev は SDK の `result.usage` を入れる
   - `hibi.ai.usage.LlmUsage`(可変の dataclass): `calls: int = 0`、`input_tokens: int | None = 0`、`output_tokens: int | None = 0`、`add(*, input_tokens: int | None, output_tokens: int | None) -> None`(片方でも None が来たら、その項目を以後 None にする。「不明」を 0 と混ぜない)。評価の側で、予測の `usage` を足し合わせるのに使う
   - `DatasetRef(path: str, sha256: str)` — path はリポジトリからの相対パス
-  - `RunMetadata(suite: str, label: str, started_at: datetime, git_sha: str, git_dirty: bool, datasets: tuple[DatasetRef, ...], implementation: str, model: str | None, base_url_host: str | None, prompt_version: str | None, temperature: float | None, repeats: int)`
+  - `RunMetadata(suite: str, label: str, started_at: datetime, git_sha: str, git_dirty: bool, datasets: tuple[DatasetRef, ...], implementation: str, model: str | None, base_url_host: str | None, prompt_version: str | None, temperature: float | None, repeats: int, dimensions: int | None = None)`（`dimensions` は search だけが使う embedding の次元数。分類は None で、Run の表に `-`）
   - `base_url_host(base_url: str | None) -> str | None` — `urlsplit(...).hostname` と port だけ
   - `git_state(repo_root: Path) -> tuple[str, bool]` — `git rev-parse HEAD` と `git status --porcelain` が空でないか
   - `report_paths(reports_dir: Path, *, suite: str, label: str, started_at: datetime) -> tuple[Path, Path]` — 既にあれば `-2`、`-3` を付ける
@@ -659,7 +659,7 @@ git commit -m "feat(search): add hybrid search with reciprocal rank fusion"
 **Files:**
 
 - Create: `docs/ai/evals/capture-search-corpus-v1.jsonl`、`docs/ai/evals/capture-search-queries-v1.jsonl`、`apps/api/src/hibi/evals/search.py`
-- Modify: `apps/api/src/hibi/ai/provider_embedder.py`、`apps/api/src/hibi/evals/report.py`、`apps/api/src/hibi/evals/__main__.py`、`justfile`
+- Modify: `apps/api/src/hibi/ai/provider_embedder.py`、`apps/api/src/hibi/modules/captures/constants.py`、`apps/api/src/hibi/evals/report.py`、`apps/api/src/hibi/evals/__main__.py`、`justfile`
 - Test: `apps/api/tests/test_eval_search.py`、`apps/api/tests/test_provider_embedder.py`、`apps/api/tests/test_eval_datasets.py`
 
 **Interfaces:**
@@ -667,15 +667,15 @@ git commit -m "feat(search): add hybrid search with reciprocal rank fusion"
 - Consumes: Task 1 の `load_search_dataset`、Task 3 の指標、Task 4 の report、Task 6 の `rank_captures_by_hybrid` と既存の 2 関数
 - Produces:
   - `ProviderTextEmbedder(client: EmbeddingModelClient | None = None, *, dimensions: int = CAPTURE_EMBED_DIMENSIONS)`
-  - `SEARCH_MODES = ("keyword", "semantic", "hybrid")`
+  - `CAPTURE_SEARCH_MODES: tuple[str, ...] = get_args(CaptureSearchMode)`(`modules/captures/constants.py`。Literal のすぐ下)。`evals/search.py` が質問を流す mode の順に、`report.py` が表の行に使う。2 つの module が使い、`report.py` と `search.py` は import し合えないので、本番の module の側に置く
   - `QueryResult(query_id: str, mode: str, ranked_doc_ids: tuple[str, ...], latency_ms: float)`
   - `SearchRunResult(results: tuple[QueryResult, ...], metrics: dict[str, object])`
   - `async run_search(corpus: Sequence[SearchDocumentCase], queries: Sequence[SearchQueryCase], *, embedder: TextEmbedder, clock: Callable[[], float] = time.perf_counter) -> SearchRunResult`
   - `report.py` に足す(レポートを作る関数は `report.py` にまとめる。分類と同じく、型ではなく metrics の dict を受け取り、`report.py` と `search.py` が import し合わないようにする):
     - `render_search_markdown(metadata: RunMetadata, metrics: Mapping[str, object]) -> str`
     - `write_search_report(*, metadata: RunMetadata, metrics: Mapping[str, object], cases: Sequence[Mapping[str, object]], reports_dir: Path) -> tuple[Path, Path]`
-  - `run_search` の `metrics`: `documents`(corpus の件数)、`queries`(指標に入れた質問の数)、`disputed`、`dimensions`(embedding の次元数。8 次元と 256 次元を、label だけに頼らず記録する)、mode ごと(`keyword`、`semantic`、`hybrid`)に `recall_at_5`、`recall_at_10`、`mrr`、`ndcg_at_5`、`latency_p50_ms`、`latency_p95_ms`、`by_tag`(tag → `{"recall_at_5", "queries"}`。tag は名前の順。質問が持つ tag のすべてに数える)
-  - `run_search` の `results`: 質問の順に、その中で `SEARCH_MODES` の順。`ranked_doc_ids` は、見つかった文書の全件(doc_id の並び)。何も見つからなければ空の tuple
+  - `run_search` の `metrics`: `documents`(corpus の件数)、`queries`(指標に入れた質問の数)、`disputed`、mode ごと(`keyword`、`semantic`、`hybrid`)に `recall_at_5`、`recall_at_10`、`mrr`、`ndcg_at_5`、`latency_p50_ms`、`latency_p95_ms`、`by_tag`(tag → `{"recall_at_5", "queries"}`。tag は名前の順。質問が持つ tag のすべてに数える)
+  - `run_search` の `results`: 質問の順に、その中で `CAPTURE_SEARCH_MODES` の順。`ranked_doc_ids` は、見つかった文書の全件(doc_id の並び)。何も見つからなければ空の tuple
 
 - [x] **Step 1: Write the failing tests**
 
@@ -695,11 +695,11 @@ async def test_provider_embedder_rejects_a_vector_of_another_length_than_request
 
 ```python
 def test_the_search_modes_match_the_production_modes() -> None: ...
-    # SEARCH_MODES == ("keyword", "semantic", "hybrid") で、本番の CaptureSearchMode と同じ集合
+    # (test_capture_search.py) CAPTURE_SEARCH_MODES が、3 つの CAPTURE_SEARCH_MODE_* と同じ順で等しい
 
 async def test_run_search_scores_every_mode() -> None: ...
     # keyword: recall_at_5 = (1 + 0.5) / 2、mrr = 1、ndcg_at_5 = (1 + 1 / (1 + 1 / log2(3))) / 2。
-    # semantic と hybrid は、すべて 1.0。documents 4、queries 2、disputed 0、dimensions 2
+    # semantic と hybrid は、すべて 1.0。documents 4、queries 2、disputed 0。`dimensions` は metrics に無い
 
 async def test_run_search_scores_the_queries_by_tag() -> None: ...
     # 2 つの tag を持つ質問は、それぞれの tag に数える。tag は名前の順 (exact、notation、synonym)
@@ -727,7 +727,7 @@ async def test_render_search_markdown_compares_the_modes() -> None: ...
 
 def test_main_writes_a_search_report_with_the_fake_embedder(tmp_path, capsys) -> None: ...
     # label は fake-8d、model と base_url_host は None、datasets は corpus と queries の 2 件の sha256、
-    # metrics.dimensions は 8、cases は質問 x mode の件数 (キーは query_id、mode、ranked_doc_ids、latency_ms)。
+    # metadata.dimensions は 8 (metrics には無い)、cases は質問 x mode の件数 (キーは query_id、mode、ranked_doc_ids、latency_ms)。
     # 「ミルク」は fake の固定ベクトルで semantic が見つけ、keyword 0.5 に対し hybrid 1.0。パスは stdout
 
 def test_main_requires_the_embedding_key_for_the_provider_embedder(...) -> None: ...
@@ -768,7 +768,7 @@ Expected: FAIL(`ModuleNotFoundError: hibi.evals.search`、`TypeError: dimensions
 - 文書 60〜70 件(5 つの category にまたがる、実際に記録しそうな本文)、ID は `doc-001` から
 - 質問 30〜35 件。`exact`、`synonym`(牛乳とミルク)、`paraphrase`(意味だけ近い)、`notation`(かなとカナ、全角と半角)をそれぞれ 6 件以上
 
-- [ ] **Step 4: Implement**
+- [x] **Step 4: Implement**
 
 **ai**(`ai/provider_embedder.py`)
 
