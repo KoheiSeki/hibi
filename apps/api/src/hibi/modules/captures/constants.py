@@ -5,7 +5,7 @@ import しない。import し合って循環しないようにするため。cat
 約束なので hibi.ai.classification に置き、ここでは route を作るのに使う。
 """
 
-from typing import Literal
+from typing import Literal, get_args
 
 from hibi.ai.classification import (
     CAPTURE_CATEGORY_EXPENSE,
@@ -45,3 +45,4 @@ TODAY_DEFAULT_LIMIT = 5
 
 
 CaptureSearchMode = Literal["keyword", "semantic", "hybrid"]
+CAPTURE_SEARCH_MODES: tuple[str, ...] = get_args(CaptureSearchMode)

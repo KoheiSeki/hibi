@@ -5,6 +5,10 @@ import pytest
 from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
 from hibi.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL, FakeTextEmbedder
 from hibi.modules.captures.constants import (
+    CAPTURE_SEARCH_MODE_HYBRID,
+    CAPTURE_SEARCH_MODE_KEYWORD,
+    CAPTURE_SEARCH_MODE_SEMANTIC,
+    CAPTURE_SEARCH_MODES,
     CAPTURE_STATUS_COMPLETED,
     CAPTURE_STATUS_PENDING,
 )
@@ -111,6 +115,16 @@ async def test_fake_embedder_hashes_unknown_text_to_a_stable_vector() -> None:
     assert first == second
     assert len(first.vector) == CAPTURE_EMBED_DIMENSIONS
     assert first.vector != (1, 0, 0, 0, 0, 0, 0, 0)
+
+
+def test_the_search_mode_constants_match_the_search_mode_literal() -> None:
+    # 評価は、この一覧を、そのまま、質問を流す mode の順と、レポートの表の行に使う。
+    # 定数と Literal の片方だけに mode を足すと、評価が、本番の API が受け付ける mode から外れる
+    assert CAPTURE_SEARCH_MODES == (
+        CAPTURE_SEARCH_MODE_KEYWORD,
+        CAPTURE_SEARCH_MODE_SEMANTIC,
+        CAPTURE_SEARCH_MODE_HYBRID,
+    )
 
 
 def test_keyword_search_matches_overlapping_words_only() -> None:
