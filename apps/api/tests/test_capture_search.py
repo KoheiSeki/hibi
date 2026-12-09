@@ -155,6 +155,38 @@ def test_keyword_search_orders_ties_by_capture_id() -> None:
     ]
 
 
+# 全角の文字は、ruff の RUF001 に引っかかるので、コードポイントで書く
+@pytest.mark.parametrize(
+    "query",
+    ["suica", "SUICA", "Suica", "\uff33\uff35\uff29\uff23\uff21"],
+    ids=["lower", "upper", "capitalized", "full_width"],
+)
+def test_keyword_search_finds_a_latin_word_in_any_case_and_width(query: str) -> None:
+    # 英字を語にしないと、英字だけの検索語は語に分けられず、何にも一致しない
+    charge = _document(10, "Suicaに3000円チャージ")
+    documents = [charge, _document(12, "牛乳を買う")]
+
+    assert rank_capture_by_keyword(documents, user_id=_OWNER_ID, query=query) == [charge.capture_id]
+
+
+@pytest.mark.parametrize("query", ["ﾗﾝﾁ", "ランチ"], ids=["half_width", "full_width"])
+def test_keyword_search_finds_half_width_katakana(query: str) -> None:
+    # 半角カナの検索語は、全角にそろえて、本文の「ランチ」に一致する
+    lunch = _document(10, "ランチ 1200 円")
+    documents = [lunch, _document(12, "牛乳を買う")]
+
+    assert rank_capture_by_keyword(documents, user_id=_OWNER_ID, query=query) == [lunch.capture_id]
+
+
+def test_keyword_search_finds_full_width_digits() -> None:
+    lunch = _document(10, "ランチ 1200 円")
+    documents = [lunch, _document(12, "牛乳を買う")]
+
+    assert rank_capture_by_keyword(
+        documents, user_id=_OWNER_ID, query="\uff11\uff12\uff10\uff10"
+    ) == [lunch.capture_id]
+
+
 @pytest.mark.asyncio
 async def test_semantic_search_ranks_nearby_vectors() -> None:
     milk_buy = await _embedded(10, "牛乳を買う")
