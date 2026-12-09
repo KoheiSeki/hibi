@@ -80,11 +80,14 @@ def test_production_embedding_is_256_dimensions_and_v2() -> None: ...
 - `test_capture_search.py`: 固定ベクトルのテスト(`牛乳を買う`、`ミルク` は `one_hot(0)`、`あとで読む記事`、`読みもの` は `one_hot(1)`)、未知の本文のテスト(`first.vector != one_hot(0)`)、版の違いを飛ばすテストの `vector=`
 - `test_process_capture_service.py`: 保存される embedding の `vector` が `one_hot(0)`
 - `test_eval_search.py`: fake の label が `f"fake-{CAPTURE_EMBED_DIMENSIONS}d"`、`metadata["dimensions"] == CAPTURE_EMBED_DIMENSIONS`、provider の既定が `{"dimensions": CAPTURE_EMBED_DIMENSIONS}`。256 を直書きせず、定数で書く。本番の定数が変わっても、テストが追従する
+- `test_provider_embedder.py`: `test_provider_embedder_rejects_a_vector_of_another_length_than_requested`。「256 を求めて、本番の 8 が返る」という、本番の次元が 8 であることに依存した前提を、「`CAPTURE_EMBED_DIMENSIONS // 2` を求めて、本番の次元のベクトルが返る」に直す。本番が 256 になると、元の前提では、求めた次元と返った次元が一致して、例外が出ない
+
+この Task のテストは、次元の値(256 と v2)を固定する 1 件(`test_production_embedding_is_256_dimensions_and_v2`)以外、定数から期待値を作る。そのため、RED で落ちるのは、その 1 件だけになる(他は、定数が 8 のうちも、256 になったあとも通る)。
 
 - [ ] **Step 2: Run to verify it fails**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_capture_search.py apps/api/tests/test_process_capture_service.py apps/api/tests/test_eval_search.py -v`
-Expected: FAIL(新しいテストは `8 != 256`、置き換えたテストは、fake が 8 次元の tuple を返すため、長さが合わない)
+Expected: FAIL は 1 件だけ(`test_production_embedding_is_256_dimensions_and_v2` が `8 != 256`)。他のテストは、定数から期待値を作るので、まだ通る
 
 - [ ] **Step 3: Implement**
 
