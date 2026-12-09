@@ -628,8 +628,9 @@ def _build_search_metadata(
     embedder ごとに変わる項目 (model、base_url_host) は、`_call_search_conditions` が
     決める。ここでは、どの embedder でも同じ項目だけを集める。
 
-    repeats は常に 1 にする。検索の順位は、同じ入力なら実行のたびに変わらないので、
-    繰り返してもばらつきが出ない。
+    repeats は常に 1 にする。keyword の順位は実行のたびに変わらず、provider の embedding
+    は、呼ぶたびにわずかに違うが、指標への影響は小数 3 桁に出ない(spec の「embedding の次元」
+    を参照)。繰り返して平均を取るほどのばらつきではないため。
 
     Args:
         args: 読んで確かめた引数。

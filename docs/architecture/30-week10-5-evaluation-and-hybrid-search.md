@@ -289,6 +289,15 @@ tokenizer の改善の後に、`--dimensions` を 8、32、64、128、256 に変
 - fake の embedder(hash のベクトル)は `CAPTURE_EMBED_DIMENSIONS` を使うので、次元を変えると、fake を使うテストの期待値が変わらないかを確かめる
 - 評価の既定の次元(`--dimensions` を省いたときの値)も、本番と同じ 256 になる。baseline を比べるときは、label に次元を含める
 
+**実施(2026-12-09)**
+
+計画: [2026-12-09-embedding-256-dimensions.md](../superpowers/plans/2026-12-09-embedding-256-dimensions.md)。定数は 256 と `capture-embed-v2`、DB は migration `20261209120000_capture_embeddings_256.sql` で `vector(256)` と、同じ値の check 制約にした。
+
+- migration は、embedding の行を消してから、列の型と制約を変える。8 次元の行が残る DB に当てて、失敗せず、行が 0 件になり、Capture 本体は残ることを確かめた。embedding は、完了した Capture の処理が作り直す。作り直すまで、その Capture は、semantic の対象にならず、keyword では見つかる
+- 本物の provider が、256 次元を返すことを、live のテストで確かめた
+- 本番の既定(`--dimensions` を省く)で測り直したレポート([provider-prod-default](../ai/reports/2026-12-09-search-provider-prod-default.md))は、`--dimensions 256` の baseline と、指標が小数 3 桁まで一致した(keyword 0.359 と 0.363、semantic 0.814 と 0.772、hybrid 0.741 と 0.723)
+- **embedding の API は、同じ文でも、呼ぶたびに、わずかに違うベクトルを返す。** 同じ文(`ミルク`)を、同じ `dimensions=256` で 3 回送ると、ベクトルは一致せず(各要素の差の最大が 2.7e-4)、cosine 類似度は 0.999999 だった。そのため、同じ条件で測り直すと、類似度がほぼ同じ文書どうしの順位が、入れ替わることがある。上の測り直しでは、96 件(質問 32 問 x 3 mode)のうち 49 件で、順位が入れ替わった(semantic と hybrid のみ。keyword は、embedding を使わないので、一致する)。入れ替わりは、ほとんどが隣り合う 2 件で、位置は 10 位から 60 位のあたりが中心。指標への影響は、hybrid の MRR で 0.0001 以下。tag ごとの数字の違いは、質問が 8 問なので、1 問の入れ替わりでは動かない範囲だった。差が 3 桁目に出る比較は、方式の優劣として読まない
+
 ### keyword の語の分け方
 
 #### 改善前
