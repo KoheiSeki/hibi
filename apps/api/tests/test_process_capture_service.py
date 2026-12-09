@@ -6,6 +6,7 @@ from typing import cast
 from uuid import UUID, uuid4, uuid7
 
 import pytest
+from embedding_helpers import one_hot
 from profile_helpers import FakeProfileRepository, as_profile_repository
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -629,7 +630,7 @@ async def test_process_capture_embeds_the_text_once_when_completed() -> None:
     assert embedder.texts == ["牛乳を買う"]
     assert repository.embedding_lookups == [(capture.id, "牛乳を買う")]
     assert repository.embedding is not None
-    assert repository.embedding.vector == (1, 0, 0, 0, 0, 0, 0, 0)
+    assert repository.embedding.vector == one_hot(0)
     assert repository.embedding.model == CAPTURE_EMBED_FAKE_MODEL
     assert repository.embedding.dimensions == CAPTURE_EMBED_DIMENSIONS
     assert repository.embedding.version == CAPTURE_EMBED_VERSION

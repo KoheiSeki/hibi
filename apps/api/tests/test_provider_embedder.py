@@ -123,11 +123,14 @@ async def test_provider_embedder_uses_the_requested_dimensions() -> None:
 
 @pytest.mark.asyncio
 async def test_provider_embedder_rejects_a_vector_of_another_length_than_requested() -> None:
-    # 256 次元を求めたのに、本番の 8 次元が返ってきたとき。次元の違うベクトルは比べられない
+    # 求めた次元の半分を求めたのに、本番の次元のベクトルが返ってきたとき。次元の違うベクトルは
+    # 比べられない。次元を直書きせず、本番の定数から作るので、本番の次元を変えても成り立つ
     client = FakeEmbeddingClient([0.5] * CAPTURE_EMBED_DIMENSIONS)
 
     with pytest.raises(EmbeddingProviderError):
-        await ProviderTextEmbedder(client, dimensions=256).embed_text("牛乳を買う")
+        await ProviderTextEmbedder(client, dimensions=CAPTURE_EMBED_DIMENSIONS // 2).embed_text(
+            "牛乳を買う"
+        )
 
 
 @pytest.mark.asyncio

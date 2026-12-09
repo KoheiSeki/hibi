@@ -1,6 +1,7 @@
 from uuid import UUID
 
 import pytest
+from embedding_helpers import one_hot
 
 from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
 from hibi.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL, FakeTextEmbedder
@@ -85,6 +86,12 @@ async def _embedded(
     )
 
 
+def test_production_embedding_is_256_dimensions_and_v2() -> None:
+    # spec で決めた値。DB の列と check 制約も、同じ値にそろえる
+    assert CAPTURE_EMBED_DIMENSIONS == 256
+    assert CAPTURE_EMBED_VERSION == "capture-embed-v2"
+
+
 @pytest.mark.asyncio
 async def test_fake_embedder_uses_fixed_vectors_for_known_sentences() -> None:
     embedder = FakeTextEmbedder()
@@ -95,9 +102,9 @@ async def test_fake_embedder_uses_fixed_vectors_for_known_sentences() -> None:
     reading = await embedder.embed_text("読みもの")
     lunch = await embedder.embed_text("ランチ 1200 円")
 
-    assert milk_buy.vector == milk.vector == (1, 0, 0, 0, 0, 0, 0, 0)
-    assert article.vector == reading.vector == (0, 1, 0, 0, 0, 0, 0, 0)
-    assert lunch.vector == (0, 0, 1, 0, 0, 0, 0, 0)
+    assert milk_buy.vector == milk.vector == one_hot(0)
+    assert article.vector == reading.vector == one_hot(1)
+    assert lunch.vector == one_hot(2)
     for embedding in (milk_buy, article, lunch):
         assert embedding.model == CAPTURE_EMBED_FAKE_MODEL
         assert embedding.dimensions == CAPTURE_EMBED_DIMENSIONS
@@ -114,7 +121,7 @@ async def test_fake_embedder_hashes_unknown_text_to_a_stable_vector() -> None:
 
     assert first == second
     assert len(first.vector) == CAPTURE_EMBED_DIMENSIONS
-    assert first.vector != (1, 0, 0, 0, 0, 0, 0, 0)
+    assert first.vector != one_hot(0)
 
 
 def test_the_search_mode_constants_match_the_search_mode_literal() -> None:
@@ -215,7 +222,7 @@ async def test_semantic_search_skips_a_different_embedding_version() -> None:
         11,
         "牛乳を買う",
         embedding=Embedding(
-            vector=(1, 0, 0, 0, 0, 0, 0, 0),
+            vector=one_hot(0),
             model=CAPTURE_EMBED_FAKE_MODEL,
             dimensions=CAPTURE_EMBED_DIMENSIONS,
             version="capture-embed-old",

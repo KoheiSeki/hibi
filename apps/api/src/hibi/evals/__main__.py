@@ -362,7 +362,10 @@ def _add_search_parser(suites: argparse._SubParsersAction[argparse.ArgumentParse
     search.add_argument(
         "--dimensions",
         type=int,
-        help="the embedding dimensions for --embedder provider (default: 8, the production value)",
+        help=(
+            "the embedding dimensions for --embedder provider "
+            f"(default: {CAPTURE_EMBED_DIMENSIONS}, the production value)"
+        ),
     )
     search.add_argument(
         "--label",

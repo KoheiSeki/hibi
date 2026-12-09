@@ -9,7 +9,7 @@ from typing import Any, ClassVar, cast
 import pytest
 
 import hibi.evals.__main__ as cli
-from hibi.ai.embedding import CAPTURE_EMBED_VERSION, Embedding
+from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
 from hibi.core.config import get_settings
 from hibi.evals.constants import DISPUTED_TAG
 from hibi.evals.datasets import SearchDocumentCase, SearchQueryCase
@@ -367,12 +367,12 @@ def test_main_writes_a_search_report_with_the_fake_embedder(
     md_files = list(reports_dir.glob("*.md"))
     json_files = list(reports_dir.glob("*.json"))
     assert len(md_files) == len(json_files) == 1
-    assert md_files[0].name.endswith("-search-fake-8d.md")
+    assert md_files[0].name.endswith(f"-search-fake-{CAPTURE_EMBED_DIMENSIONS}d.md")
 
     report = json.loads(json_files[0].read_text(encoding="utf-8"))
     metadata = report["metadata"]
     assert metadata["suite"] == "search"
-    assert metadata["label"] == "fake-8d"
+    assert metadata["label"] == f"fake-{CAPTURE_EMBED_DIMENSIONS}d"
     assert metadata["implementation"] == "fake"
     assert metadata["model"] is None
     assert metadata["base_url_host"] is None
@@ -380,7 +380,7 @@ def test_main_writes_a_search_report_with_the_fake_embedder(
         hashlib.sha256(corpus.read_bytes()).hexdigest(),
         hashlib.sha256(queries.read_bytes()).hexdigest(),
     ]
-    assert metadata["dimensions"] == 8
+    assert metadata["dimensions"] == CAPTURE_EMBED_DIMENSIONS
     assert "dimensions" not in report["metrics"]
     assert report["metrics"]["queries"] == 2
     # 質問の数 x mode の数。1 件が 1 つの dict
@@ -476,7 +476,7 @@ def test_main_defaults_the_provider_dimensions_to_the_production_ones(
     code = cli.main(_search_args(corpus, queries, tmp_path / "reports", "--embedder", "provider"))
 
     assert code == 0
-    assert _FakeProviderEmbedder.created == [{"dimensions": 8}]
+    assert _FakeProviderEmbedder.created == [{"dimensions": CAPTURE_EMBED_DIMENSIONS}]
 
 
 @pytest.mark.parametrize(

@@ -106,8 +106,8 @@ class SdkEmbeddingClient:
 class ProviderTextEmbedder:
     """`TextEmbedder` の、OpenAI 互換の API を使う実装。
 
-    次元数は引数で受ける。本番は既定の `CAPTURE_EMBED_DIMENSIONS` のままで、評価だけが、
-    DB を変えずに、8 次元と 256 次元の semantic 検索の差を測るために変える。
+    次元数は引数で受ける。本番は既定の `CAPTURE_EMBED_DIMENSIONS` のままで、評価は、
+    DB を変えずに、他の次元との semantic 検索の差を測るために変える。
     """
 
     def __init__(
