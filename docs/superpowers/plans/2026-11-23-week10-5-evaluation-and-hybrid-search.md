@@ -862,7 +862,7 @@ Task 7 の評価で、keyword 検索が、書き方の違いと英字を扱え�
   - 先に `unicodedata.normalize("NFKC", text).casefold()` で、表記をそろえる(半角カナは全角に、全角の数字と英字は半角に、英字は小文字になる)
   - 語は、ひらがな、カタカナ(長音を含む)、漢字、英字(a から z)、数字の、それぞれの連なり
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/test_tokens.py`:
 
@@ -888,18 +888,18 @@ def test_keyword_search_finds_half_width_katakana() -> None: ...
     # 本文「ランチ 1200 円」を、「ﾗﾝﾁ」で引くと見つかる
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run: `uv run --project apps/api pytest apps/api/tests/test_tokens.py apps/api/tests/test_capture_search.py -v -k "tokenize or latin or half_width"`
 Expected: FAIL
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 - `tokenize_text` の先頭で NFKC と casefold をかけ、パターンに `[a-z]+` を足す
 - docstring に、なぜ正規化するか(表記ゆれ)と、直せない限界を書く: 読みと漢字(`ぎゅうにゅう` と `牛乳`)、別の言葉(`スイカ` と `Suica`、`珈琲` と `コーヒー`)、ハイフンで分かれる語(`Wi-Fi`)、漢字の連なりが 1 語になること(`医者` と `歯医者`)。これらは semantic 検索が受け持つ
 - `FakeTextEmbedder` の hash のベクトルも `tokenize_text` を使う。全テストを流し、fake のベクトルに依存するテストが変わっていないか確かめる(英字と全角を含まない文は、分け方が変わらないので、通常は変わらない)
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `uv run --project apps/api pytest apps/api/tests -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
