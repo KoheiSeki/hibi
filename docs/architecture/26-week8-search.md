@@ -56,8 +56,8 @@ completed として保存する
 | `content_hash` | 本文の sha256。同じ hash なら作り直さない |
 | `embedding` | `vector`。次元は `embedding_dimensions` と一致 |
 | `embedding_model` | モデル名。fake は `capture-embed-fake-v1` |
-| `embedding_dimensions` | 次元数。1 以上 |
-| `embedding_version` | `capture-embed-v1` |
+| `embedding_dimensions` | 次元数。256 |
+| `embedding_version` | `capture-embed-v2` |
 | `created_at`、`updated_at` | timestamptz |
 
 距離は cosine に固定する。`user_id` の btree index は付ける。HNSW は付けない。権限は `app.captures` と同じで、`anon` と `authenticated` からは剥奪し、`hibi_runtime` に CRUD を渡す。
@@ -81,7 +81,7 @@ embed_text(text) -> Embedding
 | `FakeTextEmbedder` | CI。評価用の固定ベクトルを返す。network しない |
 | `ProviderTextEmbedder` | 実 embedding。API キーが空なら作らない |
 
-fake の固定ベクトルは次だけにする。次元は 8。それ以外の本文は、語を並べた hash から同じ次元のベクトルを作る。
+fake の固定ベクトルは次だけにする。次元は本番と同じ 256(one-hot)。それ以外の本文は、語を並べた hash から同じ次元のベクトルを作る。
 
 | 本文 | 近い相手 |
 | --- | --- |
@@ -89,7 +89,7 @@ fake の固定ベクトルは次だけにする。次元は 8。それ以外の�
 | `あとで読む記事`、`読みもの` | 互いに近い |
 | `ランチ 1200 円` | 上の 2 組からは遠い |
 
-固定ベクトルは本文が完全に一致したときだけ使う。単独の `ランチ` のように表にない本文は語の hash になり、8 次元では `牛乳を買う` と同じ次元に落ちることがある。意味検索の確認は、表にある本文で行う。
+固定ベクトルは本文が完全に一致したときだけ使う。単独の `ランチ` のように表にない本文は語の hash になり、`牛乳を買う` と同じ次元に落ちることがある(次元が小さいほど起きやすく、256 次元では起きにくい)。意味検索の確認は、表にある本文で行う。
 
 キーワード検索は TF-IDF の語の重なりにする。式は [TF-IDF](../ai/tf-idf.md)。分割は空白と、ひらがな・カタカナ・漢字の連続とする。`牛乳` は `牛乳を買う` に当たり、`ミルク` には当たらない。`記事` は `あとで読む記事` に当たる。
 

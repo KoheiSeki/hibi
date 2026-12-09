@@ -6,6 +6,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column
 
+from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS
 from hibi.db.base import Base
 from hibi.modules.captures.constants import (
     CAPTURE_STATUS_PENDING,
@@ -62,7 +63,7 @@ class CaptureEmbeddingModel(Base):
     user_id: Mapped[UUID] = mapped_column()
     content_text: Mapped[str] = mapped_column()
     content_hash: Mapped[str] = mapped_column()
-    embedding: Mapped[list[float]] = mapped_column(Vector(8))
+    embedding: Mapped[list[float]] = mapped_column(Vector(CAPTURE_EMBED_DIMENSIONS))
     embedding_model: Mapped[str] = mapped_column()
     embedding_dimensions: Mapped[int] = mapped_column()
     embedding_version: Mapped[str] = mapped_column()

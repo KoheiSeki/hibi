@@ -166,10 +166,10 @@ completed の Capture から作った「やること」の提案と、そのユ�
 | `user_id` | `uuid` | NO | — | 所有者。`app.profiles(user_id)` への FK |
 | `content_text` | `text` | NO | — | embedding した本文。1〜2000 文字 |
 | `content_hash` | `text` | NO | — | 本文の SHA-256 hex（64 桁）。同じなら作り直さない |
-| `embedding` | `vector(8)` | NO | — | cosine 距離で比べるベクトル |
+| `embedding` | `vector(256)` | NO | — | cosine 距離で比べるベクトル |
 | `embedding_model` | `text` | NO | — | モデル名。fake は `capture-embed-fake-v1` |
-| `embedding_dimensions` | `integer` | NO | — | 次元数。現状は 8 |
-| `embedding_version` | `text` | NO | — | `capture-embed-v1` |
+| `embedding_dimensions` | `integer` | NO | — | 次元数。256(`ck_capture_embeddings__embedding_dimensions` が 256 だけを許す) |
+| `embedding_version` | `text` | NO | — | `capture-embed-v2`(`ck_capture_embeddings__embedding_version` が、この値だけを許す) |
 | `created_at` | `timestamptz` | NO | `now()` | 作成時刻 |
 | `updated_at` | `timestamptz` | NO | `now()` | 更新時刻 |
 

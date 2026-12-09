@@ -5,8 +5,9 @@ from decimal import Decimal
 from uuid import UUID, uuid4, uuid7
 
 import pytest
+from embedding_helpers import one_hot
 from sqlalchemy import func, select, text, update
-from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hibi.ai.classification import CAPTURE_QUESTION_VERSION
@@ -443,12 +444,17 @@ async def test_retry_non_failed_capture_does_not_create_outbox(
     assert len(after) == len(before)
 
 
-def _embedding(vector: tuple[float, ...] = (1, 0, 0, 0, 0, 0, 0, 0)) -> Embedding:
+def _embedding(
+    vector: tuple[float, ...] | None = None,
+    *,
+    dimensions: int = CAPTURE_EMBED_DIMENSIONS,
+    version: str = CAPTURE_EMBED_VERSION,
+) -> Embedding:
     return Embedding(
-        vector=vector,
+        vector=one_hot(0) if vector is None else vector,
         model=CAPTURE_EMBED_FAKE_MODEL,
-        dimensions=CAPTURE_EMBED_DIMENSIONS,
-        version=CAPTURE_EMBED_VERSION,
+        dimensions=dimensions,
+        version=version,
     )
 
 
@@ -833,7 +839,7 @@ async def test_complete_capture_keeps_embedding_when_content_hash_matches(
     repo = CaptureRepository(session)
     capture = await _create_capture(repo, user_id, raw_text="牛乳を買う")
     await _mark_processing(session, capture.id)
-    kept = (0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    kept = one_hot(2)
     session.add(
         CaptureEmbeddingModel(
             capture_id=capture.id,
@@ -852,7 +858,7 @@ async def test_complete_capture_keeps_embedding_when_content_hash_matches(
         repo,
         capture,
         scenario=None,
-        embedding=_embedding((1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
+        embedding=_embedding(one_hot(0)),
     )
     stored = await session.get(CaptureEmbeddingModel, capture.id)
 
@@ -876,7 +882,7 @@ async def test_complete_capture_replaces_embedding_when_content_hash_differs(
             user_id=user_id,
             content_text="古い本文",
             content_hash="b" * 64,
-            embedding=[0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            embedding=list(one_hot(2)),
             embedding_model=CAPTURE_EMBED_FAKE_MODEL,
             embedding_dimensions=CAPTURE_EMBED_DIMENSIONS,
             embedding_version=CAPTURE_EMBED_VERSION,
@@ -893,6 +899,51 @@ async def test_complete_capture_replaces_embedding_when_content_hash_differs(
     assert stored.content_text == "牛乳を買う"
     assert stored.content_hash == _content_hash("牛乳を買う")
     assert list(stored.embedding) == list(replacement.vector)
+
+
+@pytest.mark.integration
+async def test_embedding_with_the_wrong_vector_length_is_rejected(session: AsyncSession) -> None:
+    # 次元数は本番と同じと名乗っているが、ベクトルは 8 次元。列の型(vector(256))が拒む。
+    # ずれたまま保存されると、検索で比べる段階で失敗する
+    user_id = uuid4()
+    await _insert_auth_user(session, user_id)
+    repo = CaptureRepository(session)
+    capture = await _create_capture(repo, user_id, raw_text="牛乳を買う")
+    await _mark_processing(session, capture.id)
+    short = _embedding((1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+
+    with pytest.raises(DBAPIError):
+        await _complete_classification(repo, capture, scenario=None, embedding=short)
+
+
+@pytest.mark.integration
+async def test_embedding_that_claims_another_dimension_is_rejected(session: AsyncSession) -> None:
+    # ベクトルは本番の次元だが、次元数の列に別の値(8)を書こうとした。check 制約が拒む
+    user_id = uuid4()
+    await _insert_auth_user(session, user_id)
+    repo = CaptureRepository(session)
+    capture = await _create_capture(repo, user_id, raw_text="牛乳を買う")
+    await _mark_processing(session, capture.id)
+
+    with pytest.raises(IntegrityError):
+        await _complete_classification(
+            repo, capture, scenario=None, embedding=_embedding(dimensions=8)
+        )
+
+
+@pytest.mark.integration
+async def test_embedding_of_the_previous_version_is_rejected(session: AsyncSession) -> None:
+    # 旧版(v1)の embedding は、DB が受け付けない。旧版の行が、コードに届く経路を作らない
+    user_id = uuid4()
+    await _insert_auth_user(session, user_id)
+    repo = CaptureRepository(session)
+    capture = await _create_capture(repo, user_id, raw_text="牛乳を買う")
+    await _mark_processing(session, capture.id)
+
+    with pytest.raises(IntegrityError):
+        await _complete_classification(
+            repo, capture, scenario=None, embedding=_embedding(version="capture-embed-v1")
+        )
 
 
 @pytest.mark.integration
