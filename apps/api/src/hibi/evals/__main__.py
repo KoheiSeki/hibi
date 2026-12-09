@@ -372,13 +372,13 @@ def _add_search_parser(suites: argparse._SubParsersAction[argparse.ArgumentParse
         "--corpus",
         type=Path,
         default=SEARCH_CORPUS,
-        help="how many times to classify each case; 2 or more adds the mean and spread",
+        help="the search corpus (JSONL)",
     )
     search.add_argument(
         "--queries",
         type=Path,
         default=SEARCH_QUERIES,
-        help="the search corpus (JSONL)",
+        help="the search queries (JSONL)",
     )
     search.add_argument(
         "--reports-dir",
