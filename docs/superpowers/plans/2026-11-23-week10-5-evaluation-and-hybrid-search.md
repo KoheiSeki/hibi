@@ -904,12 +904,12 @@ Expected: FAIL
 Run: `uv run --project apps/api pytest apps/api/tests -v`、`ruff check`、`ty check apps/api/src`
 Expected: PASS
 
-- [ ] **Step 5: 改善後を測る**
+- [x] **Step 5: 改善後を測る**
 
 Run: まず `just eval-search --embedder fake --reports-dir /tmp/hibi-smoke` で、keyword の数字だけを、API を呼ばずに確かめる(keyword は embedder に依存しない)。次に、commit してから、Task 7 の baseline と同じ条件の `just eval-search --embedder provider` と `--dimensions 256`(label は `provider-8d-tokens`、`provider-256d-tokens` など、別の名前)
 Expected: notation の質問のうち、`ﾗﾝﾁ`(q-028)と `１２００円`(q-029)の keyword の結果が改善する。`ワイファイ`、`スイカ`、`珈琲`、`ぎゅうにゅう` は、別の言葉や読みなので、変わらない。英字を含む質問は、評価データ v1 に無いので、数字には出ない(単体テストで確かめる)。英字の質問も測りたいときは、v1 を残したまま、v2 のファイルを足す
 
-- [ ] **Step 6: Commit と記録**
+- [x] **Step 6: Commit と記録**
 
 ```bash
 git add apps/api/src/hibi/ai/tokens.py apps/api/tests docs/ai/reports
@@ -918,7 +918,7 @@ git commit -m "feat(search): normalize notation before splitting words"
 
 改善前と改善後の、notation の keyword と hybrid の数字を、`## 結果と判断` に追記して、別に commit する(`docs: record the effect of the tokenizer change`)。追記には、B を行うかの判断(行う、または見送る)と、その理由も書く。
 
-- [ ] **Step 7: B を行うか決める(条件つき)**
+- [x] **Step 7: B を行うか決める(条件つき)**
 
 Step 5 と 6 の結果を見て、次のどちらかにする。判断は、`## 結果と判断` に書く。
 
