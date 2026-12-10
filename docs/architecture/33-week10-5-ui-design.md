@@ -2,6 +2,8 @@
 
 [実装スケジュール](./11-implementation-schedule.md) の Week 10.5 のうち、UI のデザインの部分。画面の構成(タブ、ビュー、記録の日付など)は [32-week10-5-screen-structure.md](./32-week10-5-screen-structure.md)。この文書は、色、書体、部品、画面ごとの見た目を決めて、記録する。今の Capture 画面の見た目は [21-capture-visual.md](./21-capture-visual.md)。
 
+決めた画面の見た目は、[33-week10-5-ui-screens.html](./33-week10-5-ui-screens.html) で、まとめて見られる(ブラウザで開く。各画面は、ダミーの内容)。
+
 ## このステップのゴール
 
 アプリ名 Misura の、色、書体、部品、画面ごとの見た目を決める。実装のときに、迷わず作れる状態にする。
