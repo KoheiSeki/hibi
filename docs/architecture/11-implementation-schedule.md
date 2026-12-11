@@ -1,0 +1,377 @@
+# Phase 14 Hibi 実装スケジュール
+
+## 前提
+
+- 稼働: 週10時間（実装8時間、テスト・文書化・セルフレビュー2時間）
+- 本体: 12週間、約120時間
+- バッファ: 2週間、約20時間
+- 完了条件: 14-A〜14-G、3シナリオ以上、クラウド公開、比較計測
+- 実装者: 一人
+- リポジトリ: `hibi`(Week 10.6 で `misura` に変える)
+
+設計基準:
+
+- [Phase 14 設計方針](./README.md)
+- [アーキテクチャ方針](./01-architecture.md)
+- [プロジェクト構成](./02-project-structure.md)
+- [API・データ契約](./06-api-data-contracts.md)
+- [テスト・品質管理](./08-testing-quality.md)
+
+## Week 1: リポジトリと品質基盤
+
+- `hibi`モノレポを作成する
+- `apps/web`、`apps/api`、`packages/api-client`、`supabase`を作成する
+- Next.js 16、React 19、Python 3.14、FastAPIを導入する
+- pnpm、uv、Docker、Supabase localを起動可能にする
+- Ruff、型検査、ESLint、pytest、Webテスト、buildを設定する
+- GitHub Actionsで最小構成のCIを通す
+- Python 3.14とarq、DB driver、Jev SDKの互換性を検証する
+
+完了条件:
+
+- clean checkoutからローカル環境を構築できる
+- WebとAPIのhealth checkが成功する
+- CIがGREENになる
+
+## Week 2: 認証・API契約・エラー基盤
+
+- Supabase Authを設定する
+- Next.jsでSSR sessionを管理する
+- FastAPIでSupabase JWTをJWKS検証する
+- 認証済みPrincipalを実装する
+- Global Exception Handlerを実装する
+- RFC 9457 Problem Detailsへエラー形式を統一する
+- `ApiResponse[T]`と`ApiResult<T>`を実装する
+- FastAPI OpenAPIからTypeScript clientを生成する
+- private schema、runtime role、migration workflowを確立する
+
+完了条件:
+
+- login/logoutが動作する
+- 保護APIが未認証リクエストを拒否する
+- 別ユーザーのresourceへアクセスできない
+- エラーがProblem Details形式で返る
+- 認証失敗が401 Problem Detailsとしてテスト固定されている（[12-week2-auth-failure-contract.md](./12-week2-auth-failure-contract.md)）
+- OpenAPI clientを再生成できる
+
+## Week 3: Captureドメインの同期縦切り
+
+- ER図とOpenAPIを確定する（[13-week3-capture-contract.md](./13-week3-capture-contract.md)、[14-er.md](./14-er.md)）
+- Capture schemaとmigrationを作成する
+- Repository、Service、Routerを実装する
+- Captureの作成・単一取得・一覧・更新・削除を実装する
+- モバイル向け入力画面と一覧画面を実装する
+- `Idempotency-Key`と所有者条件を組み込む
+
+完了条件:
+
+- AIなしでCapture CRUDがFEからPostgreSQLまでE2Eで動作する
+- 同一冪等キーによる重複作成が発生しない
+- 別ユーザーのCaptureが取得できない
+
+## Week 4: 非同期処理基盤
+
+方針は [22-week4-async-capture.md](./22-week4-async-capture.md)。
+
+- Transactional Outboxを実装する
+- arq queueとWorkerを実装する
+- retry回数とfailed状態を実装する
+- Capture処理状態のpolling UIを実装する。見た目は [21-capture-visual.md](./21-capture-visual.md) の苔の糸の上に足し、一覧を別デザインにしない。処理中は status バッジを新設せず、節の動きと短い文言で表す
+- Capture保存とoutbox作成を同一transactionにする
+- jobをat-least-once前提で冪等化する。Week 3 の `Idempotency-Key` は作成APIの入口に残し、Worker の重複実行防止とは別に扱う
+
+完了条件:
+
+- Capture作成APIが`202 Accepted`を返す
+- Worker完了まで状態を追跡できる
+- jobが重複実行されても結果が壊れない
+- 一時障害時のretryと上限到達後のfailed遷移を確認できる
+
+## Week 5: Jev System One
+
+方針は [23-week5-jev-system-one.md](./23-week5-jev-system-one.md)。
+
+- `docs/ai/jev-questions.md`を作成する
+- route、category、urgency、confidenceを設計する
+- policy versionを定義する
+- Jev portとadapterを実装する
+- timeout、fake、結果保存を実装する
+- 基礎評価datasetを作成する
+
+完了条件:
+
+- shopping、reminder、expense、note、chatを分類できる
+- confidence閾値境界をテストできる
+- mockを利用して課金なしでCIを実行できる
+- 評価結果を再現できる
+
+## Week 6: LLM System Twoとハイブリッド分岐
+
+方針は [24-week6-llm-system-two.md](./24-week6-llm-system-two.md)。
+
+- LLM portとadapterを実装する
+- structured outputを実装する
+- timeout、rate limit、invalid outputを処理する
+- 低confidence時の聞き返しを実装する
+- 高confidence時の確定処理を実装する
+- 定型応答とLLM生成の使い分けを実装する
+
+完了条件:
+
+- LLMが不要な処理では呼び出されない
+- 曖昧な入力だけLLMへfallbackする
+- LLM呼び出し回数をmetricで確認できる
+- provider障害時のエラーとretry方針をテストできる
+
+## Week 7: 3つの日常シナリオ
+
+方針は [25-week7-daily-scenarios.md](./25-week7-daily-scenarios.md)。
+
+- shoppingシナリオを縦切り実装する
+- reminder/appointmentシナリオを縦切り実装する
+- expenseシナリオを縦切り実装する
+- AI判定後の不可逆操作に決定論的policyを適用する
+- 必要な操作に確認UIを追加する
+
+完了条件:
+
+- 3シナリオが認証済みE2Eで動作する
+- ユーザー分離を確認できる
+- loading、empty、error、failed状態を確認できる
+
+## Week 8: 検索
+
+方針は [26-week8-search.md](./26-week8-search.md)。
+
+- pgvector embeddingとRAGを実装する
+- embedding modelとversionを記録する
+- ユーザー条件付きvector検索を実装する
+- TF-IDFキーワード検索を実装する
+- 検索APIとUIを実装する
+
+完了条件:
+
+- 過去のメモやレシートを意味検索できる
+- キーワード検索が動作する
+- 別ユーザーの検索結果が混入しない
+- vector検索とTF-IDFの違いをテストで確認できる
+
+## Week 9: Today優先度
+
+方針は [27-week9-today-priority.md](./27-week9-today-priority.md)。
+
+- Jev urgencyと決定論的補正から優先度を計算する
+- Today Top N APIを実装する
+- Today画面を実装する
+- timezone、期限、完了状態を考慮する
+- 同点時の順序を固定する
+
+完了条件:
+
+- 「今日やること」が安定した順序で返る
+- 日付境界とtimezoneをテストできる
+- 対象がない場合のempty stateを表示できる
+
+## Week 10: 朝ダイジェスト・週次レビュー
+
+方針は [28-week10-digest-and-review.md](./28-week10-digest-and-review.md)。
+
+- arq cronを実装する
+- ユーザーtimezoneとDSTを考慮する
+- ダイジェストを冪等upsertする
+- LLM週次要約を実装する
+- queue/outboxの再試行とfailed再実行を整備する
+- 通知は余力がある場合だけ追加する
+
+完了条件:
+
+- cronを複数回実行してもデータが重複しない
+- ダイジェストAPIとUIが動作する
+- failed jobを安全に再実行できる
+
+## Week 10.5: デプロイ前の拡張(4 週)
+
+Week 10 のあと、本番化の前に挟む。新しい AI 機能は増やさず、品質を測る仕組みと、画面の構成を固める。デプロイ後の改善を、すべて数字で比べられるようにするため。
+
+- 分類と route の評価データを、`docs/ai/evals/capture-route-v1.jsonl` の 7 件から 50〜100 件に増やす
+- 評価の runner(`just eval`)を作る。指標、model と prompt の version、トークン数と費用をレポートに残す。通常の CI は fake のまま、実モデルは手で実行する
+- LLM の接続先(OpenAI 互換)を切り替えて、手元の open-weight モデルも同じ方法で測れるようにする
+- 検索の評価データを作り、キーワード、意味、hybrid(RRF)を Recall@5、MRR、latency で比べる。結果がよければ hybrid を既定にする
+- 画面の構成を整理する。将来のチャット(「聞く」)と興味の設定まで含めて、ナビゲーションを決める。[画面の構成](./32-week10-5-screen-structure.md)に、5 つのタブ、ビューの定義、アプリ名(Misura)までを記録した
+- UI のデザインを詰める。[UI のデザイン](./33-week10-5-ui-design.md)に、色、書体、アイコン、アプリのアイコン、今日、記録、チャット、ビューの画面を記録した。ビュー(一覧、新着、中身、メニュー)と設定の画面、今日の「ひとこと」、ログイン、ダイジェストとニュースの中身、記録の詳細、検索の結果、初回起動と空の状態、エラーなどの状態の決まりまで決めた。UI のデザインは、これで決まった
+- 本番の embedding を 256 次元に上げる(評価で、semantic の Recall@5 が 0.477 から 0.814 に上がることを確かめた)
+
+完了条件:
+
+- 現行の分類と route の baseline レポートがある
+- 検索の 3 方式の比較レポートがあり、既定の方式を数字で説明できる
+  - 結果と判断は、[Week 10.5 の文書](./30-week10-5-evaluation-and-hybrid-search.md#結果と判断)に記録している
+- 画面の構成と見た目の設計が、決まっている([33](./33-week10-5-ui-design.md)、[画面一覧](./33-week10-5-ui-screens.html))。既存の画面への反映は、Week 10.6
+
+## Week 10.6: 名前の切り替え、既存画面への UI の反映、SSO(2 週)
+
+Week 10.5 で決めた設計を、デプロイの前に、既存の画面に反映する。新しい機能は足さない。置き換えと、ログインの方式の変更だけにする。デプロイの前に行う理由は、次の 3 つ。
+
+- Week 12 の E2E が、ボタンの文言や画面の構造を使う。見た目をあとで変えると、E2E を書き直すことになる
+- クラウドの資源(Vercel、Render、Supabase、Sentry、ドメイン、OAuth の同意画面)を、最初から新しい名前で作れる。あとで名前を変えると、作り直しや、環境変数の付け替えが出る
+- 最初の公開の入口(ログイン)を、新しい見た目と、SSO にしておける
+
+稼働は、週 10 時間のまま、約 20 時間。Week 11 以降は、2 週間後ろにずれる(バッファの 2 週間は、そのまま)。
+
+### 1. 名前の切り替え(Hibi から Misura へ)
+順番は、次のとおり。内部の名前の変更は、機械的な作業なので、**画面の変更とは別の commit** にして、テストと CI が緑のままであることを、確かめながら進める。
+
+1. 表示名: 画面の文字、`title`、メタデータ、CI の確認(`<h1>Hibi</h1>`)を、1 か所(定数)にまとめて、Misura にする
+2. ドメイン: `misura.app` などを取る。遅くとも、SSO の設定(Google と GitHub の同意画面に、アプリ名とドメインを入れる)の前に取る
+3. 内部の名前: 次を、1 つの作業で、そろえて変える
+   - Python のパッケージ `hibi`(`apps/api/src/hibi`、import している約 108 ファイル、`pyproject.toml` の `hibi-api`、`justfile`、Dockerfile)
+   - npm のスコープ `@hibi/web` と `@hibi/api-client`、ルートの `package.json`、`pnpm-lock.yaml`、`.github/workflows/ci.yml`
+   - 環境変数の接頭辞 `HIBI_*`(設定の読み込み、`.env.example`、`docker-compose.yml`、`render.yaml`、CI、`scripts/`)
+   - DB のロール `hibi_runtime` と `hibi_runtime_user`。適用済みの migration は書き換えず、新しい migration でロール名を変える(ロールの名前を変えても、付与した権限は、そのまま残る)。`supabase/roles.sql` と、`scripts/verify_migration.sh` も合わせる
+   - `render.yaml` のサービス名(`hibi-api`)、Docker のイメージ名(`hibi-api`、`hibi-web`)
+   - 文書: 現行の文書(スケジュール、設計方針、README、`CLAUDE.md`)は、Misura に直す。過去の評価レポートと、当時の経緯を書いた文書は、当時の名前のまま残す
+4. GitHub のリポジトリ名: `KoheiSeki/hibi` を `misura` に変える(Settings から。古い URL は、自動で転送される)。ローカルの `origin` を、`git remote set-url` で付け替える。Vercel と Render は、変えたあとの名前で、つなぐ
+5. ローカルのディレクトリ名: `~/dev/git/hibi` を `~/dev/git/misura` に変える。最後に、1 回だけ行う。影響するもの: Claude Code のプロジェクトの記憶と履歴(`~/.claude/projects/` の下の、パスから付いた名前のフォルダ。新しい名前のフォルダに、移す)、git の worktree(今は 1 つだけ)、エディタのワークスペース。リポジトリの中に、絶対パスを書いた箇所は、見つからなかった
+
+### 2. 既存の画面への UI の反映(置き換えだけ)
+- 色と書体: Primary などの値と、Shippori Mincho、Noto Sans JP に置き換える(`globals.css`、色が直接書かれている箇所)。[21-capture-visual.md](./21-capture-visual.md) の色の表を、新しい値に直す
+- ヘッダー(マークと Misura)、アプリのアイコン(SVG から、各サイズの PNG)、ファビコン、PWA 用の maskable のアイコン
+- タブバー: 5 つ(今日、記録、チャット、ビュー、設定)を、すべて出す。**未実装のものは、非活性にする**(薄くして、押せない。`aria-disabled`)。この週で使えるのは、今日、記録、ビュー(中身はダイジェストだけ)、設定(中身はアカウントと、Misura についてだけ)。非活性は、チャット、ビューの中のニュース、設定の中の記憶、自動実行、通知、使用量、削除したビュー、アカウント削除
+- 画面の見た目: 今日、記録の一覧と詳細(日付の帯と、虫めがねの入口は、除く)、ダイジェスト(ビューの一覧の 1 行から開く)、アカウント(設定の中)、検索の欄(結果の見た目)
+- エラー、読み込み中、見つからない、オフラインの帯を、決まり([33](./33-week10-5-ui-design.md))どおりに置き換える
+- 文言: 状態は体言止め、「記録中」「記録に失敗」「もう一度記録する」、ボタンは動作そのまま
+- 検索の欄: 方式の選択(ラジオボタン)を外す。既定の方式は **hybrid**([32](./32-week10-5-screen-structure.md#検索の既定の方式)。固有名詞を拾えないリスクを避けるため)。今の等しい重みでは、言い換えの質問で semantic より下がる(Recall@5 は 0.741 対 0.814)ので、重みを決める作業を、この項目に含める
+  - 検索の評価データに、固有名詞(人名、店名、地名など)を狙った質問を足す(いまは 32 問)
+  - RRF の `k` と、keyword の重みを、増やした評価データで比べ、既定の設定を決める(候補: `k=10`、重み 0.5)。評価データに合わせた調整にならないよう、質問を足してから動かす
+  - 決めた設定を、本番の既定にして、レポートを `docs/ai/reports/` に残す
+
+この週に含めないもの(新しい機能や、API の変更が要るため):
+- 記録の日付の帯(JST の 1 日分の取得と、日付ごとの有無の API が要る。出来事の日時の列も要る)
+- 今日の「ひとこと」(新しい種類の記録)
+- チャット、ビューの作成、興味とニュース、通知、記憶、自動実行、使用量
+- アカウント削除(API と、データの削除の設計が要る)
+
+### 3. SSO(Google と GitHub)
+- Supabase Auth の Google と GitHub の OAuth を使う。ログイン画面は、[33](./33-week10-5-ui-design.md) のとおり(ボタンは 2 つ、パスワードの欄はなし)
+- 許可するメールアドレスだけにする(サインアップを無効にして、管理側でユーザーを作るか、許可リストで拒否する)。許可されていないアカウントは、「このアカウントでは利用できません」を出す
+- GitHub は、メールアドレスを非公開にしている場合があるため、確認済みのメールアドレスを取る設定にする。Google と GitHub で、同じメールアドレスのアカウントが、別々に分かれないようにする
+- パスワードのログイン(`signInWithPassword`)は、画面から外す。開発用と E2E のために残すかは、この項目の最初に決める
+- Google Cloud の同意画面と、GitHub の OAuth App に、アプリ名(Misura)とドメインを入れる
+- 認可の契約([12](./12-week2-auth-failure-contract.md))は、そのまま保つ。ログインの失敗と、インフラの障害は、別の文言にする
+
+完了条件:
+
+- 既存の画面が、設計([33](./33-week10-5-ui-design.md)、[画面一覧](./33-week10-5-ui-screens.html))の見た目と文言になっている
+- アプリの表示名が 1 か所(定数)にあり、画面の文字としての「Hibi」が、現行のコードに残っていない
+- 内部の名前(パッケージ、環境変数、DB のロール、GitHub のリポジトリ名、ローカルのディレクトリ名)が、Misura に変わり、テストと CI が緑
+- 未実装のタブと行が、非活性で、押せない
+- Google と GitHub でログインでき、許可されていないアカウントは、拒否される
+- パスワードの入力欄が、ログイン画面にない
+
+## Week 11: 本番運用品質とデプロイ
+
+- JSON構造化ログを実装する
+- request IDとtrace IDを伝播する
+- SentryをWeb、API、Workerへ導入する
+- `/health/live`と`/health/ready`を実装する
+- rate limitとAIコスト上限を設定する
+- WebをVercelへデプロイする
+- APIとWorkerをRenderへデプロイする
+- Supabase productionを構築する
+- 本番の資源(Vercel、Render、Supabase、Sentry)を、Misura の名前と、取ったドメインで作る。Google と GitHub の OAuth の、本番の redirect URL と、Supabase の許可する URL、CORS の許可する origin を、本番のドメインに合わせる
+- migration、deploy、rollback手順を検証する
+- 配備の順番は、**DB の migration を先に適用してから、API と Worker のコードを出す**。embedding を 8 次元から 256 次元に変える migration(`supabase/migrations/20261209120000_capture_embeddings_256.sql`)が、いちばん影響が大きい
+  - この migration は、既存の embedding の行を、すべて削除してから、列を `vector(256)` に変え、check 制約を「次元は 256」「版は `capture-embed-v2`」にする。8 次元のベクトルは、256 次元に変換できないため
+  - 順番を逆にして、新しいコードを古い DB に出すと、256 次元のベクトルが、`vector(8)` の列と check 制約に合わず、embedding の保存が失敗する。古いコードを、migration 後の DB で動かしても、8 次元のベクトルが合わず、同じく失敗する。どちらの組み合わせでも、保存に失敗する期間を、短くする(Worker を止めて、migration、コードの順に出し、すぐに Worker を再開する)
+  - migration の直後は、embedding が空になる。意味検索は、embedding を作り直すまで、既存の記録を見つけられない。キーワード検索は、そのまま使える。最初の本番は、DB を新規に作るので、記録がなく、この影響はない
+  - この migration は、元に戻せない(削除した embedding は、戻らない)。rollback は、backup からの復元か、embedding の作り直しになる。手順に、その旨を書く
+
+完了条件:
+
+- productionで主要フローが動作する
+- Preview環境がproduction DBへ接続しない
+- release SHAからログとエラーを追跡できる
+- 256 次元の migration を、コードより先に適用した記録が残っている
+
+## Week 12: 卒業判定・計測・文書化
+
+- Playwrightで主要E2Eを実行する
+- 認証・認可・API契約・migration・AI評価を全実行する
+- Jev導入前後のp50を比較する
+- LLM呼び出し回数、fallback率、コストを比較する
+- `docs/ai/metrics.md`を作成する
+- ER図、OpenAPI、runbook、脅威モデル、READMEを最終化する
+
+完了条件:
+
+- 14-A〜14-Gを証拠付きで判定できる
+- 3つ以上の日常生活シナリオがproductionで動作する
+- JevとLLMの責務分担を説明できる
+- CIとE2EがGREENになる
+
+## Week 13–14: バッファ
+
+次の遅延・品質問題だけに使用します。
+
+- Jev分類精度
+- Supabase接続・権限
+- Python 3.14依存関係
+- Vercel/Render連携
+- UIの重大な操作性問題
+- 性能・セキュリティ・回帰不具合
+
+新機能は追加しません。
+
+## マイルストーン
+
+- M1（Week 2）: 本番品質の土台と認証済みAPI契約
+- M2（Week 4）: AIなしの非同期Capture MVP
+- M3（Week 7）: Jev×LLMと3シナリオのE2E
+- M4（Week 10）: 検索・優先度・ダイジェスト完成
+- M4.5（Week 10.5）: 評価の baseline、hybrid 検索、画面の構成
+- M4.6（Week 10.6）: 新しい名前と見た目、SSO のログイン
+- M5（Week 12）: 本番公開・計測・卒業判定
+
+## Phase 14 の後
+
+Phase 14 の完了後は、次の順で拡張する。各段階の前に、週の文書(spec)と plan を作る。
+
+| 順 | 内容 | 主な技術 |
+| --- | --- | --- |
+| 1 | 「Hibi に聞く」チャット。自分の記録について答える。根拠の記録へのリンクを付け、データを変える操作は確認を挟む | tool calling、SSE streaming、会話の保存、AI コスト上限、prompt injection 対策、task success rate の評価 |
+| 2 | Memory Engine の最小構成。記録から事実・予定・好みを抽出し、重複を統合して、チャットの道具にする | 抽出、統合の job、reranking、検索の評価 |
+| 3 | 推論の serving の比較。open-weight モデルを OpenAI 互換サーバーで動かし、商用モデルと比べて、処理ごとにモデルを選ぶ | 品質・latency・費用の計測、model routing |
+| 4 | レシートの写真から支出を記録する | VLM、構造化抽出、Storage の署名付き URL |
+| 5 | 興味のカテゴリと、ニュースのダイジェスト | 推薦、要約の正確さの評価、好みの学習、外部の文章の扱い |
+
+## 週次の進め方
+
+毎週、次の順番で進めます。
+
+1. 週の完了条件を確認する
+2. feature branchを作成する
+3. failing testを先に作成する
+4. 最小実装でテストを通す
+5. lint、型検査、test、buildを実行する
+6. Pull Requestをセルフレビューする
+7. Previewまたはローカル環境で動作確認する
+8. squash mergeする
+9. 成果物、テスト結果、残リスク、次週スコープを記録する
+
+## 遅延時に削る順序
+
+2週間連続で遅延した場合は、次の順でスコープを削ります。
+
+1. 任意の通知機能
+2. 週次レビューの高度化
+3. UI装飾と追加animation
+4. 検索UIの高度なfilter
+
+次は削りません。
+
+- 認証・認可
+- ユーザー分離
+- 自動テストとCI
+- クラウド公開
+- Jev/LLM比較計測
+- データ保護とエラーハンドリング

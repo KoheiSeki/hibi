@@ -1,0 +1,2730 @@
+{
+  "metadata": {
+    "suite": "classification",
+    "label": "local-qwen2.5-7b",
+    "started_at": "2026-12-02T01:27:34.066987+09:00",
+    "git_sha": "e5d4b119545001b4cb1c2a2e59f941a0f81525b2",
+    "git_dirty": false,
+    "datasets": [
+      {
+        "path": "docs/ai/evals/capture-classification-v1.jsonl",
+        "sha256": "4f7cf04e536ef569cbc0a6a95b8d49494a89dbcc84b1b2281a8adea950053f27"
+      }
+    ],
+    "implementation": "llm",
+    "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+    "base_url_host": "localhost:8080",
+    "prompt_version": "capture-llm-classify-v1",
+    "temperature": 0.0,
+    "repeats": 3
+  },
+  "metrics": {
+    "accuracy": 0.75,
+    "macro_f1": 0.7167582417582418,
+    "failures": 0,
+    "disputed": 0,
+    "invalid_outputs": 0,
+    "per_label": {
+      "shopping": {
+        "precision": 0.9166666666666666,
+        "recall": 0.9166666666666666,
+        "f1": 0.9166666666666666,
+        "support": 36
+      },
+      "reminder": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1": 0.8333333333333334,
+        "support": 36
+      },
+      "expense": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1": 0.923076923076923,
+        "support": 36
+      },
+      "note": {
+        "precision": 0.5,
+        "recall": 0.8333333333333334,
+        "f1": 0.625,
+        "support": 36
+      },
+      "chat": {
+        "precision": 1.0,
+        "recall": 0.16666666666666666,
+        "f1": 0.2857142857142857,
+        "support": 36
+      }
+    },
+    "confusion_matrix": {
+      "shopping": {
+        "shopping": 33,
+        "reminder": 0,
+        "expense": 3,
+        "note": 0,
+        "chat": 0
+      },
+      "reminder": {
+        "shopping": 0,
+        "reminder": 30,
+        "expense": 3,
+        "note": 3,
+        "chat": 0
+      },
+      "expense": {
+        "shopping": 0,
+        "reminder": 0,
+        "expense": 36,
+        "note": 0,
+        "chat": 0
+      },
+      "note": {
+        "shopping": 3,
+        "reminder": 3,
+        "expense": 0,
+        "note": 30,
+        "chat": 0
+      },
+      "chat": {
+        "shopping": 0,
+        "reminder": 3,
+        "expense": 0,
+        "note": 27,
+        "chat": 6
+      }
+    },
+    "clarify": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 33
+    },
+    "calibration": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 0,
+        "accuracy": null
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 33,
+        "accuracy": 0.2727272727272727
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 147,
+        "accuracy": 0.8571428571428571
+      }
+    ],
+    "by_tag": {
+      "ambiguous": {
+        "accuracy": 0.7272727272727273,
+        "cases": 33
+      },
+      "amount": {
+        "accuracy": 0.8888888888888888,
+        "cases": 27
+      },
+      "basic": {
+        "accuracy": 0.8,
+        "cases": 45
+      },
+      "colloquial": {
+        "accuracy": 0.6666666666666666,
+        "cases": 45
+      },
+      "mixed": {
+        "accuracy": 0.3333333333333333,
+        "cases": 18
+      },
+      "notation": {
+        "accuracy": 0.8571428571428571,
+        "cases": 21
+      },
+      "relative-date": {
+        "accuracy": 0.8,
+        "cases": 30
+      }
+    },
+    "latency_p50_ms": 1276.451624929905,
+    "latency_p95_ms": 1609.9600419402122,
+    "usage": {
+      "calls": 180,
+      "input_tokens": 36261,
+      "output_tokens": 3420
+    },
+    "accuracy_mean": 0.75,
+    "accuracy_std": 0.0,
+    "macro_f1_mean": 0.7167582417582418,
+    "macro_f1_std": 0.0,
+    "clarify_f1_mean": 0.0,
+    "clarify_f1_std": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "cls-001",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1819.1986670717597,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-002",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1333.303124876693,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-003",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1144.2246660590172,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-004",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1011.6192910354584,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-005",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1144.8544170707464,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-006",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1206.80558308959,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-007",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1339.7421250119805,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-008",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1245.5419590696692,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-009",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1141.0406669601798,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-010",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1142.6431671716273,
+      "error": null,
+      "usage": {
+        "input_tokens": 203,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-011",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1111.7889580782503,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-012",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1056.477874983102,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-013",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1079.5265410561115,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-014",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1161.8382080923766,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-015",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1220.640999963507,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-016",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1257.1179170627147,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-017",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1303.0533329583704,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-018",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1179.3996249325573,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-019",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1591.4067078847438,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-020",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1171.1027089040726,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-021",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1327.3468750994653,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-022",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1342.4875421915203,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-023",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1132.8585830051452,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-024",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1589.85804207623,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-025",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1621.2343340739608,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-026",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1323.5626670066267,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-027",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1291.2825418170542,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-028",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1165.1587500236928,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-029",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1270.7935839425772,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-030",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1237.2798749711365,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-031",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1455.2520418073982,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-032",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1659.681250108406,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-033",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1448.1439169030637,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-034",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1788.8642919715494,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-035",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1124.0738749038428,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-036",
+      "repeat": 1,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1239.4994169007987,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-037",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1282.3862908408046,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-038",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1376.899458002299,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-039",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1313.3314580190927,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-040",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1422.5118749309331,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-041",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1438.1372921634465,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-042",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1401.2886250857264,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-043",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1481.892499839887,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-044",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1313.1791250780225,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-045",
+      "repeat": 1,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1304.3369590304792,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-046",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1266.7392909061164,
+      "error": null,
+      "usage": {
+        "input_tokens": 214,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-047",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1206.858417019248,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-048",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1199.8834579717368,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-049",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1107.2118340525776,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-050",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1233.961416874081,
+      "error": null,
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-051",
+      "repeat": 1,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1163.6345831211656,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-052",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1172.3561668768525,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-053",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1105.6875421199948,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-054",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1117.729000048712,
+      "error": null,
+      "usage": {
+        "input_tokens": 195,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-055",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1055.7213749270886,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-056",
+      "repeat": 1,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1075.2230831421912,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-057",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1186.014415929094,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-058",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1056.3724590465426,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-059",
+      "repeat": 1,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1139.5879171323031,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-060",
+      "repeat": 1,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1278.4413748886436,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-001",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1093.1605000514537,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-002",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1165.2158750221133,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-003",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1219.3883750587702,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-004",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1142.999416217208,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-005",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1305.6083749979734,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-006",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1185.494750039652,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-007",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1276.451624929905,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-008",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1483.6175828240812,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-009",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1349.6432499960065,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-010",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1174.8024998232722,
+      "error": null,
+      "usage": {
+        "input_tokens": 203,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-011",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1181.1182498931885,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-012",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1257.4816669803113,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-013",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1302.9818749055266,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-014",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1190.4172499198467,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-015",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1224.4055001065135,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-016",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1590.8250419888645,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-017",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1376.937124878168,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-018",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1457.844333956018,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-019",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1365.1092918589711,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-020",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1289.4633749965578,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-021",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1373.6996660009027,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-022",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1179.2972921393812,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-023",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1255.1560420542955,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-024",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1429.4706659857184,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-025",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1358.3671660162508,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-026",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1178.286415990442,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-027",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1157.6787079684436,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-028",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1199.5887497905642,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-029",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1357.7174169477075,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-030",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1463.370915967971,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-031",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1497.735584154725,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-032",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1499.7471659444273,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-033",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1453.8670419715345,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-034",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1599.5400419924408,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-035",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1360.4640420526266,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-036",
+      "repeat": 2,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1497.3625419661403,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-037",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1366.4347499143332,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-038",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1492.2770839184523,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-039",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1925.827750004828,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-040",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1298.52524981834,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-041",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1141.0391670651734,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-042",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1371.6259580105543,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-043",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1260.8959171921015,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-044",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1469.0263748634607,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-045",
+      "repeat": 2,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1392.4620421603322,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-046",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1285.0099171046168,
+      "error": null,
+      "usage": {
+        "input_tokens": 214,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-047",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1138.1434579379857,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-048",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1183.5212910082191,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-049",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1134.8747089505196,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-050",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1243.7671250663698,
+      "error": null,
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-051",
+      "repeat": 2,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1277.5809590239078,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-052",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1170.5939159728587,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-053",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1242.8469590377063,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-054",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1549.021749990061,
+      "error": null,
+      "usage": {
+        "input_tokens": 195,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-055",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1489.702583057806,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-056",
+      "repeat": 2,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1483.7277089245617,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-057",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1230.168541893363,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-058",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1168.1648748926818,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-059",
+      "repeat": 2,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1304.5260000508279,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-060",
+      "repeat": 2,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1165.29520903714,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-001",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1206.55458397232,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-002",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1259.0110830496997,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-003",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1310.3128329385072,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-004",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1424.0826251916587,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-005",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 1.0,
+      "route": "shopping",
+      "latency_ms": 1305.627458030358,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-006",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1112.732290988788,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-007",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1525.4467080812901,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-008",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1267.5106669776142,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-009",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1590.0920839048922,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-010",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1145.670667057857,
+      "error": null,
+      "usage": {
+        "input_tokens": 203,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-011",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1440.0846671778709,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-012",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1433.6189590394497,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-013",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1638.7579168658704,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-014",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1643.0814580526203,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-015",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1911.4803329575807,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-016",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1546.7586249578744,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-017",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1601.6788750421256,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-018",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1641.5041249711066,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-019",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1252.3829580750316,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-020",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1234.2769589740783,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-021",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1566.5138750337064,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-022",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.9,
+      "route": "reminder",
+      "latency_ms": 1342.1376249752939,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-023",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1245.0989589560777,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-024",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1224.869083147496,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-025",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1189.3733751494437,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-026",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1325.6771659944206,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-027",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1100.4584999755025,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-028",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1128.4845829941332,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-029",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1266.912291990593,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-030",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1314.29437501356,
+      "error": null,
+      "usage": {
+        "input_tokens": 202,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-031",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1188.3111658971757,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-032",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1363.301457837224,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-033",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1330.3688340820372,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-034",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 1.0,
+      "route": "expense",
+      "latency_ms": 1586.3119580317289,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-035",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1332.7141250483692,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-036",
+      "repeat": 3,
+      "category": "expense",
+      "confidence": 0.9,
+      "route": "expense",
+      "latency_ms": 1393.8972079195082,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-037",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1609.9600419402122,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-038",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1266.1416251212358,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-039",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1402.1775422152132,
+      "error": null,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-040",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1396.6067500878125,
+      "error": null,
+      "usage": {
+        "input_tokens": 209,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-041",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1384.8159580957144,
+      "error": null,
+      "usage": {
+        "input_tokens": 201,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-042",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1368.0889590177685,
+      "error": null,
+      "usage": {
+        "input_tokens": 205,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-043",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1325.8734161499888,
+      "error": null,
+      "usage": {
+        "input_tokens": 204,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-044",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1575.8461661171168,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-045",
+      "repeat": 3,
+      "category": "shopping",
+      "confidence": 0.9,
+      "route": "shopping",
+      "latency_ms": 1325.5244160536677,
+      "error": null,
+      "usage": {
+        "input_tokens": 211,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-046",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1413.3383331354707,
+      "error": null,
+      "usage": {
+        "input_tokens": 214,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-047",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1133.2547501660883,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-048",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1223.0304579716176,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-049",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1302.2929159924388,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-050",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1203.7537079304457,
+      "error": null,
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-051",
+      "repeat": 3,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1222.1447909250855,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-052",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1249.4377079419792,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-053",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1046.4173338841647,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-054",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1046.5460000559688,
+      "error": null,
+      "usage": {
+        "input_tokens": 195,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-055",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1157.6151249464601,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-056",
+      "repeat": 3,
+      "category": "reminder",
+      "confidence": 0.8,
+      "route": "reminder",
+      "latency_ms": 1172.631791094318,
+      "error": null,
+      "usage": {
+        "input_tokens": 199,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-057",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.9,
+      "route": "note",
+      "latency_ms": 1151.7446250654757,
+      "error": null,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-058",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1262.9803330637515,
+      "error": null,
+      "usage": {
+        "input_tokens": 197,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-059",
+      "repeat": 3,
+      "category": "note",
+      "confidence": 0.8,
+      "route": "note",
+      "latency_ms": 1056.1567081604153,
+      "error": null,
+      "usage": {
+        "input_tokens": 196,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    },
+    {
+      "case_id": "cls-060",
+      "repeat": 3,
+      "category": "chat",
+      "confidence": 0.9,
+      "route": "chat",
+      "latency_ms": 1160.0039170589298,
+      "error": null,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 19
+      },
+      "invalid_output": false
+    }
+  ]
+}
