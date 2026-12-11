@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-POSTGRES_IMAGE="${POSTGRES_IMAGE:-postgres:17@sha256:f4c66b820c6f974249089d3d16d86a3698eae11e8746eb6644b2271031e91232}"
+# Supabase ships pgvector in the extensions schema; the plain postgres image has neither.
+POSTGRES_IMAGE="${POSTGRES_IMAGE:-pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061}"
 container="hibi-migration-test-$$"
 
 cleanup() {
@@ -26,6 +27,7 @@ create role anon;
 create role authenticated;
 create schema auth;
 create table auth.users (id uuid primary key);
+create schema extensions;
 SQL
 
 docker cp supabase/roles.sql \
@@ -41,13 +43,11 @@ docker exec "${container}" psql \
   --username postgres \
   --file /roles.sql
 
-# Apply each migration twice to verify idempotency.
+# Apply each migration once, in order, as Supabase does. A migration is not
+# required to be re-runnable; the migration history is what keeps it from
+# running twice.
 for migration in supabase/migrations/*.sql; do
   docker cp "${migration}" "${container}:/migration.sql" >/dev/null
-  docker exec "${container}" psql \
-    --set ON_ERROR_STOP=1 \
-    --username postgres \
-    --file /migration.sql
   docker exec "${container}" psql \
     --set ON_ERROR_STOP=1 \
     --username postgres \
@@ -70,4 +70,4 @@ docker exec --env PGPASSWORD=local-runtime-password "${container}" \
   --dbname postgres \
   --command "select count(*) from app.profiles; select count(*) from app.captures;" >/dev/null
 
-echo "Migration applied twice; runtime login and inherited privileges verified."
+echo "Migrations applied in order; runtime login and inherited privileges verified."
