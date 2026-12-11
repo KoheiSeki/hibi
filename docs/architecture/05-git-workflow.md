@@ -8,8 +8,22 @@
 - 原則として`main`へ直接pushしない
 - すべての変更を短命なbranchとPull Requestで管理する
 - Pull Requestを設計・CI・Preview確認の単位にする
-- squash mergeで1 PRを1 commitにまとめる
+- 機能のPRはsquash mergeで1 PRを1 commitにまとめる
 - `main`へのmergeを本番リリースの入口にする
+
+## ブランチの単位
+
+**1 branch = 1 PR = 独立して戻せる1つのまとまり(機能、または1つの変更)**にします。Weekの区切りには合わせません。
+
+- Weekとの対応は、PRにGitHubのmilestone(「Week 10.6」など)を付けて管理する。branch名にWeekは入れない
+- 実装計画(plan)のTaskは、branchの中のcommitの単位にする
+- 性質の違う変更は、同じWeekでもbranchを分ける。例: 機械的で差分が大きい名前の変更、見た目の変更、認証の変更。片方に問題が出たとき、もう片方を巻き込んで戻さないため
+- 1つの機能の中で長くなりそうなときは、機能の中でさらに分ける
+- 必ず`main`から作る。計画の文書(spec、plan)は、実装より先に、小さな`docs/`のPRで入れる
+
+## 初回の取り込み(2026-12-12、この1回だけの例外)
+
+`main`は最初のcommitのまま、Phase 14の実装(約250 commit)が`feat/phase14-implementation`の1本に載っていた。この1本を`main`へ入れるときだけ、**squashせず、merge commitで入れる**。設計の経緯と評価の記録が、履歴に残っているため。入れる前に、必須CIを緑にする。このあとは、上の決まり(機能ごとのbranchとsquash merge)に従う。
 
 ## ブランチ名
 
@@ -34,7 +48,7 @@ security/rotate-auth-key
 - `chore`: 依存更新・設定・保守
 - `security`: セキュリティ対応
 
-branchは`main`から作り、数日以内にmergeまたは削除できる粒度を目標にします。
+branchは`main`から作り、機能が完結する大きさを目標にします。数日から1週間程度でmergeまたは削除できる粒度が目安です。
 
 ## Commit
 
