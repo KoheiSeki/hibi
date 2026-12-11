@@ -1,17 +1,17 @@
 import "server-only";
 
 import {
-	listDigestReports,
-	retryDigestReport,
-	type DigestReportResponse,
+  listDigestReports,
+  retryDigestReport,
+  type DigestReportResponse,
 } from "@hibi/api-client";
 import { ApiResult, normalizeGeneratedResult } from "./request-api";
 import { getServerApiContext } from "./server-context";
 
 type ListDigestReportsParams = {
-	kind?: "daily" | "weekly";
-	fromDate?: string;
-	limit?: number;
+  kind?: "daily" | "weekly";
+  fromDate?: string;
+  limit?: number;
 };
 
 /**
@@ -28,25 +28,25 @@ type ListDigestReportsParams = {
  * @returns 期間の日付(`periodStart`)の新しい順の行。無ければ空の配列。
  */
 export async function listDigestReportsFromApi({
-	kind,
-	fromDate,
-	limit,
+  kind,
+  fromDate,
+  limit,
 }: ListDigestReportsParams = {}): Promise<ApiResult<DigestReportResponse[]>> {
-	const context = await getServerApiContext();
-	if (!context.ok) {
-		return context;
-	}
+  const context = await getServerApiContext();
+  if (!context.ok) {
+    return context;
+  }
 
-	const result = await listDigestReports({
-		baseUrl: context.baseUrl,
-		auth: context.accessToken,
-		query: {
-			kind,
-			fromDate,
-			limit,
-		},
-	});
-	return normalizeGeneratedResult(result);
+  const result = await listDigestReports({
+    baseUrl: context.baseUrl,
+    auth: context.accessToken,
+    query: {
+      kind,
+      fromDate,
+      limit,
+    },
+  });
+  return normalizeGeneratedResult(result);
 }
 
 /**
@@ -63,19 +63,19 @@ export async function listDigestReportsFromApi({
  * @returns pending に戻った行。
  */
 export async function retryDigestReportFromApi(
-	reportId: string,
+  reportId: string,
 ): Promise<ApiResult<DigestReportResponse>> {
-	const context = await getServerApiContext();
-	if (!context.ok) {
-		return context;
-	}
+  const context = await getServerApiContext();
+  if (!context.ok) {
+    return context;
+  }
 
-	const result = await retryDigestReport({
-		baseUrl: context.baseUrl,
-		auth: context.accessToken,
-		path: {
-			report_id: reportId,
-		},
-	});
-	return normalizeGeneratedResult(result);
+  const result = await retryDigestReport({
+    baseUrl: context.baseUrl,
+    auth: context.accessToken,
+    path: {
+      report_id: reportId,
+    },
+  });
+  return normalizeGeneratedResult(result);
 }

@@ -19,38 +19,38 @@ import { DigestReportCard } from "./digest-report-card";
  * データが変わると、カードの state が作り直される。
  */
 export async function DigestSection(): Promise<ReactNode> {
-	const [dailyResult, weeklyResult] = await Promise.all([
-		listDigestReportsFromApi({ kind: "daily", limit: 1 }),
-		listDigestReportsFromApi({ kind: "weekly", limit: 1 }),
-	]);
+  const [dailyResult, weeklyResult] = await Promise.all([
+    listDigestReportsFromApi({ kind: "daily", limit: 1 }),
+    listDigestReportsFromApi({ kind: "weekly", limit: 1 }),
+  ]);
 
-	for (const result of [dailyResult, weeklyResult]) {
-		if (!result.ok) {
-			if (result.error.kind === "unauthenticated") {
-				redirect("/login");
-			}
+  for (const result of [dailyResult, weeklyResult]) {
+    if (!result.ok) {
+      if (result.error.kind === "unauthenticated") {
+        redirect("/login");
+      }
 
-			return <ApiErrorMessage error={result.error} />;
-		}
-	}
+      return <ApiErrorMessage error={result.error} />;
+    }
+  }
 
-	const reports = [dailyResult, weeklyResult].flatMap((result) =>
-		result.ok ? result.data.slice(0, 1) : [],
-	);
-	if (reports.length === 0) {
-		return <DigestEmptyState />;
-	}
+  const reports = [dailyResult, weeklyResult].flatMap((result) =>
+    result.ok ? result.data.slice(0, 1) : [],
+  );
+  if (reports.length === 0) {
+    return <DigestEmptyState />;
+  }
 
-	return (
-		<div className="divide-y divide-[#D5E3D9]">
-			{reports.map((report) => (
-				<div key={report.kind} className="py-7 first:pt-2">
-					<DigestReportCard
-						key={`${report.id}:${report.status}`}
-						report={report}
-					/>
-				</div>
-			))}
-		</div>
-	);
+  return (
+    <div className="divide-y divide-[#D5E3D9]">
+      {reports.map((report) => (
+        <div key={report.kind} className="py-7 first:pt-2">
+          <DigestReportCard
+            key={`${report.id}:${report.status}`}
+            report={report}
+          />
+        </div>
+      ))}
+    </div>
+  );
 }

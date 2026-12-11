@@ -1,12 +1,12 @@
 "use server";
 
 import {
-	listDigestReportsFromApi,
-	retryDigestReportFromApi,
+  listDigestReportsFromApi,
+  retryDigestReportFromApi,
 } from "@/lib/api/digest";
 import type {
-	GetLatestDigestReportActionState,
-	RetryDigestReportActionState,
+  GetLatestDigestReportActionState,
+  RetryDigestReportActionState,
 } from "./digest-action-state";
 import { toActionErrorState } from "@/lib/api/action-error";
 import { revalidatePath } from "next/cache";
@@ -24,26 +24,26 @@ import { revalidatePath } from "next/cache";
  * @returns 成功すると、pending に戻ったレポートを持つ state
  */
 export async function retryDigestReportAction(
-	reportId: string,
+  reportId: string,
 ): Promise<RetryDigestReportActionState> {
-	if (typeof reportId !== "string" || reportId.trim().length === 0) {
-		return {
-			status: "error",
-			message: "もう一度作れませんでした。",
-		};
-	}
-	const result = await retryDigestReportFromApi(reportId);
-	if (!result.ok) {
-		return toActionErrorState(result.error);
-	}
+  if (typeof reportId !== "string" || reportId.trim().length === 0) {
+    return {
+      status: "error",
+      message: "もう一度作れませんでした。",
+    };
+  }
+  const result = await retryDigestReportFromApi(reportId);
+  if (!result.ok) {
+    return toActionErrorState(result.error);
+  }
 
-	revalidatePath("/captures/digest");
+  revalidatePath("/captures/digest");
 
-	return {
-		status: "success",
-		data: result.data,
-		message: "もう一度作っています。",
-	};
+  return {
+    status: "success",
+    data: result.data,
+    message: "もう一度作っています。",
+  };
 }
 
 /**
@@ -58,15 +58,15 @@ export async function retryDigestReportAction(
  *   まだなければ、`data` は `null`
  */
 export async function getLatestDigestReportAction(
-	kind: "daily" | "weekly",
+  kind: "daily" | "weekly",
 ): Promise<GetLatestDigestReportActionState> {
-	const result = await listDigestReportsFromApi({ kind, limit: 1 });
-	if (!result.ok) {
-		return toActionErrorState(result.error);
-	}
+  const result = await listDigestReportsFromApi({ kind, limit: 1 });
+  if (!result.ok) {
+    return toActionErrorState(result.error);
+  }
 
-	return {
-		status: "success",
-		data: result.data[0] ?? null,
-	};
+  return {
+    status: "success",
+    data: result.data[0] ?? null,
+  };
 }

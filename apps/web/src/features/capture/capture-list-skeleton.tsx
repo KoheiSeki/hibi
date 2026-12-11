@@ -1,10 +1,7 @@
 export function CaptureListSkeleton() {
   return (
     <div aria-busy="true" aria-label="記録を読み込んでいます">
-      <div
-        className="border-t border-[#D5E3D9]"
-        aria-hidden="true"
-      >
+      <div className="border-t border-[#D5E3D9]" aria-hidden="true">
         {[0, 1, 2, 3].map((item) => (
           <div
             key={item}

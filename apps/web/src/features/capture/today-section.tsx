@@ -17,21 +17,21 @@ import { TodayList } from "./today-list";
  * サーバー側のデータが変わると、`TodayList` の state が作り直される。
  */
 export async function TodaySection(): Promise<ReactNode> {
-	const result = await listTodayCapturesFromApi();
-	if (!result.ok) {
-		if (result.error.kind === "unauthenticated") {
-			redirect("/login");
-		}
+  const result = await listTodayCapturesFromApi();
+  if (!result.ok) {
+    if (result.error.kind === "unauthenticated") {
+      redirect("/login");
+    }
 
-		return <ApiErrorMessage error={result.error} />;
-	}
+    return <ApiErrorMessage error={result.error} />;
+  }
 
-	const captures = result.data;
-	if (captures.length === 0) {
-		return <TodayEmptyState />;
-	}
+  const captures = result.data;
+  if (captures.length === 0) {
+    return <TodayEmptyState />;
+  }
 
-	return (
-		<TodayList key={captures.map(({ id }) => id).join(":")} items={captures} />
-	);
+  return (
+    <TodayList key={captures.map(({ id }) => id).join(":")} items={captures} />
+  );
 }

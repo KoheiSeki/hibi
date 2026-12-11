@@ -1,44 +1,44 @@
 /** 朝のダイジェストに並ぶ、今日やることの 1 行。 */
 export type DailyDigestItem = {
-	captureId: string;
-	title: string;
-	dueAt: string | null;
+  captureId: string;
+  title: string;
+  dueAt: string | null;
 };
 
 /** 朝のダイジェスト(`daily-digest-v1`)の中身。 */
 export type DailyDigestContent = {
-	items: DailyDigestItem[];
-	overdueCount: number;
-	dueTodayCount: number;
-	doneYesterdayCount: number;
+  items: DailyDigestItem[];
+  overdueCount: number;
+  dueTodayCount: number;
+  doneYesterdayCount: number;
 };
 
 /** 週次レビュー(`weekly-review-v1`)の中身。 */
 export type WeeklyReviewContent = {
-	stats: {
-		capturedCount: number;
-		doneCount: number;
-		openCount: number;
-		overdueCount: number;
-	};
-	summary: string;
+  stats: {
+    capturedCount: number;
+    doneCount: number;
+    openCount: number;
+    overdueCount: number;
+  };
+  summary: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isCount(value: unknown): value is number {
-	return typeof value === "number" && Number.isInteger(value) && value >= 0;
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 function isDailyDigestItem(value: unknown): value is DailyDigestItem {
-	return (
-		isRecord(value) &&
-		typeof value.captureId === "string" &&
-		typeof value.title === "string" &&
-		(value.dueAt === null || typeof value.dueAt === "string")
-	);
+  return (
+    isRecord(value) &&
+    typeof value.captureId === "string" &&
+    typeof value.title === "string" &&
+    (value.dueAt === null || typeof value.dueAt === "string")
+  );
 }
 
 /**
@@ -51,25 +51,25 @@ function isDailyDigestItem(value: unknown): value is DailyDigestItem {
  * @returns 形が合えば中身、合わなければ `null`
  */
 export function parseDailyDigestContent(
-	content: unknown,
+  content: unknown,
 ): DailyDigestContent | null {
-	if (
-		!isRecord(content) ||
-		!Array.isArray(content.items) ||
-		!content.items.every(isDailyDigestItem) ||
-		!isCount(content.overdueCount) ||
-		!isCount(content.dueTodayCount) ||
-		!isCount(content.doneYesterdayCount)
-	) {
-		return null;
-	}
+  if (
+    !isRecord(content) ||
+    !Array.isArray(content.items) ||
+    !content.items.every(isDailyDigestItem) ||
+    !isCount(content.overdueCount) ||
+    !isCount(content.dueTodayCount) ||
+    !isCount(content.doneYesterdayCount)
+  ) {
+    return null;
+  }
 
-	return {
-		items: content.items,
-		overdueCount: content.overdueCount,
-		dueTodayCount: content.dueTodayCount,
-		doneYesterdayCount: content.doneYesterdayCount,
-	};
+  return {
+    items: content.items,
+    overdueCount: content.overdueCount,
+    dueTodayCount: content.dueTodayCount,
+    doneYesterdayCount: content.doneYesterdayCount,
+  };
 }
 
 /**
@@ -81,39 +81,39 @@ export function parseDailyDigestContent(
  * @returns 形が合えば中身、合わなければ `null`
  */
 export function parseWeeklyReviewContent(
-	content: unknown,
+  content: unknown,
 ): WeeklyReviewContent | null {
-	if (!isRecord(content) || typeof content.summary !== "string") {
-		return null;
-	}
+  if (!isRecord(content) || typeof content.summary !== "string") {
+    return null;
+  }
 
-	const { stats } = content;
-	if (
-		!isRecord(stats) ||
-		!isCount(stats.capturedCount) ||
-		!isCount(stats.doneCount) ||
-		!isCount(stats.openCount) ||
-		!isCount(stats.overdueCount)
-	) {
-		return null;
-	}
+  const { stats } = content;
+  if (
+    !isRecord(stats) ||
+    !isCount(stats.capturedCount) ||
+    !isCount(stats.doneCount) ||
+    !isCount(stats.openCount) ||
+    !isCount(stats.overdueCount)
+  ) {
+    return null;
+  }
 
-	return {
-		stats: {
-			capturedCount: stats.capturedCount,
-			doneCount: stats.doneCount,
-			openCount: stats.openCount,
-			overdueCount: stats.overdueCount,
-		},
-		summary: content.summary,
-	};
+  return {
+    stats: {
+      capturedCount: stats.capturedCount,
+      doneCount: stats.doneCount,
+      openCount: stats.openCount,
+      overdueCount: stats.overdueCount,
+    },
+    summary: content.summary,
+  };
 }
 
 const periodDateFormatter = new Intl.DateTimeFormat("ja-JP", {
-	month: "long",
-	day: "numeric",
-	weekday: "short",
-	timeZone: "UTC",
+  month: "long",
+  day: "numeric",
+  weekday: "short",
+  timeZone: "UTC",
 });
 
 /**
@@ -126,10 +126,10 @@ const periodDateFormatter = new Intl.DateTimeFormat("ja-JP", {
  * @returns 月、日、曜日の文字列。読めない値なら、受け取った文字列をそのまま返す
  */
 export function formatPeriodStart(periodStart: string): string {
-	const date = new Date(`${periodStart}T00:00:00Z`);
-	if (Number.isNaN(date.getTime())) {
-		return periodStart;
-	}
+  const date = new Date(`${periodStart}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    return periodStart;
+  }
 
-	return periodDateFormatter.format(date);
+  return periodDateFormatter.format(date);
 }

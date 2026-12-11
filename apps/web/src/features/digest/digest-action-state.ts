@@ -6,4 +6,4 @@ export type RetryDigestReportActionState = ActionState<DigestReportResponse>;
 
 /** いちばん新しいダイジェストを読んだ結果。レポートがまだなければ、`data` は `null`。 */
 export type GetLatestDigestReportActionState =
-	ActionState<DigestReportResponse | null>;
+  ActionState<DigestReportResponse | null>;

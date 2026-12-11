@@ -132,7 +132,10 @@ describe("requestApi", () => {
           ({
             ok: true,
             json: async () => {
-              throw new DOMException("The operation was aborted.", "AbortError");
+              throw new DOMException(
+                "The operation was aborted.",
+                "AbortError",
+              );
             },
           }) as unknown as Response,
       ),

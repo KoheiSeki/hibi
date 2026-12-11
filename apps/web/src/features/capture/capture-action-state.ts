@@ -1,26 +1,26 @@
 import type {
-	ApiResponseWithMetaListCaptureResponseCursorMeta,
-	CaptureResponse,
+  ApiResponseWithMetaListCaptureResponseCursorMeta,
+  CaptureResponse,
 } from "@hibi/api-client";
 import type { ActionState } from "@/lib/action-state";
 export type CaptureFieldErrors = {
-	rawText?: string;
+  rawText?: string;
 };
 export type CreateCaptureActionState = ActionState<
-	CaptureResponse,
-	CaptureFieldErrors
+  CaptureResponse,
+  CaptureFieldErrors
 >;
 
 export type ListCapturesActionState =
-	ActionState<ApiResponseWithMetaListCaptureResponseCursorMeta>;
+  ActionState<ApiResponseWithMetaListCaptureResponseCursorMeta>;
 
 export const initialCreateCaptureActionState: CreateCaptureActionState = {
-	status: "idle",
+  status: "idle",
 };
 
 export type UpdateCaptureActionState = ActionState<
-	CaptureResponse,
-	CaptureFieldErrors
+  CaptureResponse,
+  CaptureFieldErrors
 >;
 export type DeleteCaptureActionState = ActionState<void>;
 export type GetCaptureActionState = ActionState<CaptureResponse>;
@@ -32,5 +32,5 @@ export type MarkScenarioDoneActionState = ActionState<CaptureResponse>;
 export type UnmarkScenarioDoneActionState = ActionState<CaptureResponse>;
 
 export const initialUpdateCaptureActionState: UpdateCaptureActionState = {
-	status: "idle",
+  status: "idle",
 };

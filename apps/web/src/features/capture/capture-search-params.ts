@@ -16,20 +16,20 @@ export const CAPTURE_SEARCH_MAX_LENGTH = 200;
  *   または長すぎるときは `null`(呼び出し側は通常の一覧を出す)。
  */
 export function parseCaptureSearchParams(
-	params: Record<string, string | string[] | undefined>,
+  params: Record<string, string | string[] | undefined>,
 ): CaptureSearch | null {
-	const q = firstValue(params.q)?.trim();
-	if (
-		q === undefined ||
-		q.length === 0 ||
-		q.length > CAPTURE_SEARCH_MAX_LENGTH
-	) {
-		return null;
-	}
-	const mode = firstValue(params.mode) === "semantic" ? "semantic" : "keyword";
-	return { q, mode };
+  const q = firstValue(params.q)?.trim();
+  if (
+    q === undefined ||
+    q.length === 0 ||
+    q.length > CAPTURE_SEARCH_MAX_LENGTH
+  ) {
+    return null;
+  }
+  const mode = firstValue(params.mode) === "semantic" ? "semantic" : "keyword";
+  return { q, mode };
 }
 
 function firstValue(value: string | string[] | undefined): string | undefined {
-	return Array.isArray(value) ? value[0] : value;
+  return Array.isArray(value) ? value[0] : value;
 }

@@ -12,29 +12,29 @@ import { CaptureListPager } from "./capture-list-pager";
 import { mapCaptureResponsesToListItemViews } from "./map-capture-to-list-item";
 
 export async function CaptureListSection(): Promise<ReactNode> {
-	const result = await listCapturesFromApi();
-	if (!result.ok) {
-		if (result.error.kind === "unauthenticated") {
-			redirect("/login");
-		}
+  const result = await listCapturesFromApi();
+  if (!result.ok) {
+    if (result.error.kind === "unauthenticated") {
+      redirect("/login");
+    }
 
-		return <ApiErrorMessage error={result.error} />;
-	}
+    return <ApiErrorMessage error={result.error} />;
+  }
 
-	const captures = result.data.data;
-	const meta = result.data.meta;
-	if (captures.length === 0) {
-		return <CaptureEmptyState />;
-	}
-	const items: CaptureListItemView[] =
-		mapCaptureResponsesToListItemViews(captures);
+  const captures = result.data.data;
+  const meta = result.data.meta;
+  if (captures.length === 0) {
+    return <CaptureEmptyState />;
+  }
+  const items: CaptureListItemView[] =
+    mapCaptureResponsesToListItemViews(captures);
 
-	return (
-		<CaptureListPager
-			key={`${items[0]?.id ?? "empty"}:${meta.nextCursor ?? "end"}`}
-			initialItems={items}
-			initialNextCursor={meta.nextCursor}
-			initialHasNextPage={meta.hasNextPage}
-		/>
-	);
+  return (
+    <CaptureListPager
+      key={`${items[0]?.id ?? "empty"}:${meta.nextCursor ?? "end"}`}
+      initialItems={items}
+      initialNextCursor={meta.nextCursor}
+      initialHasNextPage={meta.hasNextPage}
+    />
+  );
 }
