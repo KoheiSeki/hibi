@@ -7,12 +7,12 @@
   },
   "scripts": {
     "dev:web": "pnpm --filter @hibi/web dev",
-    "build": "corepack pnpm -r build",
+    "build": "pnpm -r build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "corepack pnpm -r lint",
-    "typecheck": "corepack pnpm -r typecheck",
-    "test": "corepack pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
     "openapi:client": "pnpm --filter @hibi/api-client generate"
   },
   "devDependencies": {
