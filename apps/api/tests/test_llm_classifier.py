@@ -2,15 +2,15 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
+from pydantic import SecretStr
+
+from hibi.ai.classification import CallUsage, Classification, ClassificationTimeoutError
 from hibi.ai.llm_classifier import (
     CompletionResult,
     LlmCaptureClassifier,
     SdkClassificationClient,
 )
-from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
-from pydantic import SecretStr
-
-from hibi.ai.classification import CallUsage, Classification, ClassificationTimeoutError
 from hibi.ai.metrics import llm_call_count, reset_llm_call
 
 _QUESTION_VERSION = "capture-classify-v1"
