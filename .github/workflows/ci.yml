@@ -71,7 +71,7 @@ jobs:
           trap 'docker rm --force "${container_id}" >/dev/null 2>&1' EXIT
           for attempt in {1..30}; do
             if body=$(curl --fail --silent http://127.0.0.1:13000/); then
-              grep --quiet '<h1>Hibi</h1>' <<<"${body}"
+              grep --quiet '<title>Hibi</title>' <<<"${body}"
               exit 0
             fi
             sleep 1
