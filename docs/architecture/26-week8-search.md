@@ -62,7 +62,7 @@ completed として保存する
 
 距離は cosine に固定する。`user_id` の btree index は付ける。HNSW は付けない。権限は `app.captures` と同じで、`anon` と `authenticated` からは剥奪し、`hibi_runtime` に CRUD を渡す。
 
-検索は `GET /api/v1/captures/search`。`q` は 1 文字以上 200 文字以下。`mode` は `keyword` または `semantic`。未指定は `keyword`。成功は 200 で、既存の Capture 一覧と同じ要素を、近い順に最大 20 件返す。`scenario` は一覧と同じく載せてよい。0 件は空配列で、404 にはしない。`q` が空、または `mode` が不正なら 422。
+検索は `GET /api/v1/captures/search`。`q` は 1 文字以上 200 文字以下。`mode` は `keyword`、`semantic`、`hybrid` のどれか。未指定は `hybrid`(Week 10.6 で `keyword` から変えた。重みなどは [30](./30-week10-5-evaluation-and-hybrid-search.md))。成功は 200 で、既存の Capture 一覧と同じ要素を、近い順に最大 20 件返す。`scenario` は一覧と同じく載せてよい。0 件は空配列で、404 にはしない。`q` が空、または `mode` が不正なら 422。
 
 OpenAPI と client は同じ変更で再生成する。path は `/{capture_id}` より前に登録する。
 
