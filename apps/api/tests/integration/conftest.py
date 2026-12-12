@@ -19,11 +19,11 @@ def _load_api_env_for_integration() -> None:
 @pytest.fixture(scope="module")
 def require_supabase_local_integration() -> tuple[str, str, str]:
     if not supabase_local_reachable():
-        pytest.skip("Supabase local is not reachable at HIBI_SUPABASE_URL (JWKS)")
+        pytest.skip("Supabase local is not reachable at MISURA_SUPABASE_URL (JWKS)")
     auth = integration_auth_config()
     if auth is None:
         pytest.skip(
-            "Set HIBI_TEST_USER_EMAIL, HIBI_TEST_USER_PASSWORD, "
-            "and HIBI_SUPABASE_PUBLISHABLE_KEY in apps/api/.env.local"
+            "Set MISURA_TEST_USER_EMAIL, MISURA_TEST_USER_PASSWORD, "
+            "and MISURA_SUPABASE_PUBLISHABLE_KEY in apps/api/.env.local"
         )
     return auth

@@ -636,7 +636,7 @@ def test_main_requires_a_jev_key(
 ) -> None:
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_JEV_API_KEY", "")
+    monkeypatch.setenv("MISURA_JEV_API_KEY", "")
     monkeypatch.setattr(JevCaptureClassifier, "classify_capture", _never_called)
 
     code = cli.main(
@@ -652,7 +652,7 @@ def test_main_requires_a_jev_key(
     )
 
     assert code == 2
-    assert "HIBI_JEV_API_KEY" in capsys.readouterr().err
+    assert "MISURA_JEV_API_KEY" in capsys.readouterr().err
     assert list(reports_dir.glob("*")) == []
 
 
@@ -661,7 +661,7 @@ def test_main_records_the_jev_model_and_question_version(
 ) -> None:
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_JEV_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_JEV_API_KEY", "test-key")
     monkeypatch.setattr(
         cli,
         "_build_classifier",
@@ -734,8 +734,8 @@ def test_main_allows_a_local_llm_without_a_key(
 ) -> None:
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "")
-    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_BASE_URL", "")
 
     code = cli.main(
         _llm_args(dataset, reports_dir, "--base-url", "http://localhost:8080/v1", "--model", "qwen")
@@ -762,12 +762,12 @@ def test_main_requires_a_key_or_a_base_url_for_llm(
 ) -> None:
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "")
 
     code = cli.main(_llm_args(dataset, reports_dir))
 
     assert code == 2
-    assert "HIBI_OPEN_AI_API_KEY" in capsys.readouterr().err
+    assert "MISURA_OPEN_AI_API_KEY" in capsys.readouterr().err
     assert fake_sdk_client.created == []
     assert list(reports_dir.glob("*")) == []
 
@@ -781,9 +781,9 @@ def test_main_records_the_llm_endpoint_from_the_settings(
     # --base-url を省くと、client は設定の接続先を呼ぶ。レポートにも、その host を残す
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "https://user:secret@api.example.com/v1")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_BASE_URL", "https://user:secret@api.example.com/v1")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "settings-model")
 
     code = cli.main(_llm_args(dataset, reports_dir))
 
@@ -809,9 +809,9 @@ def test_main_leaves_the_host_empty_when_no_endpoint_is_configured(
     # 空の文字列で止まらず、レポートには「なし」と残す
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "settings-model")
 
     code = cli.main(_llm_args(dataset, reports_dir))
 
@@ -833,8 +833,8 @@ def test_main_requires_a_model_with_a_base_url(
     # --base-url には --model を求める。評価データのパスは存在しない。引数だけで分かる
     # 確認なので、評価データを読む前に止まる
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "settings-model")
 
     code = cli.main(
         _llm_args(tmp_path / "missing.jsonl", reports_dir, "--base-url", "http://localhost:8080/v1")
@@ -858,16 +858,16 @@ def test_main_requires_a_model_without_a_base_url(
     # 空のモデル名で呼ぶと、API が 400 で拒否し、最初の 1 件で評価が止まる。呼ぶ前に止める
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "")
 
     code = cli.main(_llm_args(dataset, reports_dir))
 
     assert code == 2
     err = capsys.readouterr().err
     assert "--model" in err
-    assert "HIBI_OPEN_AI_MODEL" in err
+    assert "MISURA_OPEN_AI_MODEL" in err
     assert fake_sdk_client.created == []
     assert list(reports_dir.glob("*")) == []
 
@@ -880,9 +880,9 @@ def test_main_prefers_the_given_model_over_the_settings(
 ) -> None:
     dataset = _two_case_dataset(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_BASE_URL", "")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_BASE_URL", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "settings-model")
 
     code = cli.main(_llm_args(dataset, reports_dir, "--model", "given-model"))
 
@@ -911,8 +911,8 @@ def test_main_runs_one_call_at_a_time_against_a_local_server_by_default(
 ) -> None:
     # 手元のサーバーは、並べて呼んでも速くならず、メモリだけを使う
     dataset = _two_case_dataset(tmp_path)
-    monkeypatch.setenv("HIBI_OPEN_AI_API_KEY", "test-key")
-    monkeypatch.setenv("HIBI_OPEN_AI_MODEL", "settings-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_MODEL", "settings-model")
     seen: list[int] = []
 
     async def _recording_run(*args: object, concurrency: int, **kwargs: object) -> object:

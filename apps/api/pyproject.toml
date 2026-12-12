@@ -38,7 +38,7 @@ packages = ["src/misura"]
 
 [tool.pytest.ini_options]
 markers = [
-  "integration: requires Supabase local at HIBI_SUPABASE_URL",
+  "integration: requires Supabase local at MISURA_SUPABASE_URL",
 ]
 addopts = "-q -m 'not integration'"
 asyncio_mode = "auto"

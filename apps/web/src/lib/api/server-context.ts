@@ -33,9 +33,9 @@ export async function getServerApiContext(): Promise<ServerApiContext> {
     };
   }
 
-  const baseUrl = process.env.HIBI_API_BASE_URL;
+  const baseUrl = process.env.MISURA_API_BASE_URL;
   if (!baseUrl) {
-    throw new Error("HIBI_API_BASE_URL is not configured.");
+    throw new Error("MISURA_API_BASE_URL is not configured.");
   }
 
   return {

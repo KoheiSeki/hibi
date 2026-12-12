@@ -430,7 +430,7 @@ def _invalid_argument(args: argparse.Namespace) -> str | None:
     if args.classifier == _CLASSIFIER_LLM and args.base_url is not None and not args.model:
         return (
             "--model is required with --base-url; "
-            "HIBI_OPEN_AI_MODEL names the default API's model, not this server's"
+            "MISURA_OPEN_AI_MODEL names the default API's model, not this server's"
         )
 
     try:
@@ -502,14 +502,14 @@ def _missing_setting(args: argparse.Namespace) -> str | None:
     残ってしまう。モデルが無いまま始めると、空のモデル名で呼んだ API が 400 で拒否し、
     最初の 1 件で評価が止まるため。
 
-    空白だけの値も、無いものとして扱う。.env に `HIBI_JEV_API_KEY= ` と書いた
+    空白だけの値も、無いものとして扱う。.env に `MISURA_JEV_API_KEY= ` と書いた
     ときに、設定したつもりのまま認証の誤りになるのを防ぐため。
 
     llm は、`--base-url` を指定したときは、ここでは何も確かめない。手元のサーバー
     (`mlx_lm.server` など) はキーを見ないため。モデルは、`--base-url` があるとき
     `--model` を必須にしており、それは引数だけで分かる確認なので `_invalid_argument` が
-    行う。`--base-url` が無いときは、キー (`HIBI_OPEN_AI_API_KEY`)、モデル
-    (`--model` か `HIBI_OPEN_AI_MODEL`) の順に確かめる。両方が無いときは、先に確かめた
+    行う。`--base-url` が無いときは、キー (`MISURA_OPEN_AI_API_KEY`)、モデル
+    (`--model` か `MISURA_OPEN_AI_MODEL`) の順に確かめる。両方が無いときは、先に確かめた
     キーの理由を返す。
 
     Args:
@@ -524,13 +524,13 @@ def _missing_setting(args: argparse.Namespace) -> str | None:
     if args.classifier == _CLASSIFIER_LLM and args.base_url is None:
         if not setting.open_ai_api_key.get_secret_value().strip():
             return (
-                "HIBI_OPEN_AI_API_KEY is required for --classifier llm unless --base-url is given"
+                "MISURA_OPEN_AI_API_KEY is required for --classifier llm unless --base-url is given"
             )
         if not args.model and not setting.open_ai_model.strip():
-            return "--model or HIBI_OPEN_AI_MODEL is required for --classifier llm"
+            return "--model or MISURA_OPEN_AI_MODEL is required for --classifier llm"
 
     if args.classifier == _CLASSIFIER_JEV and not setting.jev_api_key.get_secret_value().strip():
-        return "HIBI_JEV_API_KEY is required for --classifier jev"
+        return "MISURA_JEV_API_KEY is required for --classifier jev"
     return None
 
 
@@ -540,7 +540,7 @@ def _missing_search_setting(args: argparse.Namespace) -> str | None:
     embedder を作る前、評価データを読んだ後に確かめる。キーが無いまま始めると、1 件目の
     呼び出しで認証の誤りになり、API の呼び出しの費用だけがかかるため。
 
-    空白だけの値も、無いものとして扱う。.env に `HIBI_OPEN_AI_EMBEDDING_API_KEY= ` と
+    空白だけの値も、無いものとして扱う。.env に `MISURA_OPEN_AI_EMBEDDING_API_KEY= ` と
     書いたときに、設定したつもりのまま認証の誤りになるのを防ぐため。
 
     Args:
@@ -554,7 +554,7 @@ def _missing_search_setting(args: argparse.Namespace) -> str | None:
         args.embedder == _EMBEDDER_PROVIDER
         and not get_settings().open_ai_embedding_api_key.get_secret_value().strip()
     ):
-        return "HIBI_OPEN_AI_EMBEDDING_API_KEY is required for --embedder provider"
+        return "MISURA_OPEN_AI_EMBEDDING_API_KEY is required for --embedder provider"
     return None
 
 

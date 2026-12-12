@@ -9,7 +9,7 @@ from misura.core.config import get_settings
 @pytest.mark.asyncio
 async def test_llm_clarification_returns_a_question() -> None:
     if not get_settings().open_ai_api_key.get_secret_value().strip():
-        pytest.skip("HIBI_OPEN_AI_API_KEY is not configured")
+        pytest.skip("MISURA_OPEN_AI_API_KEY is not configured")
 
     question = await LlmClarificationGenerator().generate_clarification(
         "牛乳",

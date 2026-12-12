@@ -404,13 +404,13 @@ def test_main_requires_the_embedding_key_for_the_provider_embedder(
 ) -> None:
     corpus, queries = _search_files(tmp_path)
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_EMBEDDING_API_KEY", "")
+    monkeypatch.setenv("MISURA_OPEN_AI_EMBEDDING_API_KEY", "")
     monkeypatch.setattr(cli, "ProviderTextEmbedder", _never_called)
 
     code = cli.main(_search_args(corpus, queries, reports_dir, "--embedder", "provider"))
 
     assert code == 2
-    assert "HIBI_OPEN_AI_EMBEDDING_API_KEY" in capsys.readouterr().err
+    assert "MISURA_OPEN_AI_EMBEDDING_API_KEY" in capsys.readouterr().err
     assert list(reports_dir.glob("*")) == []
 
 
@@ -441,11 +441,11 @@ def test_main_passes_the_dimensions_to_the_provider_embedder(
     reports_dir = tmp_path / "reports"
     _FakeProviderEmbedder.created = []
     monkeypatch.setattr(cli, "ProviderTextEmbedder", _FakeProviderEmbedder)
-    monkeypatch.setenv("HIBI_OPEN_AI_EMBEDDING_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_EMBEDDING_API_KEY", "test-key")
     monkeypatch.setenv(
-        "HIBI_OPEN_AI_EMBEDDING_BASE_URL", "https://user:secret@embed.example.com/v1"
+        "MISURA_OPEN_AI_EMBEDDING_BASE_URL", "https://user:secret@embed.example.com/v1"
     )
-    monkeypatch.setenv("HIBI_OPEN_AI_EMBEDDING_MODEL", "embed-model")
+    monkeypatch.setenv("MISURA_OPEN_AI_EMBEDDING_MODEL", "embed-model")
 
     code = cli.main(
         _search_args(corpus, queries, reports_dir, "--embedder", "provider", "--dimensions", "256")
@@ -471,7 +471,7 @@ def test_main_defaults_the_provider_dimensions_to_the_production_ones(
     corpus, queries = _search_files(tmp_path)
     _FakeProviderEmbedder.created = []
     monkeypatch.setattr(cli, "ProviderTextEmbedder", _FakeProviderEmbedder)
-    monkeypatch.setenv("HIBI_OPEN_AI_EMBEDDING_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_EMBEDDING_API_KEY", "test-key")
 
     code = cli.main(_search_args(corpus, queries, tmp_path / "reports", "--embedder", "provider"))
 
@@ -519,7 +519,7 @@ def test_main_stops_before_embedding_on_a_broken_search_dataset(
     # 正解の doc-999 が corpus に無い。embedding の API を 1 回も呼ばずに止まる
     corpus, queries = _search_files(tmp_path, relevant="doc-999")
     reports_dir = tmp_path / "reports"
-    monkeypatch.setenv("HIBI_OPEN_AI_EMBEDDING_API_KEY", "test-key")
+    monkeypatch.setenv("MISURA_OPEN_AI_EMBEDDING_API_KEY", "test-key")
     monkeypatch.setattr(cli, "ProviderTextEmbedder", _never_called)
 
     code = cli.main(_search_args(corpus, queries, reports_dir, "--embedder", "provider"))

@@ -16,13 +16,13 @@ def _database_url() -> str:
 
 async def _open_session() -> tuple[AsyncGenerator[AsyncSession], AsyncSession]:
     if not _database_url():
-        pytest.skip("HIBI_DATABASE_URL is not configured")
+        pytest.skip("MISURA_DATABASE_URL is not configured")
     agen = get_session()
     try:
         session = await agen.__anext__()
     except OperationalError:
         await agen.aclose()
-        pytest.skip("PostgreSQL is not reachable at HIBI_DATABASE_URL")
+        pytest.skip("PostgreSQL is not reachable at MISURA_DATABASE_URL")
     return agen, session
 
 

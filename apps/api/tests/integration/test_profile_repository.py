@@ -14,7 +14,7 @@ from misura.modules.profiles.repository import ProfileRepository
 @pytest.fixture
 async def session() -> AsyncGenerator[AsyncSession]:
     if not get_settings().database_url:
-        pytest.skip("HIBI_DATABASE_URL is not configured")
+        pytest.skip("MISURA_DATABASE_URL is not configured")
     factory = async_sessionmaker(get_engine(), expire_on_commit=False)
     try:
         async with factory() as session:
@@ -23,7 +23,7 @@ async def session() -> AsyncGenerator[AsyncSession]:
             finally:
                 await session.rollback()
     except OperationalError:
-        pytest.skip("PostgreSQL is not reachable at HIBI_DATABASE_URL")
+        pytest.skip("PostgreSQL is not reachable at MISURA_DATABASE_URL")
     finally:
         await dispose_engine()
 

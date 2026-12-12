@@ -10,7 +10,7 @@ def get_engine() -> AsyncEngine:
     if _engine is None:
         database_url = get_settings().database_url
         if not database_url:
-            raise RuntimeError("HIBI_DATABASE_URL is not configured.")
+            raise RuntimeError("MISURA_DATABASE_URL is not configured.")
         _engine = create_async_engine(
             database_url,
             echo=False,

@@ -5,9 +5,9 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
-      HIBI_SUPABASE_URL: ${HIBI_SUPABASE_URL:-https://example.supabase.co}
-      HIBI_SUPABASE_JWT_AUDIENCE: ${HIBI_SUPABASE_JWT_AUDIENCE:-authenticated}
-      HIBI_CORS_ORIGINS: http://localhost:3000
+      MISURA_SUPABASE_URL: ${MISURA_SUPABASE_URL:-https://example.supabase.co}
+      MISURA_SUPABASE_JWT_AUDIENCE: ${MISURA_SUPABASE_JWT_AUDIENCE:-authenticated}
+      MISURA_CORS_ORIGINS: http://localhost:3000
     ports: ["8000:8000"]
   web:
     build:

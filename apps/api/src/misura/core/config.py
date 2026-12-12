@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="HIBI_", env_file=(".env", ".env.local"), extra="ignore"
+        env_prefix="MISURA_", env_file=(".env", ".env.local"), extra="ignore"
     )
 
     supabase_url: str = "https://example.supabase.co"
@@ -35,7 +35,7 @@ class Settings(BaseSettings):
             value.strip() for value in self.supabase_jwt_algorithms.split(",") if value.strip()
         )
         if not algorithms:
-            raise ValueError("HIBI_SUPABASE_JWT_ALGORITHMS must not be empty")
+            raise ValueError("MISURA_SUPABASE_JWT_ALGORITHMS must not be empty")
         return algorithms
 
     @property

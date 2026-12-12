@@ -9,7 +9,7 @@ from misura.core.config import get_settings
 @pytest.mark.asyncio
 async def test_provider_embedder_returns_a_vector() -> None:
     if not get_settings().open_ai_embedding_api_key.get_secret_value().strip():
-        pytest.skip("HIBI_OPEN_AI_EMBEDDING_API_KEY is not configured")
+        pytest.skip("MISURA_OPEN_AI_EMBEDDING_API_KEY is not configured")
 
     embedding = await ProviderTextEmbedder().embed_text("牛乳を買う")
 

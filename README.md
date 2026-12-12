@@ -31,7 +31,7 @@ one through the deployment secret channel:
 alter role hibi_runtime_user password 'value-from-your-secret-store';
 ```
 
-Set that value only in `HIBI_DATABASE_URL`. To apply the foundation migration
+Set that value only in `MISURA_DATABASE_URL`. To apply the foundation migration
 twice on a clean PostgreSQL 17 container, verify role inheritance, and test a
 password-authenticated runtime connection:
 
