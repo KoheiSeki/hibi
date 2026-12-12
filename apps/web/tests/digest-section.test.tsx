@@ -95,7 +95,8 @@ describe("DigestSection", () => {
 
     const html = renderToStaticMarkup(await DigestSection());
 
-    expect(html).toContain("朝のダイジェスト");
+    expect(html).toContain("今日");
+    expect(html).not.toContain("朝のダイジェスト");
     expect(html).toContain("起こして");
     expect(html).toContain("09:00");
     expect(html).toContain('href="/captures/capture-1"');
@@ -104,7 +105,7 @@ describe("DigestSection", () => {
     expect(html).toContain("期限が過ぎた 1 件");
     expect(html).toContain("今日が期限 2 件");
     expect(html).toContain("昨日 3 件完了");
-    expect(html).not.toContain("週次レビュー");
+    expect(html).not.toContain("先週");
   });
 
   it("renders the latest weekly review with its summary and stats", async () => {
@@ -112,7 +113,8 @@ describe("DigestSection", () => {
 
     const html = renderToStaticMarkup(await DigestSection());
 
-    expect(html).toContain("週次レビュー");
+    expect(html).toContain("先週");
+    expect(html).not.toContain("週次レビュー");
     expect(html).toContain("買い物の記録が多い一週間でした。");
     expect(html).toContain("記録 12 件");
     expect(html).toContain("完了 8 件");
@@ -125,10 +127,8 @@ describe("DigestSection", () => {
 
     const html = renderToStaticMarkup(await DigestSection());
 
-    expect(html.indexOf("朝のダイジェスト")).toBeGreaterThan(-1);
-    expect(html.indexOf("朝のダイジェスト")).toBeLessThan(
-      html.indexOf("週次レビュー"),
-    );
+    expect(html.indexOf(">今日<")).toBeGreaterThan(-1);
+    expect(html.indexOf(">今日<")).toBeLessThan(html.indexOf(">先週<"));
   });
 
   it("renders the empty state when there are no reports", async () => {

@@ -69,6 +69,23 @@ export function formatJstDateWithWeekday(now: Date): string {
     .replace(/(\d+日)/, "$1 ");
 }
 
+/**
+ * 時刻の、JST の暦日を、`YYYY-MM-DD` にする。
+ *
+ * ダイジェストの `periodStart`(利用者の暦日)と、今日の日付を比べるために使う。
+ *
+ * @param now - 基準にする時刻。テストで固定できるよう、引数にしている。
+ * @returns `2026-12-09` の形の文字列。
+ */
+export function formatJstDateKey(now: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: JST_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
 export function formatJstDateLabel() {
   const dataLabel = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo",

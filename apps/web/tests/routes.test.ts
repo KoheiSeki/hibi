@@ -7,6 +7,7 @@ describe("ROUTES", () => {
   it("holds the new URL structure", () => {
     expect(ROUTES.today).toBe("/today");
     expect(ROUTES.captures).toBe("/captures");
+    expect(ROUTES.views).toBe("/views");
     expect(ROUTES.digest).toBe("/views/digest");
     expect(ROUTES.settings).toBe("/settings");
     expect(ROUTES.account).toBe("/settings/account");
