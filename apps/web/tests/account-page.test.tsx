@@ -51,6 +51,19 @@ describe("AccountPage", () => {
     expect(html).toContain("ログアウト");
   });
 
+  it("does not draw a second header or frame inside the app frame", async () => {
+    getCurrentUserMock.mockResolvedValue({
+      ok: true,
+      data: { userId: user.id },
+    });
+
+    const html = renderToStaticMarkup(await AccountPage());
+
+    expect(html).not.toContain("<header");
+    expect(html).not.toContain("<svg");
+    expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
+  });
+
   it("renders network errors without redirecting to login", async () => {
     getCurrentUserMock.mockResolvedValue({
       ok: false,

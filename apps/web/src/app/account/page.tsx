@@ -31,14 +31,14 @@ export default async function AccountPage() {
 
   return (
     <AccountCard>
-      <p className="text-base text-[#15201A]">{user.email}</p>
+      <p className="text-base text-ink">{user.email}</p>
       <p>
-        <span className="text-[#5A6A62]">ログイン ID:</span>{" "}
-        <span className="font-mono text-[#15201A]">{user.id}</span>
+        <span className="text-dusk">ログイン ID:</span>{" "}
+        <span className="font-mono text-ink">{user.id}</span>
       </p>
       <p>
-        <span className="text-[#5A6A62]">API ID:</span>{" "}
-        <span className="font-mono text-[#15201A]">{result.data.userId}</span>
+        <span className="text-dusk">API ID:</span>{" "}
+        <span className="font-mono text-ink">{result.data.userId}</span>
       </p>
     </AccountCard>
   );

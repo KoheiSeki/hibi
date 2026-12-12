@@ -1,40 +1,27 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+
+import { AppMark } from "@/components/app/app-mark";
 import { APP_NAME } from "@/lib/app-name";
 
-type AuthFrameProps = {
-  title: string;
-  description?: string;
-  children: ReactNode;
-};
-
-export function AuthFrame({ title, description, children }: AuthFrameProps) {
+/**
+ * ログイン前の画面の枠。上から、マーク、名前、キャッチコピー、本文の順に置く。
+ *
+ * ヘッダーとタブバーは出さない(ログイン前のため)。上の余白は固定して、本文の状態が
+ * 変わっても、マークと名前の位置を動かさない。カードと影は使わず、地(Field)の上に
+ * 直接置く。
+ *
+ * @param props.children - キャッチコピーの下に置く本文(フォームなど)。
+ */
+export function AuthFrame({ children }: { children: ReactNode }): ReactNode {
   return (
-    <div
-      className={`relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-[#EEF3EF] text-[#15201A] [font-family:var(--font-capture-body),sans-serif]`}
-    >
-      <header className="mx-auto flex h-14 w-full max-w-md items-center px-5">
-        <Link
-          href="/"
-          className="text-[1.35rem] font-medium tracking-[0.08em] text-[#15201A] no-underline outline-none [font-family:var(--font-capture-display),serif] focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#1E6B43]"
-        >
+    <div className="relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-field font-sans text-ink">
+      <main className="mx-auto flex w-full max-w-sm flex-col items-center px-6 pb-16 pt-24">
+        <AppMark size={60} />
+        <p className="mt-4 font-heading text-[30px] leading-none tracking-[0.08em]">
           {APP_NAME}
-        </Link>
-      </header>
-      <main className="mx-auto w-full max-w-md px-5 pb-16 pt-8">
-        <span
-          aria-hidden="true"
-          className="mb-5 block size-2.5 rounded-full bg-[#1E6B43] ring-4 ring-[#D5E3D9]"
-        />
-        <h1 className="text-[1.65rem] font-medium leading-none tracking-[0.04em] [font-family:var(--font-capture-display),serif]">
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-3 text-sm leading-6 text-[#5A6A62]">{description}</p>
-        ) : null}
-        <div className="mt-8 rounded-[1.4rem] border border-[#D5E3D9] bg-[#F7FBF8] p-5 shadow-[0_16px_40px_rgb(21_32_26/0.08)]">
-          {children}
-        </div>
+        </p>
+        <p className="mt-3 text-[13px] text-dusk">日常を、ひとことで整理</p>
+        <div className="mt-10 w-full">{children}</div>
       </main>
     </div>
   );

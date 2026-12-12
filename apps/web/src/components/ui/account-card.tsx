@@ -2,25 +2,31 @@ import type { ReactNode } from "react";
 
 import { signOutAction } from "@/app/account/actions";
 
-import { AuthFrame } from "../auth/auth-frame";
 import { FormSubmitButton } from "./form-submit-button";
 
-export function AccountCard({ children }: { children: ReactNode }) {
+/**
+ * アカウント画面の中身。画面の枠(ヘッダーとタブバー)は、`app/account/layout.tsx` が出す。
+ *
+ * 枠は、ここでは持たない。持つと、枠の中に、もう 1 つ枠が重なるため。
+ *
+ * @param props.children - ログイン中のアカウントの情報、またはエラーの表示。
+ */
+export function AccountCard({ children }: { children: ReactNode }): ReactNode {
   return (
-    <AuthFrame
-      title="アカウント"
-      description="このブラウザのログインを終了できます。"
-    >
+    <section className="grid gap-4 pt-2">
+      <h1 className="font-heading text-lg leading-none tracking-[0.04em]">
+        アカウント
+      </h1>
       <div className="flex flex-col gap-4 text-sm leading-6">{children}</div>
-      <form action={signOutAction} className="mt-6">
+      <form action={signOutAction}>
         <FormSubmitButton
           variant="outline"
           pendingLabel="ログアウト中…"
-          className="h-11 rounded-2xl border-[#D5E3D9] bg-white text-[#15201A] hover:border-[#1E6B43] hover:text-[#1E6B43]"
+          className="h-11 rounded-xl border-line bg-leaf text-primary hover:bg-soft"
         >
           ログアウト
         </FormSubmitButton>
       </form>
-    </AuthFrame>
+    </section>
   );
 }
