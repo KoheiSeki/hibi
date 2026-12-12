@@ -27,7 +27,7 @@ export function CapturePageFrame({
 
       <div
         data-slot="capture-composer-region"
-        className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 bg-field px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2 sm:px-6"
+        className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 lg:bottom-0 bg-field px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2 sm:px-6"
       >
         <div className="mx-auto w-full max-w-2xl">{composer}</div>
       </div>

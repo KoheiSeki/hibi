@@ -19,6 +19,18 @@ describe("AppFrame", () => {
     expect(html).toContain("fixed");
   });
 
+  it("hides the header and the tab bar on wide screens, where the sidebar is", () => {
+    const html = renderToStaticMarkup(
+      <AppFrame>
+        <div>child</div>
+      </AppFrame>,
+    );
+
+    expect(html).toContain("lg:hidden");
+    expect(html).toContain("lg:flex");
+    expect(html).toContain("data-sidebar");
+  });
+
   it("gives the tab bar a fixed height the page can stack above", () => {
     const html = renderToStaticMarkup(
       <AppFrame>
@@ -43,5 +55,7 @@ describe("CapturePageFrame above the tab bar", () => {
     );
 
     expect(html).toContain("bottom-[calc(3.5rem+env(safe-area-inset-bottom))]");
+    // 広い画面には、タブバーが無いので、画面の下端に付く
+    expect(html).toContain("lg:bottom-0");
   });
 });

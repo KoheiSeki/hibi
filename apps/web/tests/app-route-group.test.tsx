@@ -18,6 +18,7 @@ describe("(app) layout", () => {
       expect(html).toContain(label);
     }
     expect(html).toContain("child");
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    // 下のタブバーと、広い画面のサイドバーに、1 つずつ(どちらかは CSS で隠れる)
+    expect(html.match(/aria-current="page"/g)).toHaveLength(2);
   });
 });

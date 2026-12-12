@@ -3,37 +3,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutGrid,
-  MessageCircle,
-  Pencil,
-  SlidersHorizontal,
-  Sun,
-  type LucideIcon,
-} from "lucide-react";
 
-import { ROUTES, tabForPath, type TabId } from "@/lib/routes";
+import { tabForPath, type TabId } from "@/lib/routes";
 
-type TabDefinition = {
-  id: TabId;
-  label: string;
-  Icon: LucideIcon;
-  href: string | null;
-};
-
-// チャットは、まだ作っていないので href を持たない(非活性)
-const TABS: readonly TabDefinition[] = [
-  { id: "today", label: "今日", Icon: Sun, href: ROUTES.today },
-  { id: "captures", label: "記録", Icon: Pencil, href: ROUTES.captures },
-  { id: "chat", label: "チャット", Icon: MessageCircle, href: null },
-  { id: "views", label: "ビュー", Icon: LayoutGrid, href: ROUTES.views },
-  {
-    id: "settings",
-    label: "設定",
-    Icon: SlidersHorizontal,
-    href: ROUTES.settings,
-  },
-];
+import { TABS } from "./tabs";
 
 const TAB_CLASS =
   "flex flex-1 flex-col items-center gap-1 py-2 text-[10.5px] leading-none";
@@ -50,7 +23,7 @@ export function TabBarView({ current }: { current: TabId | null }): ReactNode {
   return (
     <nav
       aria-label="メイン"
-      className="fixed inset-x-0 bottom-0 z-30 bg-field pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-30 bg-field pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto flex h-14 w-full max-w-2xl">
         {TABS.map(({ id, label, Icon, href }) => {

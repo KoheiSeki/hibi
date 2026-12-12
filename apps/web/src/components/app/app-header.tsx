@@ -13,7 +13,7 @@ import { AppMark } from "./app-mark";
  */
 export function AppHeader(): ReactNode {
   return (
-    <header className="sticky top-0 z-30 bg-field">
+    <header className="sticky top-0 z-30 bg-field lg:hidden">
       <div className="mx-auto flex h-14 w-full max-w-2xl items-center px-5 sm:px-8">
         <Link
           href={ROUTES.today}
