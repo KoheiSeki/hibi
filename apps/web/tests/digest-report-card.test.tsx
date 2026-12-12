@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { DigestReportResponse } from "@hibi/api-client";
+import type { DigestReportResponse } from "@misura/api-client";
 import {
   act,
   cleanup,

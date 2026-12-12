@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { CaptureResponse } from "@hibi/api-client";
+import type { CaptureResponse } from "@misura/api-client";
 import {
   act,
   cleanup,

@@ -1,4 +1,4 @@
-import type { ScenarioResponse } from "@hibi/api-client";
+import type { ScenarioResponse } from "@misura/api-client";
 
 export function scenarioSummary(scenario: ScenarioResponse): string {
   const parts = [scenario.title];

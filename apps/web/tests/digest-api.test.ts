@@ -11,7 +11,7 @@ const {
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@hibi/api-client", () => ({
+vi.mock("@misura/api-client", () => ({
   listDigestReports: listDigestReportsMock,
   retryDigestReport: retryDigestReportMock,
 }));

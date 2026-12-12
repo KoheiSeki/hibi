@@ -14,7 +14,7 @@ import {
   searchCaptures,
   unmarkCaptureScenarioDone,
   updateCapture,
-} from "@hibi/api-client";
+} from "@misura/api-client";
 import {
   ApiResult,
   normalizeGeneratedEmptyResult,

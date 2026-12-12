@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/server", () => ({
   createClient: createClientMock,
 }));
 
-vi.mock("@hibi/api-client", () => ({
+vi.mock("@misura/api-client", () => ({
   getCurrentUser: getCurrentUserMock,
 }));
 

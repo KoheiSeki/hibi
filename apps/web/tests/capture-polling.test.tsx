@@ -7,7 +7,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import type { CaptureResponse } from "@hibi/api-client";
+import type { CaptureResponse } from "@misura/api-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {

@@ -1,4 +1,4 @@
-import { type CaptureResponse } from "@hibi/api-client";
+import { type CaptureResponse } from "@misura/api-client";
 import { type CaptureListItemView } from "./capture-list";
 import { formatJstTime } from "@/lib/date-time";
 

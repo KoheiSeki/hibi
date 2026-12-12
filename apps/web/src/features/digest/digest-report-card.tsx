@@ -1,6 +1,6 @@
 "use client";
 
-import type { DigestReportResponse } from "@hibi/api-client";
+import type { DigestReportResponse } from "@misura/api-client";
 import Link from "next/link";
 import { type ReactNode, useState, useTransition } from "react";
 

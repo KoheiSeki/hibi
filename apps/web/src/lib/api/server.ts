@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser, UserResponse } from "@hibi/api-client";
+import { getCurrentUser, UserResponse } from "@misura/api-client";
 import { ApiResult, normalizeGeneratedResult } from "./request-api";
 import { createClient } from "../auth/server";
 

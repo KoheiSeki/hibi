@@ -25,7 +25,7 @@ const {
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@hibi/api-client", () => ({
+vi.mock("@misura/api-client", () => ({
   createCapture: createCaptureMock,
   deleteCapture: deleteCaptureMock,
   getCapture: getCaptureMock,

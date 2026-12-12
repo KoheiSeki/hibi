@@ -172,7 +172,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@hibi/api-client':
+      '@misura/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
       '@supabase/ssr':

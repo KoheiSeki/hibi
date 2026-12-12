@@ -1,6 +1,6 @@
 "use client";
 
-import type { DigestReportResponse } from "@hibi/api-client";
+import type { DigestReportResponse } from "@misura/api-client";
 import { useEffect, useRef, useState } from "react";
 
 import { getLatestDigestReportAction } from "./actions";
