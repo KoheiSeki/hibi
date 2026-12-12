@@ -28,4 +28,4 @@ create index ix_capture_embeddings__user_id
     on app.capture_embeddings (user_id);
 
 revoke all on app.capture_embeddings from public, anon, authenticated;
-grant select, insert, update, delete on app.capture_embeddings to hibi_runtime;
+grant select, insert, update, delete on app.capture_embeddings to misura_runtime;

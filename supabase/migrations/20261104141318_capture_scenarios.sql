@@ -25,4 +25,4 @@ create table app.capture_scenarios (
 );
 
 revoke all on app.capture_scenarios from public, anon, authenticated;
-grant select, insert, update, delete on app.capture_scenarios to hibi_runtime;
+grant select, insert, update, delete on app.capture_scenarios to misura_runtime;

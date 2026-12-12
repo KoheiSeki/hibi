@@ -9,7 +9,7 @@ _API_ROOT = Path(__file__).resolve().parents[2]
 ME_PATH = "/api/v1/me"
 
 
-def load_hibi_env_from_api_dotenv() -> None:
+def load_misura_env_from_api_dotenv() -> None:
     """Load MISURA_* from `.env.local`, then fill missing values from `.env`."""
     for env_path in (_API_ROOT / ".env.local", _API_ROOT / ".env"):
         if not env_path.is_file():

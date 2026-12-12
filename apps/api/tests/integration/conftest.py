@@ -1,7 +1,7 @@
 import pytest
 from supabase_local_helpers import (
     integration_auth_config,
-    load_hibi_env_from_api_dotenv,
+    load_misura_env_from_api_dotenv,
     supabase_local_reachable,
 )
 
@@ -11,7 +11,7 @@ from misura.core.config import get_settings
 
 @pytest.fixture(scope="session", autouse=True)
 def _load_api_env_for_integration() -> None:
-    load_hibi_env_from_api_dotenv()
+    load_misura_env_from_api_dotenv()
     get_settings.cache_clear()
     get_jwt_verifier.cache_clear()
 

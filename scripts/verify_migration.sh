@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Supabase ships pgvector in the extensions schema; the plain postgres image has neither.
 POSTGRES_IMAGE="${POSTGRES_IMAGE:-pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061}"
-container="hibi-migration-test-$$"
+container="misura-migration-test-$$"
 
 cleanup() {
   docker rm -f "${container}" >/dev/null 2>&1 || true
@@ -64,9 +64,9 @@ done
 
 # The password is intentionally provisioned outside the migration.
 docker exec "${container}" psql --set ON_ERROR_STOP=1 --username postgres \
-  --command "alter role hibi_runtime_user password 'local-runtime-password';"
+  --command "alter role misura_runtime_user password 'local-runtime-password';"
 docker exec --env PGPASSWORD=local-runtime-password "${container}" \
-  psql --set ON_ERROR_STOP=1 --host 127.0.0.1 --username hibi_runtime_user \
+  psql --set ON_ERROR_STOP=1 --host 127.0.0.1 --username misura_runtime_user \
   --dbname postgres \
   --command "select count(*) from app.profiles; select count(*) from app.captures;" >/dev/null
 

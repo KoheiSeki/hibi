@@ -21,7 +21,7 @@ select is(
   'authenticated cannot read captures'
 );
 select is(
-  has_table_privilege('hibi_runtime_user', 'app.captures', 'SELECT'),
+  has_table_privilege('misura_runtime_user', 'app.captures', 'SELECT'),
   true,
   'runtime deployment user receives capture read access'
 );

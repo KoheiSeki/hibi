@@ -31,4 +31,4 @@ create index ix_outbox_events__pending_available
   where status = 'pending';
 
 revoke all on app.outbox_events from public, anon, authenticated;
-grant select, insert, update, delete on app.outbox_events to hibi_runtime;
+grant select, insert, update, delete on app.outbox_events to misura_runtime;

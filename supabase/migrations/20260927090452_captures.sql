@@ -23,4 +23,4 @@ create index if not exists ix_captures__user_id_created_at
   on app.captures (user_id, created_at desc, id desc);
 
 revoke all on app.captures from public, anon, authenticated;
-grant select, insert, update, delete on app.captures to hibi_runtime;
+grant select, insert, update, delete on app.captures to misura_runtime;
