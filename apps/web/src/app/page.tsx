@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { APP_NAME } from "@/lib/app-name";
 import { createClient } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
@@ -24,7 +25,7 @@ export default async function HomePage() {
     <Card>
       <CardHeader>
         <CardDescription>毎日を、少し軽やかに。</CardDescription>
-        <CardTitle className="text-2xl">Hibi</CardTitle>
+        <CardTitle className="text-2xl">{APP_NAME}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <p className="text-muted-foreground">

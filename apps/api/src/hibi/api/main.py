@@ -38,7 +38,7 @@ def _default_resource_lookup(user_id: UUID) -> str:
 
 
 def create_app(resource_lookup: ResourceLookup = _default_resource_lookup) -> FastAPI:
-    app = ProblemDetailsFastAPI(title="Hibi API", version="0.1.0", lifespan=lifespan)
+    app = ProblemDetailsFastAPI(title="Misura API", version="0.1.0", lifespan=lifespan)
     settings = get_settings()
     app.add_middleware(
         CORSMiddleware,

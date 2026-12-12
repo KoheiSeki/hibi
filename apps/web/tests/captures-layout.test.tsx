@@ -24,4 +24,15 @@ describe("CapturesLayout", () => {
     expect(html).toContain('href="/account"');
     expect(html).toContain("child");
   });
+
+  it("shows the product name as the header link", () => {
+    const html = renderToStaticMarkup(
+      <CapturesLayout>
+        <div>child</div>
+      </CapturesLayout>,
+    );
+
+    expect(html).toMatch(/<a[^>]*href="\/captures"[^>]*>\s*Misura\s*<\/a>/);
+    expect(html).not.toContain("Hibi");
+  });
 });

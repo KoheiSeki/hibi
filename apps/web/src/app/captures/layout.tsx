@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
+import { APP_NAME } from "@/lib/app-name";
 
 const notoSansJp = Noto_Sans_JP({
   subsets: ["latin"],
@@ -24,7 +25,7 @@ export default function CapturesLayout({ children }: { children: ReactNode }) {
             href="/captures"
             className="text-[1.35rem] font-medium tracking-[0.08em] text-[#15201A] no-underline outline-none [font-family:var(--font-capture-display),serif] focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#1E6B43]"
           >
-            Hibi
+            {APP_NAME}
           </Link>
           <nav className="flex items-center gap-5">
             <Link
