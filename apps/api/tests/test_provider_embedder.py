@@ -9,13 +9,13 @@ from openai import (
 )
 from pydantic import SecretStr
 
-from hibi.ai import provider_embedder
-from hibi.ai.embedding import (
+from misura.ai import provider_embedder
+from misura.ai.embedding import (
     CAPTURE_EMBED_DIMENSIONS,
     CAPTURE_EMBED_VERSION,
     EmbeddingProviderError,
 )
-from hibi.ai.provider_embedder import ProviderTextEmbedder, SdkEmbeddingClient
+from misura.ai.provider_embedder import ProviderTextEmbedder, SdkEmbeddingClient
 
 _MODEL = "text-embedding-3-small"
 
@@ -152,7 +152,7 @@ async def test_sdk_client_maps_transient_errors(
     error: Exception,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.provider_embedder.AsyncOpenAI",
+        "misura.ai.provider_embedder.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=error, **kwargs),
     )
 
@@ -167,7 +167,7 @@ async def test_sdk_client_does_not_map_non_transient_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.provider_embedder.AsyncOpenAI",
+        "misura.ai.provider_embedder.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=RuntimeError("bad request"), **kwargs),
     )
 
@@ -182,7 +182,7 @@ async def test_sdk_client_returns_the_first_vector(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.provider_embedder.AsyncOpenAI",
+        "misura.ai.provider_embedder.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(result=[0.25] * CAPTURE_EMBED_DIMENSIONS, **kwargs),
     )
 

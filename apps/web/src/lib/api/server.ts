@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser, UserResponse } from "@hibi/api-client";
+import { getCurrentUser, UserResponse } from "@misura/api-client";
 import { ApiResult, normalizeGeneratedResult } from "./request-api";
 import { createClient } from "../auth/server";
 
@@ -24,9 +24,9 @@ export async function getCurrentUserFromApi(): Promise<
     };
   }
 
-  const baseUrl = process.env.HIBI_API_BASE_URL;
+  const baseUrl = process.env.MISURA_API_BASE_URL;
   if (!baseUrl) {
-    throw new Error("HIBI_API_BASE_URL is not configured.");
+    throw new Error("MISURA_API_BASE_URL is not configured.");
   }
 
   const result = await getCurrentUser({ baseUrl, auth: accessToken });

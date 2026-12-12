@@ -1,6 +1,6 @@
 import pytest
 
-from hibi.jobs import retry as retry_module
+from misura.jobs import retry as retry_module
 
 
 def test_retry_delay_uses_exponential_backoff_and_jitter(

@@ -3,7 +3,7 @@ import { presentApiClientError } from "@/lib/api/client-error-message";
 import { normalizeGeneratedResult } from "@/lib/api/request-api";
 
 const unauthorizedProblem = {
-  type: "https://api.hibi.example/problems/unauthorized",
+  type: "https://api.misura.example/problems/unauthorized",
   title: "Unauthorized",
   status: 401,
   detail: "Authentication is required.",
@@ -45,7 +45,7 @@ describe("auth failure contract (Web consumer)", () => {
 
   it("does not treat 500 internal errors as authentication failures", () => {
     const internalError = {
-      type: "https://api.hibi.example/problems/internal-error",
+      type: "https://api.misura.example/problems/internal-error",
       title: "Internal server error",
       status: 500,
       detail: "An unexpected error occurred.",

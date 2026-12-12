@@ -108,7 +108,7 @@ def test_jwks_provider_failure_returns_500_not_401() -> None:
     assert response.headers["content-type"].startswith("application/problem+json")
     body = response.json()
     assert body["status"] == 500
-    assert body["type"] == "https://api.hibi.example/problems/internal-error"
+    assert body["type"] == "https://api.misura.example/problems/internal-error"
     assert body["requestId"] == response.headers["x-request-id"]
     assert body["detail"] == "An unexpected error occurred."
     assert "jwks" not in response.text.lower()

@@ -1,7 +1,7 @@
 create schema if not exists app;
 revoke all on schema app from public, anon, authenticated;
 
-grant usage on schema app to hibi_runtime;
+grant usage on schema app to misura_runtime;
 
 create table if not exists app.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -13,7 +13,7 @@ create table if not exists app.profiles (
 );
 
 revoke all on app.profiles from public, anon, authenticated;
-grant select, insert, update, delete on app.profiles to hibi_runtime;
+grant select, insert, update, delete on app.profiles to misura_runtime;
 
 create or replace function app.create_auth_profile()
 returns trigger

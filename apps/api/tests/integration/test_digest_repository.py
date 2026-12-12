@@ -7,17 +7,17 @@ from sqlalchemy import func, null, select, text, update
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hibi.core.config import get_settings
-from hibi.db.engine import dispose_engine, get_engine
-from hibi.modules.captures.constants import (
+from misura.core.config import get_settings
+from misura.db.engine import dispose_engine, get_engine
+from misura.modules.captures.constants import (
     CAPTURE_SCENARIO_STATUS_PROPOSED,
 )
-from hibi.modules.captures.models import CaptureModel, CaptureScenarioModel
-from hibi.modules.captures.policies import (
+from misura.modules.captures.models import CaptureModel, CaptureScenarioModel
+from misura.modules.captures.policies import (
     CAPTURE_SCENARIO_POLICY_VERSION,
 )
-from hibi.modules.captures.repository import CaptureRepository
-from hibi.modules.digests.constants import (
+from misura.modules.captures.repository import CaptureRepository
+from misura.modules.digests.constants import (
     DIGEST_AGGREGATE_TYPE,
     DIGEST_GENERATION_REQUESTED,
     DIGEST_KIND_DAILY,
@@ -26,13 +26,13 @@ from hibi.modules.digests.constants import (
     DIGEST_STATUS_PENDING,
     DIGEST_STATUS_READY,
 )
-from hibi.modules.digests.models import DigestReportModel
-from hibi.modules.digests.repository import DigestRepository
-from hibi.modules.outbox.constants import (
+from misura.modules.digests.models import DigestReportModel
+from misura.modules.digests.repository import DigestRepository
+from misura.modules.outbox.constants import (
     OUTBOX_STATUS_PENDING,
     OUTBOX_STATUS_PUBLISHED,
 )
-from hibi.modules.outbox.models import OutboxModel
+from misura.modules.outbox.models import OutboxModel
 
 _DAY = date(2026, 11, 10)
 # 開発用の DB に、実際の時刻の行が残っていても、数えないように、遠い未来の日時を使う
@@ -44,7 +44,7 @@ _CONTENT = {"items": [], "overdueCount": 0, "dueTodayCount": 0, "doneYesterdayCo
 @pytest.fixture
 async def session() -> AsyncGenerator[AsyncSession]:
     if not get_settings().database_url:
-        pytest.skip("HIBI_DATABASE_URL is not configured")
+        pytest.skip("MISURA_DATABASE_URL is not configured")
     factory = async_sessionmaker(get_engine(), expire_on_commit=False)
     try:
         async with factory() as session:
@@ -53,7 +53,7 @@ async def session() -> AsyncGenerator[AsyncSession]:
             finally:
                 await session.rollback()
     except OperationalError:
-        pytest.skip("PostgreSQL is not reachable at HIBI_DATABASE_URL")
+        pytest.skip("PostgreSQL is not reachable at MISURA_DATABASE_URL")
     finally:
         await dispose_engine()
 

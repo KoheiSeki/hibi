@@ -4,7 +4,7 @@ from uuid import uuid7
 
 import pytest
 
-logging_module = import_module("hibi.jobs.job_logging")
+logging_module = import_module("misura.jobs.job_logging")
 
 
 class FakeLogger:

@@ -7,10 +7,10 @@ import pytest
 from profile_helpers import FakeProfileRepository, as_profile_repository
 from sqlalchemy.exc import IntegrityError
 
-from hibi.ai.fake_clarification import FakeClarificationGenerator
-from hibi.ai.fake_classifier import FakeCaptureClassifier
-from hibi.ai.fake_embedder import FakeTextEmbedder
-from hibi.modules.captures.errors import (
+from misura.ai.fake_clarification import FakeClarificationGenerator
+from misura.ai.fake_classifier import FakeCaptureClassifier
+from misura.ai.fake_embedder import FakeTextEmbedder
+from misura.modules.captures.errors import (
     CaptureNotEditableError,
     CaptureNotFoundError,
     CaptureNotRetryableError,
@@ -21,8 +21,8 @@ from hibi.modules.captures.errors import (
     MalformedCursorError,
     ScenarioNotAcceptableError,
 )
-from hibi.modules.captures.service import CaptureService
-from hibi.modules.captures.types import (
+from misura.modules.captures.service import CaptureService
+from misura.modules.captures.types import (
     Capture,
     CreateCaptureCommand,
     ListCapturesQuery,

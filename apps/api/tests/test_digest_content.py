@@ -4,8 +4,8 @@ from uuid import UUID
 
 import pytest
 
-from hibi.modules.captures.today import TodayCandidate
-from hibi.modules.digests.content import (
+from misura.modules.captures.today import TodayCandidate
+from misura.modules.digests.content import (
     EMPTY_WEEK_SUMMARY,
     SUMMARY_FALLBACK_TEXT,
     WEEKLY_SUMMARY_MAX_LENGTH,

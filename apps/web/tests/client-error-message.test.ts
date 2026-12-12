@@ -10,7 +10,7 @@ describe("presentApiClientError", () => {
       shouldOfferReLogin({
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/unauthorized",
+          type: "https://api.misura.example/problems/unauthorized",
           title: "Unauthorized",
           status: 401,
           detail: "Authentication is required.",
@@ -30,7 +30,7 @@ describe("presentApiClientError", () => {
       shouldOfferReLogin({
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/internal-error",
+          type: "https://api.misura.example/problems/internal-error",
           title: "Internal server error",
           status: 500,
           detail: "An unexpected error occurred.",
@@ -65,7 +65,7 @@ describe("presentApiClientError", () => {
       presentApiClientError({
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/internal-error",
+          type: "https://api.misura.example/problems/internal-error",
           title: "Internal server error",
           status: 500,
           detail: "An unexpected error occurred.",
@@ -86,7 +86,7 @@ describe("presentApiClientError", () => {
       presentApiClientError({
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/unauthorized",
+          type: "https://api.misura.example/problems/unauthorized",
           title: "Unauthorized",
           status: 401,
           detail: "Authentication failed.",

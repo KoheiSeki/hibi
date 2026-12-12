@@ -88,7 +88,7 @@ describe("retryDigestReportAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/digest-report-not-found",
+          type: "https://api.misura.example/problems/digest-report-not-found",
           title: "Digest report not found",
           status: 404,
           detail: "The requested digest report does not exist.",

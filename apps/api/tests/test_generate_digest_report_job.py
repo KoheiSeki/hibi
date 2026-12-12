@@ -7,9 +7,9 @@ from uuid import UUID, uuid7
 import pytest
 from arq import Retry
 
-from hibi.ai.review_summary import ReviewProviderError
+from misura.ai.review_summary import ReviewProviderError
 
-job_module = import_module("hibi.jobs.generate_digest_report_job")
+job_module = import_module("misura.jobs.generate_digest_report_job")
 
 # spec: 3 回目の失敗で failed にする
 _FINAL_ATTEMPT = 3

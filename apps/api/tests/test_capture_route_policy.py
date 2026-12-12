@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from hibi.ai.classification import (
+from misura.ai.classification import (
     CAPTURE_CATEGORIES,
     CAPTURE_CATEGORY_CHAT,
     CAPTURE_CATEGORY_EXPENSE,
@@ -14,7 +14,7 @@ from hibi.ai.classification import (
     CAPTURE_QUESTION_VERSION,
     Classification,
 )
-from hibi.modules.captures.policies import (
+from misura.modules.captures.policies import (
     decide_capture_route,
     normalize_classification,
     normalize_urgency_score,

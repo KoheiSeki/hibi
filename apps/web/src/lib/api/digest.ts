@@ -4,7 +4,7 @@ import {
   listDigestReports,
   retryDigestReport,
   type DigestReportResponse,
-} from "@hibi/api-client";
+} from "@misura/api-client";
 import { ApiResult, normalizeGeneratedResult } from "./request-api";
 import { getServerApiContext } from "./server-context";
 

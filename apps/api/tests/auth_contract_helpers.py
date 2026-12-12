@@ -5,9 +5,9 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
-from hibi.api.dependencies import get_jwt_verifier
-from hibi.api.main import create_app
-from hibi.auth.jwt_verifier import JwksProvider, JwtVerifier
+from misura.api.dependencies import get_jwt_verifier
+from misura.api.main import create_app
+from misura.auth.jwt_verifier import JwksProvider, JwtVerifier
 
 TEST_ISSUER = "http://127.0.0.1:54321/auth/v1"
 TEST_AUDIENCE = "authenticated"
@@ -74,7 +74,7 @@ def assert_unauthorized_problem(response) -> dict[str, object]:
     assert response.headers["content-type"].startswith("application/problem+json")
     body = response.json()
     assert body["status"] == 401
-    assert body["type"] == "https://api.hibi.example/problems/unauthorized"
+    assert body["type"] == "https://api.misura.example/problems/unauthorized"
     assert body["title"] == "Unauthorized"
     assert body["requestId"] == response.headers["x-request-id"]
     assert "instance" in body

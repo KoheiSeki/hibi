@@ -4,20 +4,20 @@ declare
 begin
   if not exists (
     select 1 from pg_roles
-    where rolname = 'hibi_runtime' and not rolcanlogin
+    where rolname = 'misura_runtime' and not rolcanlogin
   ) then
-    raise exception 'hibi_runtime must be a NOLOGIN privilege role';
+    raise exception 'misura_runtime must be a NOLOGIN privilege role';
   end if;
 
   if not exists (
     select 1 from pg_roles
-    where rolname = 'hibi_runtime_user' and rolcanlogin and rolinherit
+    where rolname = 'misura_runtime_user' and rolcanlogin and rolinherit
   ) then
-    raise exception 'hibi_runtime_user must be an inheriting LOGIN role';
+    raise exception 'misura_runtime_user must be an inheriting LOGIN role';
   end if;
 
-  if not pg_has_role('hibi_runtime_user', 'hibi_runtime', 'member') then
-    raise exception 'hibi_runtime_user must inherit hibi_runtime privileges';
+  if not pg_has_role('misura_runtime_user', 'misura_runtime', 'member') then
+    raise exception 'misura_runtime_user must inherit misura_runtime privileges';
   end if;
 
   if to_regclass('app.profiles') is null then

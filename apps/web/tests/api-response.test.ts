@@ -25,7 +25,7 @@ describe("requestApi", () => {
 
   it("normalizes RFC 9457 errors", async () => {
     const problem = {
-      type: "https://api.hibi.example/problems/unauthorized",
+      type: "https://api.misura.example/problems/unauthorized",
       title: "Unauthorized",
       status: 401,
       detail: "Authentication required.",
@@ -189,7 +189,7 @@ describe("normalizeGeneratedEmptyResult", () => {
 
   it("preserves a problem response", () => {
     const problem = {
-      type: "https://api.hibi.example/problems/not-found",
+      type: "https://api.misura.example/problems/not-found",
       title: "Not found",
       status: 404,
       detail: "Capture was not found.",

@@ -6,9 +6,9 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --color-hibi-bg: #f6f4ef;
-  --color-hibi-ink: #20251f;
-  --color-hibi-brand: #315c45;
+  --color-misura-bg: #f6f4ef;
+  --color-misura-ink: #20251f;
+  --color-misura-brand: #315c45;
 }
 
 @layer base {
@@ -22,7 +22,7 @@
   }
 
   a {
-    @apply text-hibi-brand;
+    @apply text-misura-brand;
   }
   * {
     @apply border-border outline-ring/50;

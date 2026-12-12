@@ -45,7 +45,6 @@ describe("HomePage", () => {
 
     expect(html).toContain("ログイン");
     expect(html).toContain("Misura");
-    expect(html).not.toContain("Hibi");
     expect(redirectMock).not.toHaveBeenCalled();
   });
 });

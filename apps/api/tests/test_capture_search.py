@@ -3,9 +3,9 @@ from uuid import UUID
 import pytest
 from embedding_helpers import one_hot
 
-from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
-from hibi.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL, FakeTextEmbedder
-from hibi.modules.captures.constants import (
+from misura.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
+from misura.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL, FakeTextEmbedder
+from misura.modules.captures.constants import (
     CAPTURE_SEARCH_MODE_HYBRID,
     CAPTURE_SEARCH_MODE_KEYWORD,
     CAPTURE_SEARCH_MODE_SEMANTIC,
@@ -13,7 +13,7 @@ from hibi.modules.captures.constants import (
     CAPTURE_STATUS_COMPLETED,
     CAPTURE_STATUS_PENDING,
 )
-from hibi.modules.captures.search import (
+from misura.modules.captures.search import (
     SearchDocument,
     rank_capture_by_keyword,
     rank_captures_by_hybrid,

@@ -20,18 +20,18 @@ from digest_helpers import (
     title_of,
 )
 
-from hibi.ai.review_summary import ReviewSummarizer
-from hibi.modules.captures.repository import CaptureRepository
-from hibi.modules.digests.constants import (
+from misura.ai.review_summary import ReviewSummarizer
+from misura.modules.captures.repository import CaptureRepository
+from misura.modules.digests.constants import (
     DIGEST_KIND_DAILY,
     DIGEST_STATUS_FAILED,
     DIGEST_STATUS_PENDING,
     DIGEST_STATUS_READY,
 )
-from hibi.modules.digests.errors import DigestReportNotFoundError, DigestReportNotRetryableError
-from hibi.modules.digests.repository import DigestRepository
-from hibi.modules.digests.service import DigestService
-from hibi.modules.digests.types import (
+from misura.modules.digests.errors import DigestReportNotFoundError, DigestReportNotRetryableError
+from misura.modules.digests.repository import DigestRepository
+from misura.modules.digests.service import DigestService
+from misura.modules.digests.types import (
     ListDigestReportsQuery,
 )
 

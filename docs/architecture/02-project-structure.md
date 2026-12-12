@@ -3,7 +3,7 @@
 ## 推奨ディレクトリ
 
 ```text
-hibi/
+misura/
 ├── apps/
 │   ├── web/
 │   │   ├── src/
@@ -29,7 +29,7 @@ hibi/
 │   │   ├── package.json
 │   │   └── tsconfig.json
 │   └── api/
-│       ├── src/hibi/
+│       ├── src/misura/
 │       │   ├── api/
 │       │   │   ├── main.py
 │       │   │   ├── dependencies.py

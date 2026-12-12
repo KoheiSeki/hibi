@@ -1,6 +1,6 @@
 "use client";
 
-import type { CaptureResponse } from "@hibi/api-client";
+import type { CaptureResponse } from "@misura/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getCaptureAction } from "./actions";

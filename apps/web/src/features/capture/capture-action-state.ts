@@ -1,7 +1,7 @@
 import type {
   ApiResponseWithMetaListCaptureResponseCursorMeta,
   CaptureResponse,
-} from "@hibi/api-client";
+} from "@misura/api-client";
 import type { ActionState } from "@/lib/action-state";
 export type CaptureFieldErrors = {
   rawText?: string;

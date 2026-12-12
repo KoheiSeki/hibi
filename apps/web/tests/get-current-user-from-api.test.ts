@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/server", () => ({
   createClient: createClientMock,
 }));
 
-vi.mock("@hibi/api-client", () => ({
+vi.mock("@misura/api-client", () => ({
   getCurrentUser: getCurrentUserMock,
 }));
 
@@ -32,11 +32,11 @@ function mockSession(accessToken: string | undefined) {
 describe("getCurrentUserFromApi", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.HIBI_API_BASE_URL = "http://127.0.0.1:8000";
+    process.env.MISURA_API_BASE_URL = "http://127.0.0.1:8000";
   });
 
   afterEach(() => {
-    delete process.env.HIBI_API_BASE_URL;
+    delete process.env.MISURA_API_BASE_URL;
   });
 
   it("returns unauthenticated when there is no access token", async () => {
@@ -68,12 +68,12 @@ describe("getCurrentUserFromApi", () => {
     });
   });
 
-  it("throws when HIBI_API_BASE_URL is not configured", async () => {
-    delete process.env.HIBI_API_BASE_URL;
+  it("throws when MISURA_API_BASE_URL is not configured", async () => {
+    delete process.env.MISURA_API_BASE_URL;
     mockSession("access-token-123");
 
     await expect(getCurrentUserFromApi()).rejects.toThrow(
-      "HIBI_API_BASE_URL is not configured.",
+      "MISURA_API_BASE_URL is not configured.",
     );
     expect(getCurrentUserMock).not.toHaveBeenCalled();
   });
@@ -81,7 +81,7 @@ describe("getCurrentUserFromApi", () => {
   it("maps RFC 9457 problem details from the generated client", async () => {
     mockSession("access-token-123");
     const problem = {
-      type: "https://api.hibi.example/problems/unauthorized",
+      type: "https://api.misura.example/problems/unauthorized",
       title: "Unauthorized",
       status: 401,
       detail: "Authentication failed.",

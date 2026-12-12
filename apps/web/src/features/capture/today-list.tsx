@@ -1,6 +1,6 @@
 "use client";
 
-import type { CaptureResponse } from "@hibi/api-client";
+import type { CaptureResponse } from "@misura/api-client";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 

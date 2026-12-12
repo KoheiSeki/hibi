@@ -26,7 +26,7 @@ create table app.digest_reports (
 );
 
 revoke all on app.digest_reports from public, anon, authenticated;
-grant select, insert, update, delete on app.digest_reports to hibi_runtime;
+grant select, insert, update, delete on app.digest_reports to misura_runtime;
 
 
 alter table app.outbox_events

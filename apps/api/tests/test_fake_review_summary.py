@@ -1,9 +1,9 @@
 import pytest
 
-from hibi.ai.fake_review_summary import FakeReviewSummarizer
-from hibi.ai.metrics import llm_call_count, reset_llm_call
-from hibi.ai.review_summary import REVIEW_SUMMARY_MODEL_FAKE, WeeklyReviewInput
-from hibi.modules.digests.content import WEEKLY_SUMMARY_MAX_LENGTH, WeeklyStats, normalize_summary
+from misura.ai.fake_review_summary import FakeReviewSummarizer
+from misura.ai.metrics import llm_call_count, reset_llm_call
+from misura.ai.review_summary import REVIEW_SUMMARY_MODEL_FAKE, WeeklyReviewInput
+from misura.modules.digests.content import WEEKLY_SUMMARY_MAX_LENGTH, WeeklyStats, normalize_summary
 
 _REVIEW = WeeklyReviewInput(
     stats=WeeklyStats(captured_count=5, done_count=3, open_count=2, overdue_count=1),

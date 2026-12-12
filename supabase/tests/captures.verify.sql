@@ -16,12 +16,12 @@ begin
     raise exception 'authenticated must not read app.captures';
   end if;
 
-  if not has_table_privilege('hibi_runtime', 'app.captures', 'SELECT')
-    or not has_table_privilege('hibi_runtime', 'app.captures', 'INSERT')
-    or not has_table_privilege('hibi_runtime', 'app.captures', 'UPDATE')
-    or not has_table_privilege('hibi_runtime', 'app.captures', 'DELETE')
+  if not has_table_privilege('misura_runtime', 'app.captures', 'SELECT')
+    or not has_table_privilege('misura_runtime', 'app.captures', 'INSERT')
+    or not has_table_privilege('misura_runtime', 'app.captures', 'UPDATE')
+    or not has_table_privilege('misura_runtime', 'app.captures', 'DELETE')
   then
-    raise exception 'hibi_runtime must have captures CRUD privileges';
+    raise exception 'misura_runtime must have captures CRUD privileges';
   end if;
 
   if not exists (

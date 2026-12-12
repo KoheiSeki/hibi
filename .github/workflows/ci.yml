@@ -6,6 +6,11 @@ on:
     branches: [main]
 
 jobs:
+  names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/check_old_name.sh
   web:
     runs-on: ubuntu-latest
     steps:
@@ -38,7 +43,7 @@ jobs:
       - run: uv run --project apps/api ty check apps/api/src
       - run: uv run --project apps/api pytest apps/api/tests
       - run: uv run --project apps/api python scripts/export_openapi.py
-      - run: pnpm --filter @hibi/api-client generate
+      - run: pnpm --filter @misura/api-client generate
       - run: git diff --exit-code -- contracts packages/api-client/src/generated
   database:
     runs-on: ubuntu-latest
@@ -53,7 +58,7 @@ jobs:
       - name: Smoke test API health
         run: |
           set -euo pipefail
-          container_id=$(docker run --detach --publish 18000:8000 hibi-api)
+          container_id=$(docker run --detach --publish 18000:8000 misura-api)
           trap 'docker rm --force "${container_id}" >/dev/null 2>&1' EXIT
           for attempt in {1..30}; do
             if body=$(curl --fail --silent http://127.0.0.1:18000/api/v1/health); then
@@ -67,7 +72,7 @@ jobs:
       - name: Smoke test Web root
         run: |
           set -euo pipefail
-          container_id=$(docker run --detach --publish 13000:3000 hibi-web)
+          container_id=$(docker run --detach --publish 13000:3000 misura-web)
           trap 'docker rm --force "${container_id}" >/dev/null 2>&1' EXIT
           for attempt in {1..30}; do
             if body=$(curl --fail --silent http://127.0.0.1:13000/); then

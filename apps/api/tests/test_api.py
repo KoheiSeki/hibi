@@ -3,9 +3,9 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from hibi.api.dependencies import get_principal
-from hibi.api.main import create_app
-from hibi.auth.principal import Principal
+from misura.api.dependencies import get_principal
+from misura.api.main import create_app
+from misura.auth.principal import Principal
 
 
 @pytest.fixture

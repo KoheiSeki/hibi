@@ -5,10 +5,10 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from hibi.api.dependencies import get_principal
-from hibi.api.main import create_app
-from hibi.auth.principal import Principal
-from hibi.modules.captures.errors import (
+from misura.api.dependencies import get_principal
+from misura.api.main import create_app
+from misura.auth.principal import Principal
+from misura.modules.captures.errors import (
     CaptureNotEditableError,
     CaptureNotFoundError,
     CaptureNotRetryableError,
@@ -18,8 +18,8 @@ from hibi.modules.captures.errors import (
     MalformedCursorError,
     ScenarioNotAcceptableError,
 )
-from hibi.modules.captures.router import _get_capture_service
-from hibi.modules.captures.types import (
+from misura.modules.captures.router import _get_capture_service
+from misura.modules.captures.types import (
     Capture,
     CapturePage,
     CaptureScenario,
@@ -31,7 +31,7 @@ from hibi.modules.captures.types import (
 )
 
 if TYPE_CHECKING:
-    from hibi.modules.captures.types import (
+    from misura.modules.captures.types import (
         TodayCapturesQuery,
     )
 

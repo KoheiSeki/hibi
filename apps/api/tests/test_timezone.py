@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from hibi.core.timezone import local_day_start, to_local, zone_for
+from misura.core.timezone import local_day_start, to_local, zone_for
 
 
 def test_zone_for_returns_the_named_zone() -> None:

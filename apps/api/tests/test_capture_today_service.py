@@ -8,17 +8,17 @@ import pytest
 from profile_helpers import FakeProfileRepository, as_profile_repository
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hibi.ai.fake_clarification import FakeClarificationGenerator
-from hibi.ai.fake_classifier import FakeCaptureClassifier
-from hibi.ai.fake_embedder import FakeTextEmbedder
-from hibi.modules.captures.constants import (
+from misura.ai.fake_clarification import FakeClarificationGenerator
+from misura.ai.fake_classifier import FakeCaptureClassifier
+from misura.ai.fake_embedder import FakeTextEmbedder
+from misura.modules.captures.constants import (
     CAPTURE_STATUS_COMPLETED,
 )
-from hibi.modules.captures.errors import CaptureNotFoundError
-from hibi.modules.captures.repository import CaptureRepository
-from hibi.modules.captures.service import CaptureService
-from hibi.modules.captures.today import TodayCandidate
-from hibi.modules.captures.types import (
+from misura.modules.captures.errors import CaptureNotFoundError
+from misura.modules.captures.repository import CaptureRepository
+from misura.modules.captures.service import CaptureService
+from misura.modules.captures.today import TodayCandidate
+from misura.modules.captures.types import (
     Capture,
     TodayCapturesQuery,
 )

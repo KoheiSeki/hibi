@@ -1,4 +1,4 @@
-import { SearchCapturesData } from "@hibi/api-client";
+import { SearchCapturesData } from "@misura/api-client";
 
 export type CaptureSearchMode = NonNullable<
   SearchCapturesData["query"]["mode"]

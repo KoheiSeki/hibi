@@ -1,5 +1,5 @@
 import type { ActionState } from "@/lib/action-state";
-import type { DigestReportResponse } from "@hibi/api-client";
+import type { DigestReportResponse } from "@misura/api-client";
 
 /** ダイジェストをもう一度作る操作の結果。成功すると、pending に戻ったレポートを持つ。 */
 export type RetryDigestReportActionState = ActionState<DigestReportResponse>;

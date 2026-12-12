@@ -15,12 +15,12 @@ Step 4（固定 JWKS の契約テスト）に加え、**Supabase Local が発行
 
 | 変数 | 例 / 取得元 |
 |------|-------------|
-| `HIBI_SUPABASE_URL` | `http://127.0.0.1:54321` |
-| `HIBI_SUPABASE_PUBLISHABLE_KEY` | Publishable（anon）キー |
-| `HIBI_TEST_USER_EMAIL` | テストユーザのメール |
-| `HIBI_TEST_USER_PASSWORD` | テストユーザのパスワード |
+| `MISURA_SUPABASE_URL` | `http://127.0.0.1:54321` |
+| `MISURA_SUPABASE_PUBLISHABLE_KEY` | Publishable（anon）キー |
+| `MISURA_TEST_USER_EMAIL` | テストユーザのメール |
+| `MISURA_TEST_USER_PASSWORD` | テストユーザのパスワード |
 
-Web（`.env` / `apps/web/.env.local`）は開発時どおり `NEXT_PUBLIC_SUPABASE_*` と `HIBI_API_BASE_URL=http://127.0.0.1:8000` を揃える。
+Web（`.env` / `apps/web/.env.local`）は開発時どおり `NEXT_PUBLIC_SUPABASE_*` と `MISURA_API_BASE_URL=http://127.0.0.1:8000` を揃える。
 
 ## API integration テスト（Step 5）
 
@@ -43,7 +43,7 @@ Supabase 未起動・env 不足のときは **skip**（失敗ではない）。
 
 ## 手動 Web チェック（Week 2 完了の最小）
 
-1. API: `uv run --project apps/api uvicorn hibi.api.main:app --reload --port 8000`（`apps/api/.env.local` の値を環境へ読み込んで起動）
+1. API: `uv run --project apps/api uvicorn misura.api.main:app --reload --port 8000`（`apps/api/.env.local` の値を環境へ読み込んで起動）
 2. Web: `pnpm dev:web`
 3. ブラウザで `http://localhost:3000/login` → テストユーザーでログイン
 4. `/account` に遷移すること
@@ -55,7 +55,7 @@ Supabase 未起動・env 不足のときは **skip**（失敗ではない）。
 | 症状 | 確認 |
 |------|------|
 | ログイン後すぐ `/login` に戻る | Web proxy / Cookie、`NEXT_PUBLIC_SUPABASE_*` |
-| account は開くが API エラー | `HIBI_API_BASE_URL`、`HIBI_SUPABASE_URL`（API が 127.0.0.1 JWKS に届くか） |
+| account は開くが API エラー | `MISURA_API_BASE_URL`、`MISURA_SUPABASE_URL`（API が 127.0.0.1 JWKS に届くか） |
 | 401 Problem が account に表示 | token と API の issuer/audience 設定の不一致 |
 
 ## 関連

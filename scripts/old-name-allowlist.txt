@@ -1,0 +1,33 @@
+# 過去の評価レポート
+docs/ai/reports
+# 過去の計画と、当時の経緯の文書
+docs/superpowers/plans
+docs/architecture/12-*
+docs/architecture/13-*
+docs/architecture/14-*
+docs/architecture/15-*
+docs/architecture/16-*
+docs/architecture/17-*
+docs/architecture/18-*
+docs/architecture/19-*
+docs/architecture/2*
+docs/architecture/30-*
+docs/architecture/31-*
+docs/architecture/32-*
+docs/architecture/33-*
+docs/architecture/34-*
+# 作業の記録(エージェントの作業ログ)
+.superpowers
+# スケジュール。Week 10.6 の説明に、変更前の名前が、文として入る(題名など、現行の部分は、手で直す)
+docs/architecture/11-*
+# この検査そのもの
+scripts/check_old_name.sh
+scripts/old-name-allowlist.txt
+# 過去の ADR
+docs/architecture/adr
+# 古い名前が、もう効かないことを確かめるテスト
+apps/api/tests/test_package_name.py
+apps/api/tests/test_config_env_prefix.py
+# 古いロール名を、改名の対象として書く migration と、その検証
+supabase/migrations/20261212000000_rename_runtime_roles.sql
+supabase/tests/runtime_roles.verify.sql

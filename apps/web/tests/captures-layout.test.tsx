@@ -33,6 +33,5 @@ describe("CapturesLayout", () => {
     );
 
     expect(html).toMatch(/<a[^>]*href="\/captures"[^>]*>\s*Misura\s*<\/a>/);
-    expect(html).not.toContain("Hibi");
   });
 });

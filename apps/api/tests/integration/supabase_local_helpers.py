@@ -3,14 +3,14 @@ from pathlib import Path
 
 import httpx
 
-from hibi.core.config import Settings, get_settings
+from misura.core.config import Settings, get_settings
 
 _API_ROOT = Path(__file__).resolve().parents[2]
 ME_PATH = "/api/v1/me"
 
 
-def load_hibi_env_from_api_dotenv() -> None:
-    """Load HIBI_* from `.env.local`, then fill missing values from `.env`."""
+def load_misura_env_from_api_dotenv() -> None:
+    """Load MISURA_* from `.env.local`, then fill missing values from `.env`."""
     for env_path in (_API_ROOT / ".env.local", _API_ROOT / ".env"):
         if not env_path.is_file():
             continue
@@ -20,7 +20,7 @@ def load_hibi_env_from_api_dotenv() -> None:
                 continue
             key, _, value = line.partition("=")
             key = key.strip()
-            if not key.startswith("HIBI_") or key in os.environ:
+            if not key.startswith("MISURA_") or key in os.environ:
                 continue
             os.environ[key] = value.strip().strip('"').strip("'")
 
@@ -38,9 +38,9 @@ def supabase_local_reachable(settings: Settings | None = None) -> bool:
 
 
 def integration_auth_config() -> tuple[str, str, str] | None:
-    email = os.environ.get("HIBI_TEST_USER_EMAIL")
-    password = os.environ.get("HIBI_TEST_USER_PASSWORD")
-    publishable_key = os.environ.get("HIBI_SUPABASE_PUBLISHABLE_KEY")
+    email = os.environ.get("MISURA_TEST_USER_EMAIL")
+    password = os.environ.get("MISURA_TEST_USER_PASSWORD")
+    publishable_key = os.environ.get("MISURA_SUPABASE_PUBLISHABLE_KEY")
     if not email or not password or not publishable_key:
         return None
     return email, password, publishable_key

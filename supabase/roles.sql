@@ -1,13 +1,13 @@
 do $$
 begin
-  if not exists (select 1 from pg_roles where rolname = 'hibi_runtime') then
-    create role hibi_runtime nologin noinherit;
+  if not exists (select 1 from pg_roles where rolname = 'misura_runtime') then
+    create role misura_runtime nologin noinherit;
   end if;
 
-  if not exists (select 1 from pg_roles where rolname = 'hibi_runtime_user') then
-    create role hibi_runtime_user login inherit;
+  if not exists (select 1 from pg_roles where rolname = 'misura_runtime_user') then
+    create role misura_runtime_user login inherit;
   end if;
 end
 $$;
 
-grant hibi_runtime to hibi_runtime_user;
+grant misura_runtime to misura_runtime_user;

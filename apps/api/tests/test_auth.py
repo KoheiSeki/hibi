@@ -5,7 +5,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 
-from hibi.auth.jwt_verifier import JwtVerifier, TokenVerificationError
+from misura.auth.jwt_verifier import JwtVerifier, TokenVerificationError
 
 
 def test_verifier_builds_principal_from_valid_jwks() -> None:
