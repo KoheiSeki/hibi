@@ -18,12 +18,13 @@ describe("NavRow", () => {
     expect(html).not.toContain("aria-disabled");
   });
 
-  it("shows a leading icon in the primary color without a frame", () => {
+  it("shows a leading icon in the ink color without a frame, like the tabs", () => {
     const html = renderToStaticMarkup(
       <NavRow label="通知" icon={Bell} href="/x" />,
     );
 
-    expect(html).toContain("text-primary");
+    expect(html).toContain("text-ink");
+    expect(html).not.toContain("text-primary");
     expect(html).not.toContain("bg-soft");
     expect(html).not.toContain("rounded-lg");
     expect(html.match(/<svg/g)).toHaveLength(2); // 先頭のアイコンと、右の矢印

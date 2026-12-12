@@ -52,8 +52,9 @@ describe("SettingsPage", () => {
 
     // 7 つのアイコンと、リンクの行 2 つの右の矢印
     expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(9);
-    // 外ぶち(薄い面の四角)は付けない
+    // 外ぶち(薄い面の四角)は付けない。アイコンは、タブと同じ黒(Ink)で、青は使わない
     expect(html).not.toContain("bg-soft");
+    expect(html).not.toContain("text-primary");
   });
 
   it("puts the logout below the list as a form with an icon", async () => {

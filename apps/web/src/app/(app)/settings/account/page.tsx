@@ -37,7 +37,7 @@ export default async function AccountPage() {
           size={36}
           strokeWidth={1.5}
           aria-hidden="true"
-          className="shrink-0 text-primary"
+          className="shrink-0 text-ink"
         />
         <p className="min-w-0 break-all text-[17px]">{user.email}</p>
       </div>

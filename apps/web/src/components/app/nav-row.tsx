@@ -24,7 +24,7 @@ function RowStart({
           size={22}
           strokeWidth={1.5}
           aria-hidden="true"
-          className="shrink-0 text-primary"
+          className="shrink-0 text-ink"
         />
       ) : null}
       <span className="grid gap-0.5">
@@ -38,7 +38,8 @@ function RowStart({
 /**
  * 設定などの一覧の 1 行。左にアイコン、名前と補足、右に値と `chevron-right`。
  *
- * アイコンは、外ぶち(面や枠)を付けず、Primary の線画だけで置く。一覧が殺風景にならず、
+ * アイコンは、外ぶち(面や枠)を付けず、Ink の線画だけで置く。下のタブと同じ黒にして、青は、選ばれているもの
+ * と押せる文字に取っておく。一覧が殺風景にならず、
  * 項目を目で探しやすくなる。
  *
  * `href` が無い行は、まだ使えない項目として、薄く(不透明度 .5)し、矢印を隠し、
