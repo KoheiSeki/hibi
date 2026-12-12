@@ -1,18 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
 import { APP_NAME } from "@/lib/app-name";
-
-const notoSansJp = Noto_Sans_JP({
-  subsets: ["latin"],
-  variable: "--font-capture-body",
-});
-
-const shipporiMincho = Shippori_Mincho({
-  subsets: ["latin"],
-  weight: "500",
-  variable: "--font-capture-display",
-});
 
 type AuthFrameProps = {
   title: string;
@@ -23,7 +11,7 @@ type AuthFrameProps = {
 export function AuthFrame({ title, description, children }: AuthFrameProps) {
   return (
     <div
-      className={`${notoSansJp.variable} ${shipporiMincho.variable} relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-[#EEF3EF] text-[#15201A] [font-family:var(--font-capture-body),sans-serif]`}
+      className={`relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-[#EEF3EF] text-[#15201A] [font-family:var(--font-capture-body),sans-serif]`}
     >
       <header className="mx-auto flex h-14 w-full max-w-md items-center px-5">
         <Link

@@ -1,23 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Noto_Sans_JP, Shippori_Mincho } from "next/font/google";
 import { APP_NAME } from "@/lib/app-name";
-
-const notoSansJp = Noto_Sans_JP({
-  subsets: ["latin"],
-  variable: "--font-capture-body",
-});
-
-const shipporiMincho = Shippori_Mincho({
-  subsets: ["latin"],
-  weight: "500",
-  variable: "--font-capture-display",
-});
 
 export default function CapturesLayout({ children }: { children: ReactNode }) {
   return (
     <div
-      className={`${notoSansJp.variable} ${shipporiMincho.variable} relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-[#EEF3EF] text-[#15201A] [font-family:var(--font-capture-body),sans-serif]`}
+      className={`relative left-1/2 -my-16 min-h-svh w-screen -translate-x-1/2 bg-[#EEF3EF] text-[#15201A] [font-family:var(--font-capture-body),sans-serif]`}
     >
       <header className="sticky top-0 z-30 border-b border-[#D5E3D9] bg-[#EEF3EF]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-5 sm:px-8">
