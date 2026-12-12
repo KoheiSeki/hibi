@@ -75,13 +75,13 @@ describe("capture processing status", () => {
     "treats %s as an in-progress status",
     (status) => {
       expect(isCaptureProcessing(status)).toBe(true);
-      expect(captureStatusMessage(status)).toBe("整えています");
+      expect(captureStatusMessage(status)).toBe("記録中");
     },
   );
 
   it("shows retry copy only for failed captures", () => {
     expect(isCaptureProcessing("failed")).toBe(false);
-    expect(captureStatusMessage("failed")).toBe("やり直せます");
+    expect(captureStatusMessage("failed")).toBe("記録に失敗");
     expect(captureStatusMessage("completed")).toBeUndefined();
     expect(captureStatusMessage("unknown")).toBeUndefined();
   });
@@ -226,12 +226,12 @@ describe("CaptureListPager polling", () => {
       />,
     );
 
-    expect(screen.getByText("整えています")).toBeTruthy();
+    expect(screen.getByText("記録中")).toBeTruthy();
     await act(() => vi.advanceTimersByTimeAsync(3000));
 
     expect(getCaptureActionMock).toHaveBeenCalledOnce();
     expect(getCaptureActionMock).toHaveBeenCalledWith("capture-1");
-    expect(screen.queryByText("整えています")).toBeNull();
+    expect(screen.queryByText("記録中")).toBeNull();
 
     await act(() => vi.advanceTimersByTimeAsync(6000));
     expect(getCaptureActionMock).toHaveBeenCalledOnce();
@@ -255,7 +255,7 @@ describe("CaptureListPager polling", () => {
       />,
     );
 
-    expect(screen.getByText("やり直せます")).toBeTruthy();
+    expect(screen.getByText("記録に失敗")).toBeTruthy();
     await act(() => vi.advanceTimersByTimeAsync(6000));
     expect(getCaptureActionMock).not.toHaveBeenCalled();
   });
@@ -289,14 +289,14 @@ describe("CaptureDetailEditor polling", () => {
       />,
     );
 
-    expect(screen.getByText("整えています")).toBeTruthy();
+    expect(screen.getByText("記録中")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "保存する" }).hasAttribute("disabled"),
     ).toBe(true);
 
     await act(() => vi.advanceTimersByTimeAsync(3000));
 
-    expect(screen.queryByText("整えています")).toBeNull();
+    expect(screen.queryByText("記録中")).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(6000));
     expect(getCaptureActionMock).toHaveBeenCalledOnce();
   });
@@ -326,14 +326,14 @@ describe("CaptureDetailEditor polling", () => {
       />,
     );
 
-    expect(screen.getByText("やり直せます")).toBeTruthy();
+    expect(screen.getByText("記録に失敗")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "もう一度整える" }));
     await act(async () => {
       await Promise.resolve();
     });
 
     expect(retryCaptureActionMock).toHaveBeenCalledWith("capture-1");
-    expect(screen.getByText("整えています")).toBeTruthy();
+    expect(screen.getByText("記録中")).toBeTruthy();
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(getCaptureActionMock).toHaveBeenCalledWith("capture-1");
   });

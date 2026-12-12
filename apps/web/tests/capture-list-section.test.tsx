@@ -43,7 +43,7 @@ describe("CaptureListSection", () => {
 
     expect(html).toContain("牛乳を買う");
     expect(html).toContain("14:02");
-    expect(html).toContain("整えています");
+    expect(html).toContain("記録中");
     expect(html).toContain("さらに表示");
   });
 
@@ -61,7 +61,7 @@ describe("CaptureListSection", () => {
 
     const html = renderToStaticMarkup(await CaptureListSection());
 
-    expect(html).toContain("最初の一文を書いてください");
+    expect(html).toContain("ひとこと残すと、ここに並ぶ");
   });
 
   it("redirects only unauthenticated client failures to login", async () => {

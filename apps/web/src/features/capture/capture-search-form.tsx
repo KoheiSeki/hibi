@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Search } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -32,13 +34,14 @@ export function CaptureSearchForm({
           maxLength={CAPTURE_SEARCH_MAX_LENGTH}
           aria-label="記録を検索"
           placeholder="記録を検索"
-          className="h-11 rounded-full border-[#D5E3D9] bg-[#F7FBF8] px-4 text-[1.0625rem] text-[#15201A] placeholder:text-[#5A6A62] focus-visible:border-[#1E6B43] focus-visible:ring-[#1E6B43]/20"
+          className="h-11 rounded-full border-line bg-leaf px-4 text-[1.0625rem] text-ink placeholder:text-dusk focus-visible:border-primary focus-visible:ring-primary/20"
         />
         <Button
           type="submit"
-          className="h-11 rounded-full bg-[#1E6B43] px-5 text-white hover:bg-[#1E6B43]/90"
+          aria-label="検索"
+          className="size-11 shrink-0 rounded-full bg-primary p-0 text-white hover:bg-primary/90"
         >
-          検索
+          <Search size={20} strokeWidth={1.5} aria-hidden="true" />
         </Button>
       </div>
     </form>

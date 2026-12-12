@@ -16,7 +16,7 @@ export function CaptureErrorState({
   return (
     <Alert
       variant="destructive"
-      className="rounded-xl border-[#D5DCE5] bg-white px-4 py-4"
+      className="rounded-xl border-line bg-leaf px-4 py-4"
     >
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="mt-1 leading-6">

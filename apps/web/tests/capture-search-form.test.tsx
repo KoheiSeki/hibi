@@ -21,6 +21,15 @@ describe("CaptureSearchForm", () => {
     expect(html).toContain("検索");
   });
 
+  it("has a search icon button with an accessible name", () => {
+    const html = renderToStaticMarkup(<CaptureSearchForm defaultQuery="" />);
+
+    expect(html).toContain("<svg");
+    expect(html).toContain('aria-label="検索"');
+    expect(html).toContain("rounded-full");
+    expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
+  });
+
   it("does not offer a choice of search method", () => {
     const html = renderToStaticMarkup(<CaptureSearchForm defaultQuery="" />);
 

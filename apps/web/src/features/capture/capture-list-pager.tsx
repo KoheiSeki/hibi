@@ -104,7 +104,7 @@ export function CaptureListPager({
             variant="ghost"
             onClick={retryPolling}
             aria-describedby="capture-list-polling-error"
-            className="mt-2 text-[#1E6B43]"
+            className="mt-2 text-primary"
           >
             もう一度確認
           </Button>
@@ -131,7 +131,7 @@ export function CaptureListPager({
             aria-describedby={
               error ? "capture-list-load-more-error" : undefined
             }
-            className="h-11 rounded-full border-[#D5E3D9] bg-[#F7FBF8] px-6 text-[#15201A] hover:border-[#1E6B43] hover:text-[#1E6B43]"
+            className="h-11 rounded-full border-line bg-leaf px-6 text-ink hover:text-primary"
           >
             {pending ? "読み込んでいます" : "さらに表示"}
           </Button>

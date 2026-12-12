@@ -52,7 +52,7 @@ export function TabBarView({ current }: { current: TabId | null }): ReactNode {
       aria-label="メイン"
       className="fixed inset-x-0 bottom-0 z-30 bg-field pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto flex w-full max-w-2xl">
+      <ul className="mx-auto flex h-14 w-full max-w-2xl">
         {TABS.map(({ id, label, Icon, href }) => {
           const icon = <Icon size={22} strokeWidth={1.5} aria-hidden="true" />;
           if (href === null) {
