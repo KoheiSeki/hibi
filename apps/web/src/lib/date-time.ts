@@ -49,6 +49,26 @@ export function formatJstDueLabel(
   return `${jstMonthDayFormatter.format(date)} ${time}`;
 }
 
+/**
+ * 日付を、「12月9日 水曜日」の形に整形する。日付の境界は JST の暦日で決める。
+ *
+ * 今日の画面の見出しに使う。UTC の日付で決めると、JST の 0 時から 9 時までは、
+ * 前の日になってしまう。
+ *
+ * @param now - 整形する時刻。テストで固定できるよう、引数にしている。
+ * @returns `12月9日 水曜日` の形の文字列。
+ */
+export function formatJstDateWithWeekday(now: Date): string {
+  return new Intl.DateTimeFormat("ja-JP", {
+    timeZone: JST_TIME_ZONE,
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  })
+    .format(now)
+    .replace(/(\d+日)/, "$1 ");
+}
+
 export function formatJstDateLabel() {
   const dataLabel = new Intl.DateTimeFormat("ja-JP", {
     timeZone: "Asia/Tokyo",

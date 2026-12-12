@@ -45,14 +45,14 @@ describe("CaptureSearchResultsSection", () => {
     expect(html).not.toContain("さらに表示");
   });
 
-  it("renders 見つかりませんでした for an empty result", async () => {
+  it("renders the query and 合う記録なし for an empty result", async () => {
     searchCapturesFromApiMock.mockResolvedValue({ ok: true, data: [] });
 
     const html = renderToStaticMarkup(
       await CaptureSearchResultsSection({ q: "ミルク" }),
     );
 
-    expect(html).toContain("見つかりませんでした");
+    expect(html).toContain("『ミルク』に合う記録なし");
     expect(html).not.toContain('aria-label="記録の一覧"');
   });
 
@@ -85,6 +85,6 @@ describe("CaptureSearchResultsSection", () => {
     );
 
     expect(html).toContain("通信に失敗しました");
-    expect(html).not.toContain("見つかりませんでした");
+    expect(html).not.toContain("合う記録なし");
   });
 });

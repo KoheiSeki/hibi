@@ -16,7 +16,7 @@ type CapturePageProps = {
 /** 検索中にだけ出す。検索語を変えたとき fallback を出し直すため、呼び出し側で key を付ける。 */
 function CaptureSearchPending(): ReactNode {
   return (
-    <p role="status" className="py-6 text-sm text-[#5A6A62]">
+    <p role="status" className="py-6 text-sm text-dusk">
       検索しています
     </p>
   );

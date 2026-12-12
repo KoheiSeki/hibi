@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/font/google", () => ({
-  Geist: () => ({ variable: "font-sans" }),
+  Shippori_Mincho: () => ({ variable: "font-display" }),
+  Noto_Sans_JP: () => ({ variable: "font-body" }),
 }));
 vi.mock("@/app/globals.css", () => ({}));
 

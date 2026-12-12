@@ -1,3 +1,5 @@
+import { LoadingScreen } from "@/components/app/loading-screen";
+
 export default function Loading() {
-  return <p>読み込み中…</p>;
+  return <LoadingScreen />;
 }

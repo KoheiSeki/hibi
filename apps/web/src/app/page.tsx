@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/app-name";
 import { createClient } from "@/lib/auth/server";
+import { ROUTES } from "@/lib/routes";
 import { redirect } from "next/navigation";
 
 export default async function HomePage() {
@@ -18,7 +19,7 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
 
   if (user) {
-    redirect("/captures");
+    redirect(ROUTES.today);
   }
 
   return (

@@ -19,7 +19,7 @@ vi.mock("@/lib/api/server", () => ({
   getCurrentUserFromApi: getCurrentUserMock,
 }));
 
-import AccountPage from "@/app/account/page";
+import AccountPage from "@/app/(app)/settings/account/page";
 
 const user = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -40,7 +40,7 @@ describe("AccountPage", () => {
     mockAuthenticatedUser();
   });
 
-  it("renders a logout control for an authenticated user", async () => {
+  it("leaves the logout to the settings list", async () => {
     getCurrentUserMock.mockResolvedValue({
       ok: true,
       data: { userId: user.id },
@@ -48,7 +48,43 @@ describe("AccountPage", () => {
 
     const html = renderToStaticMarkup(await AccountPage());
 
-    expect(html).toContain("ログアウト");
+    expect(html).not.toContain("ログアウト");
+  });
+
+  it("shows the signed-in email, a back link and a disabled delete row, without ids", async () => {
+    getCurrentUserMock.mockResolvedValue({
+      ok: true,
+      data: { userId: user.id },
+    });
+
+    const html = renderToStaticMarkup(await AccountPage());
+
+    expect(html).toContain(user.email);
+    expect(html).not.toContain("ログイン中");
+    // メールアドレスを、人の形のアイコンの隣に、主役として出す。アイコンに外ぶちは付けない
+    const avatar = html.match(/<svg[^>]*lucide-user-round[^>]*>/)?.[0] ?? "";
+    expect(avatar).toContain("text-ink");
+    expect(html).not.toContain("bg-soft");
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain("アカウント削除");
+    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain(user.id);
+    expect(html).not.toContain("API ID");
+    expect(html).not.toContain("font-mono");
+  });
+
+  it("does not draw a second header or frame inside the app frame", async () => {
+    getCurrentUserMock.mockResolvedValue({
+      ok: true,
+      data: { userId: user.id },
+    });
+
+    const html = renderToStaticMarkup(await AccountPage());
+
+    expect(html).not.toContain("<header");
+    expect(html).not.toContain('viewBox="0 0 100 100"');
+    expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 
   it("renders network errors without redirecting to login", async () => {

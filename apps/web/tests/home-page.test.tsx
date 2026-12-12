@@ -16,7 +16,7 @@ describe("HomePage", () => {
     vi.clearAllMocks();
   });
 
-  it("redirects a signed-in user to the captures page", async () => {
+  it("redirects a signed-in user to the today screen", async () => {
     createClientMock.mockResolvedValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({
@@ -29,7 +29,7 @@ describe("HomePage", () => {
     });
 
     await expect(HomePage()).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirectMock).toHaveBeenCalledWith("/captures");
+    expect(redirectMock).toHaveBeenCalledWith("/today");
   });
 
   it("shows the introduction card when nobody is signed in", async () => {

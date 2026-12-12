@@ -42,7 +42,7 @@ export async function DigestSection(): Promise<ReactNode> {
   }
 
   return (
-    <div className="divide-y divide-[#D5E3D9]">
+    <div className="divide-y divide-thread">
       {reports.map((report) => (
         <div key={report.kind} className="py-7 first:pt-2">
           <DigestReportCard

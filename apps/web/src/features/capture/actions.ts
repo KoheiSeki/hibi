@@ -11,6 +11,7 @@ import {
   unmarkCaptureScenarioDoneFromApi,
   updateCaptureFromApi,
 } from "@/lib/api/capture";
+import { ROUTES } from "@/lib/routes";
 import type {
   AcceptCaptureScenarioActionState,
   CaptureFieldErrors,
@@ -221,7 +222,7 @@ export async function markScenarioDoneAction(
   if (!result.ok) {
     return toActionErrorState(result.error);
   }
-  revalidatePath("/captures/today");
+  revalidatePath(ROUTES.today);
   revalidatePath(`/captures/${captureId}`);
   return {
     status: "success",
@@ -274,7 +275,7 @@ export async function unmarkScenarioDoneAction(
   if (!result.ok) {
     return toActionErrorState(result.error);
   }
-  revalidatePath("/captures/today");
+  revalidatePath(ROUTES.today);
   revalidatePath(`/captures/${captureId}`);
   return {
     status: "success",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatJstDueLabel } from "@/lib/date-time";
+import { formatJstDateWithWeekday, formatJstDueLabel } from "@/lib/date-time";
 
 // 2026-11-10 15:00 JST
 const NOW = new Date("2026-11-10T06:00:00Z");
@@ -19,5 +19,17 @@ describe("formatJstDueLabel", () => {
 
   it("rejects an invalid timestamp", () => {
     expect(() => formatJstDueLabel("not-a-date", NOW)).toThrow(RangeError);
+  });
+});
+
+describe("formatJstDateWithWeekday", () => {
+  it.each([
+    ["2026-12-09T03:00:00Z", "12月9日 水曜日"],
+    // UTC では 12/09 だが、JST では 12/10 0:00 を過ぎている
+    ["2026-12-09T15:00:00Z", "12月10日 木曜日"],
+    // UTC では 12/10 だが、JST ではまだ 12/09 の 23:59
+    ["2026-12-09T14:59:00Z", "12月9日 水曜日"],
+  ])("formats %s as %s", (timestamp, expected) => {
+    expect(formatJstDateWithWeekday(new Date(timestamp))).toBe(expected);
   });
 });

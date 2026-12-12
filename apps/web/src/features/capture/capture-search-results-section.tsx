@@ -32,7 +32,7 @@ export async function CaptureSearchResultsSection({
   }
 
   if (result.data.length === 0) {
-    return <CaptureSearchEmptyState />;
+    return <CaptureSearchEmptyState query={q} />;
   }
 
   return (

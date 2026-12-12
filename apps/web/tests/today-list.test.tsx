@@ -76,6 +76,21 @@ describe("TodayList", () => {
     );
   });
 
+  it("draws a node per row and fills only the first as the current one", () => {
+    const { container } = render(<TodayList items={[milk, eggs]} />);
+
+    const nodes = container.querySelectorAll("[data-node]");
+    expect(nodes).toHaveLength(2);
+    expect(nodes[0]?.getAttribute("data-current")).toBe("true");
+    expect(nodes[1]?.getAttribute("data-current")).toBeNull();
+  });
+
+  it("uses the theme colors only", () => {
+    const { container } = render(<TodayList items={[milk, eggs]} />);
+
+    expect(container.innerHTML).not.toMatch(/#[0-9a-fA-F]{6}/);
+  });
+
   it("shows the date for a due time that is not today and a label when there is none", () => {
     vi.setSystemTime(new Date("2026-11-10T06:00:00Z"));
     const overdue: CaptureResponse = {
@@ -141,6 +156,6 @@ describe("TodayList", () => {
 
     await clickDone(0);
 
-    expect(screen.getByText("今日やることはありません")).toBeTruthy();
+    expect(screen.getByText("記録すると、やることが、ここに並ぶ")).toBeTruthy();
   });
 });

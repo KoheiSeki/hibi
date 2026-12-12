@@ -696,7 +696,7 @@ describe.each([
     const state = await action("capture-1");
 
     expect(apiMock).toHaveBeenCalledWith("capture-1");
-    expect(revalidatePathMock).toHaveBeenCalledWith("/captures/today");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/today");
     expect(revalidatePathMock).toHaveBeenCalledWith("/captures/capture-1");
     expect(state).toEqual({ status: "success", data: capture });
   });

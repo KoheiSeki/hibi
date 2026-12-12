@@ -1,26 +1,29 @@
 import type { ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 
-import { signOutAction } from "@/app/account/actions";
+import { BackLink } from "@/components/app/back-link";
+import { NavRow } from "@/components/app/nav-row";
+import { ROUTES } from "@/lib/routes";
 
-import { AuthFrame } from "../auth/auth-frame";
-import { FormSubmitButton } from "./form-submit-button";
-
-export function AccountCard({ children }: { children: ReactNode }) {
+/**
+ * アカウント画面の中身。画面の枠(ヘッダーとタブバー)は、`app/(app)/layout.tsx` が出す。
+ *
+ * 左上に設定へ戻るリンク、見出し「アカウント」、本文(ログイン中のアカウント、または
+ * エラーの表示)、押せないアカウント削除の行を並べる。ログアウトは、設定の一覧に置く。
+ *
+ * @param props.children - ログイン中のアカウントの表示、またはエラーの表示。
+ */
+export function AccountCard({ children }: { children: ReactNode }): ReactNode {
   return (
-    <AuthFrame
-      title="アカウント"
-      description="このブラウザのログインを終了できます。"
-    >
-      <div className="flex flex-col gap-4 text-sm leading-6">{children}</div>
-      <form action={signOutAction} className="mt-6">
-        <FormSubmitButton
-          variant="outline"
-          pendingLabel="ログアウト中…"
-          className="h-11 rounded-2xl border-[#D5E3D9] bg-white text-[#15201A] hover:border-[#1E6B43] hover:text-[#1E6B43]"
-        >
-          ログアウト
-        </FormSubmitButton>
-      </form>
-    </AuthFrame>
+    <section className="mx-auto w-full max-w-2xl px-5 pb-32 pt-4 sm:px-8">
+      <BackLink href={ROUTES.settings} label="設定" />
+      <h1 className="mt-6 font-heading text-lg leading-none tracking-[0.04em]">
+        アカウント
+      </h1>
+      <div className="mt-6">{children}</div>
+      <div className="mt-8 border-y border-thread">
+        <NavRow label="アカウント削除" icon={Trash2} />
+      </div>
+    </section>
   );
 }

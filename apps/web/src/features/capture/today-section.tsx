@@ -10,7 +10,7 @@ import { TodayEmptyState } from "./today-empty-state";
 import { TodayList } from "./today-list";
 
 /**
- * 今日やることを API から取得し、結果に合わせて表示を出し分ける。
+ * 今日のやることを API から取得し、結果に合わせて表示を出し分ける。
  *
  * 未認証ならログインへ移る。それ以外の失敗は、エラーメッセージを出す。0 件なら
  * 空状態を出す。一覧には、記録の id を並べた `key` を付ける。完了にしたあとに
@@ -32,6 +32,17 @@ export async function TodaySection(): Promise<ReactNode> {
   }
 
   return (
-    <TodayList key={captures.map(({ id }) => id).join(":")} items={captures} />
+    <>
+      <p className="mt-2 text-[13px] text-dusk">
+        やること {captures.length} 件
+      </p>
+      <h2 className="mt-8 border-b border-thread pb-2 font-heading text-lg leading-none">
+        やること
+      </h2>
+      <TodayList
+        key={captures.map(({ id }) => id).join(":")}
+        items={captures}
+      />
+    </>
   );
 }

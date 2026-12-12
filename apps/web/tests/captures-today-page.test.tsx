@@ -11,11 +11,22 @@ vi.mock("@/features/capture/today-section", () => ({
   TodaySection: () => <div>today-rows</div>,
 }));
 
-import TodayPage from "@/app/captures/today/page";
+import TodayPage from "@/app/(app)/today/page";
 
 describe("TodayPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("shows the date with its weekday instead of a fixed title", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-09T03:00:00Z"));
+    const html = renderToStaticMarkup(await TodayPage());
+    vi.useRealTimers();
+
+    expect(html).toContain("12月9日 水曜日");
+    expect(html).not.toContain("今日やること");
+    expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 
   it("requires a signed-in user and renders the today section", async () => {

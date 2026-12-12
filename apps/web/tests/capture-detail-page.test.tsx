@@ -26,8 +26,8 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
 
-import CaptureDetailPage from "@/app/captures/[captureId]/page";
-import CaptureNotFound from "@/app/captures/[captureId]/not-found";
+import CaptureDetailPage from "@/app/(app)/captures/[captureId]/page";
+import CaptureNotFound from "@/app/(app)/captures/[captureId]/not-found";
 
 describe("CaptureDetailPage", () => {
   beforeEach(() => {
@@ -56,7 +56,7 @@ describe("CaptureDetailPage", () => {
     expect(getCaptureFromApiMock).toHaveBeenCalledWith("capture-1");
     expect(html).toContain("10月4日 18:30");
     expect(html).toContain("牛乳を買う");
-    expect(html).toContain("整えています");
+    expect(html).toContain("記録中");
     expect(html).toContain("保存する");
     expect(html).toContain("削除する");
   });

@@ -19,7 +19,7 @@ vi.mock("@/features/capture/capture-search-results-section", () => ({
   CaptureSearchResultsSection: ({ q }: { q: string }) => <div>results:{q}</div>,
 }));
 
-import CapturePage from "@/app/captures/page";
+import CapturePage from "@/app/(app)/captures/page";
 
 describe("CapturePage", () => {
   beforeEach(() => {

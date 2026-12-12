@@ -11,7 +11,7 @@ vi.mock("@/features/digest/digest-section", () => ({
   DigestSection: () => <div>digest-cards</div>,
 }));
 
-import DigestPage from "@/app/captures/digest/page";
+import DigestPage from "@/app/(app)/views/digest/page";
 
 describe("DigestPage", () => {
   beforeEach(() => {

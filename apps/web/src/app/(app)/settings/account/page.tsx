@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { ApiErrorMessage } from "@/components/ui/api-error-message";
 import { getCurrentUserFromApi } from "@/lib/api/server";
@@ -31,15 +32,15 @@ export default async function AccountPage() {
 
   return (
     <AccountCard>
-      <p className="text-base text-[#15201A]">{user.email}</p>
-      <p>
-        <span className="text-[#5A6A62]">ログイン ID:</span>{" "}
-        <span className="font-mono text-[#15201A]">{user.id}</span>
-      </p>
-      <p>
-        <span className="text-[#5A6A62]">API ID:</span>{" "}
-        <span className="font-mono text-[#15201A]">{result.data.userId}</span>
-      </p>
+      <div className="flex items-center gap-4">
+        <UserRound
+          size={36}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className="shrink-0 text-ink"
+        />
+        <p className="min-w-0 break-all text-[17px]">{user.email}</p>
+      </div>
     </AccountCard>
   );
 }
