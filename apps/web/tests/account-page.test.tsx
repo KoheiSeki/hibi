@@ -51,6 +51,24 @@ describe("AccountPage", () => {
     expect(html).toContain("ログアウト");
   });
 
+  it("shows the signed-in email, a back link and a disabled delete row, without ids", async () => {
+    getCurrentUserMock.mockResolvedValue({
+      ok: true,
+      data: { userId: user.id },
+    });
+
+    const html = renderToStaticMarkup(await AccountPage());
+
+    expect(html).toContain("ログイン中");
+    expect(html).toContain(user.email);
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain("アカウント削除");
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain(user.id);
+    expect(html).not.toContain("API ID");
+    expect(html).not.toContain("font-mono");
+  });
+
   it("does not draw a second header or frame inside the app frame", async () => {
     getCurrentUserMock.mockResolvedValue({
       ok: true,
@@ -60,7 +78,7 @@ describe("AccountPage", () => {
     const html = renderToStaticMarkup(await AccountPage());
 
     expect(html).not.toContain("<header");
-    expect(html).not.toContain("<svg");
+    expect(html).not.toContain('viewBox="0 0 100 100"');
     expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { ApiErrorMessage } from "@/components/ui/api-error-message";
 import { getCurrentUserFromApi } from "@/lib/api/server";
+import { NavRow } from "@/components/app/nav-row";
 import { AccountCard } from "@/components/ui/account-card";
 import { createClient } from "@/lib/auth/server";
 
@@ -31,15 +32,7 @@ export default async function AccountPage() {
 
   return (
     <AccountCard>
-      <p className="text-base text-ink">{user.email}</p>
-      <p>
-        <span className="text-dusk">ログイン ID:</span>{" "}
-        <span className="font-mono text-ink">{user.id}</span>
-      </p>
-      <p>
-        <span className="text-dusk">API ID:</span>{" "}
-        <span className="font-mono text-ink">{result.data.userId}</span>
-      </p>
+      <NavRow label="ログイン中" value={user.email} />
     </AccountCard>
   );
 }

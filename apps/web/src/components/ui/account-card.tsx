@@ -1,32 +1,40 @@
 import type { ReactNode } from "react";
 
 import { signOutAction } from "@/app/(app)/settings/account/actions";
+import { BackLink } from "@/components/app/back-link";
+import { NavRow } from "@/components/app/nav-row";
+import { ROUTES } from "@/lib/routes";
 
 import { FormSubmitButton } from "./form-submit-button";
 
 /**
  * アカウント画面の中身。画面の枠(ヘッダーとタブバー)は、`app/(app)/layout.tsx` が出す。
  *
- * 枠は、ここでは持たない。持つと、枠の中に、もう 1 つ枠が重なるため。
+ * 左上に設定へ戻るリンク、見出し「アカウント」、本文(ログイン中のアカウントの行、または
+ * エラーの表示)、ログアウト、押せないアカウント削除の行を並べる。
  *
- * @param props.children - ログイン中のアカウントの情報、またはエラーの表示。
+ * @param props.children - ログイン中のアカウントの行、またはエラーの表示。
  */
 export function AccountCard({ children }: { children: ReactNode }): ReactNode {
   return (
-    <section className="grid gap-4 pt-2">
-      <h1 className="font-heading text-lg leading-none tracking-[0.04em]">
+    <section className="mx-auto w-full max-w-2xl px-5 pb-32 pt-4 sm:px-8">
+      <BackLink href={ROUTES.settings} label="設定" />
+      <h1 className="mt-6 font-heading text-lg leading-none tracking-[0.04em]">
         アカウント
       </h1>
-      <div className="flex flex-col gap-4 text-sm leading-6">{children}</div>
-      <form action={signOutAction}>
+      <div className="mt-4 divide-y divide-thread">{children}</div>
+      <form action={signOutAction} className="mt-2">
         <FormSubmitButton
-          variant="outline"
+          variant="ghost"
           pendingLabel="ログアウト中…"
-          className="h-11 rounded-xl border-line bg-leaf text-primary hover:bg-soft"
+          className="h-14 w-full justify-start px-0 text-[15px] font-normal text-primary hover:bg-transparent"
         >
           ログアウト
         </FormSubmitButton>
       </form>
+      <div className="mt-2 border-t border-thread">
+        <NavRow label="アカウント削除" />
+      </div>
     </section>
   );
 }

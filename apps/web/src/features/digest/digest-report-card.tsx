@@ -90,18 +90,18 @@ export function DigestReportCard({
       <header className="grid grid-cols-[1.15rem_minmax(0,1fr)] items-baseline gap-3">
         <span
           aria-hidden="true"
-          className="size-3 translate-y-0.5 justify-self-center rounded-full border-2 border-[#1E6B43] bg-[#EEF3EF]"
+          className="size-3 translate-y-0.5 justify-self-center rounded-full border-2 border-primary bg-field"
         />
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2
             id={`digest-${report.id}`}
-            className="text-[1.3rem] font-medium leading-tight tracking-[0.04em] text-[#15201A] [font-family:var(--font-capture-display),serif]"
+            className="text-[1.3rem] font-medium leading-tight tracking-[0.04em] text-ink [font-family:var(--font-capture-display),serif]"
           >
             {isDaily ? "朝のダイジェスト" : "週次レビュー"}
           </h2>
           <time
             dateTime={report.periodStart}
-            className="text-sm tabular-nums text-[#5A6A62]"
+            className="text-sm tabular-nums text-dusk"
           >
             {periodLabel}
           </time>
@@ -123,8 +123,8 @@ export function DigestReportCard({
 
         {report.status === "pending" ? (
           <div className="py-2">
-            <p className="text-base text-[#15201A]">作っています</p>
-            <p className="mt-1 text-sm leading-6 text-[#5A6A62]">
+            <p className="text-base text-ink">作っています</p>
+            <p className="mt-1 text-sm leading-6 text-dusk">
               できあがると、ここに出ます。
             </p>
           </div>
@@ -132,7 +132,7 @@ export function DigestReportCard({
 
         {report.status === "failed" ? (
           <div className="flex flex-wrap items-center justify-between gap-3 py-2">
-            <p className="text-base text-[#15201A]">
+            <p className="text-base text-ink">
               {failureMessage(report.errorCode)}
             </p>
             <Button
@@ -140,7 +140,7 @@ export function DigestReportCard({
               variant="ghost"
               onClick={handleRetry}
               disabled={retrying}
-              className="h-8 rounded-full px-3 text-sm text-[#1E6B43] hover:bg-[#F7FBF8] hover:text-[#1E6B43]"
+              className="h-8 rounded-full px-3 text-sm text-primary hover:bg-soft hover:text-primary"
             >
               {retrying ? "頼んでいます" : "もう一度作る"}
             </Button>
@@ -159,9 +159,7 @@ export function DigestReportCard({
 
 /** 形を読めなかった中身の代わりに出す一言。 */
 function UnreadableContent(): ReactNode {
-  return (
-    <p className="py-2 text-sm text-[#5A6A62]">中身を表示できませんでした。</p>
-  );
+  return <p className="py-2 text-sm text-dusk">中身を表示できませんでした。</p>;
 }
 
 /**
@@ -182,14 +180,14 @@ function DailyDigestBody({
 
   return (
     <div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm leading-6 text-[#5A6A62]">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm leading-6 text-dusk">
         <span>{`期限が過ぎた ${content.overdueCount} 件`}</span>
         <span>{`今日が期限 ${content.dueTodayCount} 件`}</span>
         <span>{`昨日 ${content.doneYesterdayCount} 件完了`}</span>
       </p>
 
       {items.length === 0 ? (
-        <p className="mt-3 text-sm leading-6 text-[#5A6A62]">
+        <p className="mt-3 text-sm leading-6 text-dusk">
           今日やることはありません。
         </p>
       ) : (
@@ -210,29 +208,27 @@ function DailyDigestBody({
               <li key={item.captureId} className="relative">
                 <span
                   aria-hidden="true"
-                  className={`absolute left-[0.53rem] w-px bg-[#D5E3D9] ${threadClass}`}
+                  className={`absolute left-[0.53rem] w-px bg-thread ${threadClass}`}
                 />
                 <Link
                   href={`/captures/${item.captureId}`}
-                  className="group grid grid-cols-[1.15rem_4.6rem_minmax(0,1fr)] items-start gap-3 py-3 text-[#15201A] no-underline outline-none"
+                  className="group grid grid-cols-[1.15rem_4.6rem_minmax(0,1fr)] items-start gap-3 py-3 text-ink no-underline outline-none"
                 >
                   <span
                     aria-hidden="true"
-                    className="relative z-10 mt-1.5 size-2 justify-self-center rounded-full bg-[#1E6B43] ring-4 ring-[#EEF3EF] transition-transform group-hover:scale-125 motion-reduce:transition-none"
+                    className="relative z-10 mt-1.5 size-2 justify-self-center rounded-full bg-primary ring-4 ring-field transition-transform group-hover:scale-125 motion-reduce:transition-none"
                   />
                   {item.dueAt ? (
                     <time
                       dateTime={item.dueAt}
-                      className="pt-0.5 text-sm font-medium tabular-nums text-[#5A6A62]"
+                      className="pt-0.5 text-sm font-medium tabular-nums text-dusk"
                     >
                       {formatJstDueLabel(item.dueAt)}
                     </time>
                   ) : (
-                    <span className="pt-0.5 text-sm text-[#5A6A62]">
-                      期限なし
-                    </span>
+                    <span className="pt-0.5 text-sm text-dusk">期限なし</span>
                   )}
-                  <span className="line-clamp-2 text-[1.0625rem] leading-7 group-hover:text-[#1E6B43] group-focus-visible:rounded-md group-focus-visible:ring-2 group-focus-visible:ring-[#1E6B43]">
+                  <span className="line-clamp-2 text-[1.0625rem] leading-7 group-hover:text-primary group-focus-visible:rounded-md group-focus-visible:ring-2 group-focus-visible:ring-primary">
                     {item.title}
                   </span>
                 </Link>
@@ -264,11 +260,11 @@ function WeeklyReviewBody({
 
   return (
     <div className="py-1">
-      <p className="max-w-[34em] text-[1.0625rem] leading-8 text-[#15201A] [font-family:var(--font-capture-display),serif]">
+      <p className="max-w-[34em] text-[1.0625rem] leading-8 text-ink [font-family:var(--font-capture-display),serif]">
         {content.summary}
       </p>
       <ul
-        className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-6 text-[#5A6A62]"
+        className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm leading-6 text-dusk"
         aria-label="先週の集計"
       >
         <li>{`記録 ${stats.capturedCount} 件`}</li>

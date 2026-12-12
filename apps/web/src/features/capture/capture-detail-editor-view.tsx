@@ -68,12 +68,12 @@ export function CaptureDetailEditorView({
 
   return (
     <article className="px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
-      <p className="mb-6 text-[1.35rem] font-medium leading-none tracking-[0.03em] text-[#15201A] tabular-nums [font-family:var(--font-capture-display),serif]">
+      <p className="mb-6 text-[1.35rem] font-medium leading-none tracking-[0.03em] text-ink tabular-nums [font-family:var(--font-capture-display),serif]">
         {timeLabel}
       </p>
 
       {statusMessage ? (
-        <p className="mb-4 text-sm text-[#5A6A62]" aria-live="polite">
+        <p className="mb-4 text-sm text-dusk" aria-live="polite">
           {statusMessage}
         </p>
       ) : null}
@@ -92,7 +92,7 @@ export function CaptureDetailEditorView({
             type="button"
             variant="ghost"
             aria-describedby="capture-detail-polling-error"
-            className="mt-1 px-0 text-[#1E6B43]"
+            className="mt-1 px-0 text-primary"
           >
             もう一度確認
           </Button>
@@ -111,7 +111,7 @@ export function CaptureDetailEditorView({
             type="button"
             variant="outline"
             disabled={retryPending}
-            className="h-10 rounded-full border-[#D5E3D9] bg-[#F7FBF8] px-5 text-[#1E6B43]"
+            className="h-10 rounded-full border-line bg-leaf px-5 text-primary"
           >
             {retryPending ? "開始しています" : "もう一度整える"}
           </Button>
@@ -131,7 +131,7 @@ export function CaptureDetailEditorView({
           disabled={editingDisabled}
           aria-describedby={errorId}
           aria-invalid={fieldError ? true : undefined}
-          className="min-h-56 resize-y rounded-[1.25rem] border-[#D5E3D9] bg-white px-4 py-4 text-[1.0625rem] leading-[1.7] text-[#15201A] shadow-[0_12px_32px_rgb(21_32_26/0.05)] focus-visible:border-[#1E6B43] focus-visible:ring-[#1E6B43]/20"
+          className="min-h-56 resize-y rounded-xl border-line bg-leaf px-4 py-4 text-[1.0625rem] leading-[1.7] text-ink focus-visible:border-primary focus-visible:ring-primary/20"
         />
 
         {fieldError ? (
@@ -144,23 +144,15 @@ export function CaptureDetailEditorView({
           </p>
         ) : null}
 
-        {message ? (
-          <div className="text-sm text-[#5A6A62]">{message}</div>
-        ) : null}
+        {message ? <div className="text-sm text-dusk">{message}</div> : null}
 
         {clarificationText ? (
-          <p className="text-sm leading-6 text-[#5A6A62]">
-            {clarificationText}
-          </p>
+          <p className="text-sm leading-6 text-dusk">{clarificationText}</p>
         ) : scenarioSummary ? (
           <div>
-            <p className="text-sm leading-6 text-[#5A6A62]">
-              {scenarioSummary}
-            </p>
+            <p className="text-sm leading-6 text-dusk">{scenarioSummary}</p>
             {scenarioAccepted ? (
-              <p className="mt-2 text-sm leading-6 text-[#5A6A62]">
-                追加しました
-              </p>
+              <p className="mt-2 text-sm leading-6 text-dusk">追加しました</p>
             ) : null}
             {acceptButtonProps ? (
               <>
@@ -174,14 +166,14 @@ export function CaptureDetailEditorView({
                   type="button"
                   variant="outline"
                   disabled={acceptPending}
-                  className="mt-3 h-10 rounded-full border-[#D5E3D9] bg-[#F7FBF8] px-5 text-[#1E6B43]"
+                  className="mt-3 h-10 rounded-full border-line bg-leaf px-5 text-primary"
                 >
                   {acceptPending ? "追加しています" : "追加する"}
                 </Button>
               </>
             ) : null}
             {scenarioDone ? (
-              <p className="mt-2 text-sm leading-6 text-[#5A6A62]">完了済み</p>
+              <p className="mt-2 text-sm leading-6 text-dusk">完了済み</p>
             ) : null}
             {scenarioDone && undoDoneButtonProps ? (
               <>
@@ -195,7 +187,7 @@ export function CaptureDetailEditorView({
                   type="button"
                   variant="outline"
                   disabled={undoDonePending}
-                  className="mt-3 h-10 rounded-full border-[#D5E3D9] bg-[#F7FBF8] px-5 text-[#1E6B43]"
+                  className="mt-3 h-10 rounded-full border-line bg-leaf px-5 text-primary"
                 >
                   {undoDonePending ? "戻しています" : "未完了に戻す"}
                 </Button>
@@ -207,13 +199,13 @@ export function CaptureDetailEditorView({
         <Button
           type="submit"
           disabled={updatePending || editingDisabled}
-          className="h-11 rounded-2xl bg-[#1E6B43] font-sans text-base font-semibold text-white shadow-[0_8px_18px_rgb(30_107_67/0.22)] hover:bg-[#185838]"
+          className="h-11 rounded-2xl bg-primary font-sans text-base font-semibold text-white hover:bg-primary/90"
         >
           {updatePending ? "保存しています" : "保存する"}
         </Button>
       </form>
 
-      <div className="mt-10 border-t border-[#D5E3D9] pt-5">
+      <div className="mt-10 border-t border-thread pt-5">
         {errorMessage ? (
           <p
             id={deleteErrorId}
@@ -229,7 +221,7 @@ export function CaptureDetailEditorView({
           variant="destructive"
           disabled={deletePending}
           aria-describedby={deleteErrorId}
-          className="h-11 w-full rounded-2xl border border-[#E7C8C4] bg-transparent font-sans text-base font-semibold text-[#8A3E36] hover:bg-[#F8EDEC]"
+          className="h-11 w-full rounded-2xl border border-line bg-transparent font-sans text-base font-semibold text-dusk hover:bg-soft"
         >
           {deletePending ? "削除しています" : "削除する"}
         </Button>
