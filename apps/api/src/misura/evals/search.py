@@ -14,7 +14,12 @@ from dataclasses import dataclass
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from misura.ai.embedding import TextEmbedder
-from misura.evals.constants import DISPUTED_TAG, EVAL_USER_ID
+from misura.evals.constants import (
+    DEFAULT_KEYWORD_WEIGHT,
+    DEFAULT_RRF_K,
+    DISPUTED_TAG,
+    EVAL_USER_ID,
+)
 from misura.evals.datasets import SearchDocumentCase, SearchQueryCase
 from misura.evals.metrics import mean, ndcg_at_k, percentile, recall_at_k, reciprocal_rank
 from misura.modules.captures.constants import (
@@ -73,6 +78,8 @@ async def run_search(
     *,
     embedder: TextEmbedder,
     clock: Callable[[], float] = time.perf_counter,
+    rrf_k: int = DEFAULT_RRF_K,
+    keyword_weight: float = DEFAULT_KEYWORD_WEIGHT,
 ) -> SearchRunResult:
     """全文書を 1 回 embedding にし、全質問を 3 つの mode で検索して、順位と指標をまとめる。
 
@@ -105,6 +112,8 @@ async def run_search(
         queries: 質問と正解。disputed の質問を含んでよい。
         embedder: 文書と質問を embedding にする。
         clock: 秒を返す時計。テストで、時間を決めて測れるように、差し替えられる。
+        rrf_k: hybrid の RRF の定数。keyword と semantic の測定には影響しない。
+        keyword_weight: hybrid の keyword の重み。keyword と semantic の測定には影響しない。
 
     Returns:
         質問と mode ごとの順位と、指標。
@@ -120,7 +129,14 @@ async def run_search(
     for query in queries:
         for mode in CAPTURE_SEARCH_MODES:
             started = clock()
-            ranked = await _rank(mode, documents, query.query, embedder)
+            ranked = await _rank(
+                mode,
+                documents,
+                query.query,
+                embedder,
+                rrf_k=rrf_k,
+                keyword_weight=keyword_weight,
+            )
             latency_ms = (clock() - started) * 1000
             results.append(
                 QueryResult(
@@ -177,7 +193,13 @@ async def _embed_corpus(
 
 
 async def _rank(
-    mode: str, documents: Sequence[SearchDocument], query: str, embedder: TextEmbedder
+    mode: str,
+    documents: Sequence[SearchDocument],
+    query: str,
+    embedder: TextEmbedder,
+    *,
+    rrf_k: int,
+    keyword_weight: float,
 ) -> list[UUID]:
     """1 つの mode で質問を検索し、capture_id を順位の高い順に返す。
 
@@ -198,7 +220,12 @@ async def _rank(
         )
     if mode == CAPTURE_SEARCH_MODE_HYBRID:
         return await rank_captures_by_hybrid(
-            documents, user_id=EVAL_USER_ID, query=query, embedder=embedder
+            documents,
+            user_id=EVAL_USER_ID,
+            query=query,
+            embedder=embedder,
+            rrf_k=rrf_k,
+            keyword_weight=keyword_weight,
         )
     raise ValueError(f"unknown search mode: {mode!r}")
 

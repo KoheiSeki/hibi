@@ -527,3 +527,87 @@ def test_main_stops_before_embedding_on_a_broken_search_dataset(
     assert code == 2
     assert "queries.jsonl" in capsys.readouterr().err
     assert list(reports_dir.glob("*")) == []
+
+
+async def test_run_search_passes_the_keyword_weight_to_the_hybrid() -> None:
+    # 重み 0 の hybrid は、keyword の分を足さないので、semantic と同じ順位になる
+    result = await run_search(
+        _CORPUS, _QUERIES, embedder=_StubEmbedder(), clock=_Clock(), keyword_weight=0
+    )
+
+    ranked = _ranked(result.results)
+    for query in _QUERIES:
+        assert ranked[(query.query_id, "hybrid")] == ranked[(query.query_id, "semantic")]
+
+
+def test_main_records_the_rrf_constant_and_the_keyword_weight(tmp_path: Path) -> None:
+    corpus, queries = _search_files(tmp_path)
+    reports_dir = tmp_path / "reports"
+
+    code = cli.main(
+        _search_args(
+            corpus,
+            queries,
+            reports_dir,
+            "--embedder",
+            "fake",
+            "--rrf-k",
+            "10",
+            "--keyword-weight",
+            "0.5",
+        )
+    )
+
+    assert code == 0
+    json_path = next(reports_dir.glob("*.json"))
+    metadata = json.loads(json_path.read_text(encoding="utf-8"))["metadata"]
+    assert metadata["rrf_k"] == 10
+    assert metadata["keyword_weight"] == 0.5
+    assert metadata["label"] == f"fake-{CAPTURE_EMBED_DIMENSIONS}d-k10-w0.5"
+    assert "k10-w0.5" in json_path.name
+
+
+def test_main_records_the_default_rrf_constant_and_keyword_weight(tmp_path: Path) -> None:
+    corpus, queries = _search_files(tmp_path)
+    reports_dir = tmp_path / "reports"
+
+    code = cli.main(_search_args(corpus, queries, reports_dir, "--embedder", "fake"))
+
+    assert code == 0
+    metadata = json.loads(next(reports_dir.glob("*.json")).read_text(encoding="utf-8"))["metadata"]
+    assert metadata["rrf_k"] == 60
+    assert metadata["keyword_weight"] == 1.0
+    assert metadata["label"] == f"fake-{CAPTURE_EMBED_DIMENSIONS}d"
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (("--rrf-k", "0"), "--rrf-k"),
+        (("--keyword-weight", "-1"), "--keyword-weight"),
+        (("--keyword-weight", "nan"), "--keyword-weight"),
+    ],
+    ids=["rrf_k_below_one", "negative_weight", "weight_not_finite"],
+)
+def test_main_rejects_an_unusable_rrf_constant_or_weight(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    extra: tuple[str, ...],
+    message: str,
+) -> None:
+    reports_dir = tmp_path / "reports"
+
+    code = cli.main(
+        _search_args(
+            tmp_path / "missing-corpus.jsonl",
+            tmp_path / "q.jsonl",
+            reports_dir,
+            "--embedder",
+            "fake",
+            *extra,
+        )
+    )
+
+    assert code == 2
+    assert message in capsys.readouterr().err
+    assert list(reports_dir.glob("*")) == []

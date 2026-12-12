@@ -58,6 +58,8 @@ class RunMetadata:
         repeats: 同じ評価を流した回数。1 以上。
         dimensions: embedding の次元数。search だけが使う。次元数を持たない評価
             (classification)は None。
+        rrf_k: hybrid の RRF の定数。search だけが使う。それ以外は None。
+        keyword_weight: hybrid の keyword の重み。search だけが使う。それ以外は None。
     """
 
     suite: str
@@ -73,6 +75,8 @@ class RunMetadata:
     temperature: float | None
     repeats: int
     dimensions: int | None = None
+    rrf_k: int | None = None
+    keyword_weight: float | None = None
 
 
 def write_classification_report(
@@ -435,6 +439,8 @@ def _metadata_section(metadata: RunMetadata) -> str:
         ("Temperature", _or_dash(metadata.temperature)),
         ("Repeats", str(metadata.repeats)),
         ("Dimensions", _or_dash(metadata.dimensions)),
+        ("RRF k", _or_dash(metadata.rrf_k)),
+        ("Keyword weight", _or_dash(metadata.keyword_weight)),
     ]
     rows.extend(
         ("Dataset", f"{dataset.path} (sha256:{dataset.sha256[:12]})")

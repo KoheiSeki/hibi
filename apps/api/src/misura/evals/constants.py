@@ -16,6 +16,11 @@ CLASSIFICATION_DATASET = EVALS_DIR / "capture-classification-v1.jsonl"
 SEARCH_CORPUS = EVALS_DIR / "capture-search-corpus-v1.jsonl"
 SEARCH_QUERIES = EVALS_DIR / "capture-search-queries-v1.jsonl"
 
+# hybrid の既定の RRF の定数と、keyword の重み。過去のレポートと比べられるように、
+# 評価の道具の既定は、重みを足す前の値のまま動かさない
+DEFAULT_RRF_K = 60
+DEFAULT_KEYWORD_WEIGHT = 1.0
+
 # 正解に迷いがあるケースに付ける tag。このケースは指標の計算から外す
 DISPUTED_TAG = "disputed"
 
