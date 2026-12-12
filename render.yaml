@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: hibi-api
+    name: misura-api
     runtime: docker
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .

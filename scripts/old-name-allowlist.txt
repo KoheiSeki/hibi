@@ -25,3 +25,9 @@ scripts/check_old_name.sh
 scripts/old-name-allowlist.txt
 # 過去の ADR
 docs/architecture/adr
+# 古い名前が、もう効かないことを確かめるテスト
+apps/api/tests/test_package_name.py
+apps/api/tests/test_config_env_prefix.py
+# 古いロール名を、改名の対象として書く migration と、その検証
+supabase/migrations/20261212000000_rename_runtime_roles.sql
+supabase/tests/runtime_roles.verify.sql

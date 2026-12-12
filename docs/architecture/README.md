@@ -1,14 +1,14 @@
 Phase 14 設計方針
 
-Hibi（日常コパイロット）を別リポジトリで実装するための設計基準です。個別機能ではなく、React 19・Next.js・FastAPI・Supabaseを使う中小規模プロダクトにも再利用できる方針を示します。
+Misura（日常コパイロット）を別リポジトリで実装するための設計基準です。個別機能ではなく、React 19・Next.js・FastAPI・Supabaseを使う中小規模プロダクトにも再利用できる方針を示します。
 
 決定事項
 
-製品名: Hibi
+製品名: Misura
 
-推奨リポジトリ名: hibi
+推奨リポジトリ名: misura
 
-同一オーナー内で衝突する場合は hibi-copilot
+同一オーナー内で衝突する場合は misura-copilot
 
 リポジトリ方式: FE/BEを1つにまとめるモノレポ
 
@@ -28,16 +28,16 @@ AI責務: Jevは分類・スコア・ルーティング、LLMは生成・要約�
 
 リポジトリ名
 
-第一候補はhibiです。製品名と一致し、FE/BEやホスティング構成が変わっても
+第一候補はmisuraです。製品名と一致し、FE/BEやホスティング構成が変わっても
 名前が陳腐化しません。
 
-hibi: 推奨。短く、製品全体を表せる
+misura: 推奨。短く、製品全体を表せる
 
-hibi-copilot: 同一オーナー内の名前衝突時の代替
+misura-copilot: 同一オーナー内の名前衝突時の代替
 
-hibi-app: 用途が曖昧なため採用しない
+misura-app: 用途が曖昧なため採用しない
 
-hibi-web / hibi-api: モノレポ全体を表さないため採用しない
+misura-web / misura-api: モノレポ全体を表さないため採用しない
 
 npm/Pythonの公開package名はリポジトリ名と分離し、公開予定がなければ
 private packageとして扱います。

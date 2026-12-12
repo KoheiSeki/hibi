@@ -36,7 +36,7 @@ RFC 9457 Problem Detailsに準拠し、Content-Typeは`application/problem+json`
 
 ```json
 {
-  "type": "https://api.hibi.example/problems/capture-not-found",
+  "type": "https://api.misura.example/problems/capture-not-found",
   "title": "Capture not found",
   "status": 404,
   "detail": "The requested capture does not exist.",
@@ -58,7 +58,7 @@ RFC 9457 Problem Detailsに準拠し、Content-Typeは`application/problem+json`
 
 ```json
 {
-  "type": "https://api.hibi.example/problems/validation-error",
+  "type": "https://api.misura.example/problems/validation-error",
   "title": "Request validation failed",
   "status": 422,
   "detail": "One or more fields are invalid.",

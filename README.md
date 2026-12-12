@@ -1,6 +1,6 @@
-# Hibi
+# Misura
 
-Hibi is an everyday copilot built as a modular monolith. Next.js owns UI and the Supabase Auth session; FastAPI owns business logic, authorization, and data access.
+Misura is an everyday copilot built as a modular monolith. Next.js owns UI and the Supabase Auth session; FastAPI owns business logic, authorization, and data access.
 
 ## Requirements
 
@@ -18,17 +18,17 @@ uv sync --project apps/api --frozen --python 3.14
 docker compose up --build
 ```
 
-Or run `pnpm dev:web` and `uv run --project apps/api uvicorn hibi.api.main:app --reload --port 8000` separately. See `docs/architecture` for the approved system design.
+Or run `pnpm dev:web` and `uv run --project apps/api uvicorn misura.api.main:app --reload --port 8000` separately. See `docs/architecture` for the approved system design.
 
 ## Database roles and migrations
 
-`hibi_runtime` is a `NOLOGIN` privilege role. The application connects as
-`hibi_runtime_user`, a constrained `LOGIN` role that inherits
-`hibi_runtime`. The migration intentionally never stores a password; provision
+`misura_runtime` is a `NOLOGIN` privilege role. The application connects as
+`misura_runtime_user`, a constrained `LOGIN` role that inherits
+`misura_runtime`. The migration intentionally never stores a password; provision
 one through the deployment secret channel:
 
 ```sql
-alter role hibi_runtime_user password 'value-from-your-secret-store';
+alter role misura_runtime_user password 'value-from-your-secret-store';
 ```
 
 Set that value only in `MISURA_DATABASE_URL`. To apply the foundation migration
