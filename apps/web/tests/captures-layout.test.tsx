@@ -1,37 +1,44 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/font/google", () => ({
-  Noto_Sans_JP: () => ({ variable: "font-body" }),
-  Shippori_Mincho: () => ({ variable: "font-display" }),
-}));
+vi.mock("next/navigation", () => ({ usePathname: () => "/captures" }));
 
 import CapturesLayout from "@/app/captures/layout";
 
 describe("CapturesLayout", () => {
-  it("links the home, today, digest and account pages in the header", () => {
+  it("shows the product name in the header and the five tabs", () => {
     const html = renderToStaticMarkup(
       <CapturesLayout>
         <div>child</div>
       </CapturesLayout>,
     );
 
-    expect(html).toContain('href="/captures"');
-    expect(html).toContain('href="/captures/today"');
-    expect(html).toContain("今日");
-    expect(html).toContain('href="/captures/digest"');
-    expect(html).toContain("ダイジェスト");
-    expect(html).toContain('href="/account"');
+    expect(html).toContain("Misura");
+    for (const label of ["今日", "記録", "チャット", "ビュー", "設定"]) {
+      expect(html).toContain(label);
+    }
     expect(html).toContain("child");
   });
 
-  it("shows the product name as the header link", () => {
+  it("marks the captures tab as the current one", () => {
     const html = renderToStaticMarkup(
       <CapturesLayout>
         <div>child</div>
       </CapturesLayout>,
     );
 
-    expect(html).toMatch(/<a[^>]*href="\/captures"[^>]*>\s*Misura\s*<\/a>/);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>.*?記録/);
+  });
+
+  it("no longer shows the old header links", () => {
+    const html = renderToStaticMarkup(
+      <CapturesLayout>
+        <div>child</div>
+      </CapturesLayout>,
+    );
+
+    expect(html).not.toContain("ダイジェスト");
+    expect(html).not.toContain("アカウント");
   });
 });
