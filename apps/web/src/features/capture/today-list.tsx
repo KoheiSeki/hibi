@@ -111,7 +111,7 @@ export function TodayList({ items: initialItems }: TodayListProps) {
                 <div className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-4">
                   <Link
                     href={`/captures/${item.id}`}
-                    className="group grid grid-cols-[1.15rem_4.6rem_minmax(0,1fr)] items-start gap-3 text-ink no-underline outline-none"
+                    className="group grid grid-cols-[1.15rem_5.5rem_minmax(0,1fr)] items-start gap-3 text-ink no-underline outline-none"
                   >
                     <span
                       aria-hidden="true"
