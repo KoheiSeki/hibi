@@ -52,8 +52,8 @@ describe("SettingsPage", () => {
 
     // 7 つのアイコンと、リンクの行 2 つの右の矢印
     expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(9);
-    // 7 つの行と、ログアウトの行
-    expect(html.match(/bg-soft/g)).toHaveLength(8);
+    // 外ぶち(薄い面の四角)は付けない
+    expect(html).not.toContain("bg-soft");
   });
 
   it("puts the logout below the list as a form with an icon", async () => {

@@ -33,12 +33,12 @@ export default async function AccountPage() {
   return (
     <AccountCard>
       <div className="flex items-center gap-4">
-        <span
+        <UserRound
+          size={36}
+          strokeWidth={1.5}
           aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-soft text-primary"
-        >
-          <UserRound size={28} strokeWidth={1.5} />
-        </span>
+          className="shrink-0 text-primary"
+        />
         <p className="min-w-0 break-all text-[17px]">{user.email}</p>
       </div>
     </AccountCard>

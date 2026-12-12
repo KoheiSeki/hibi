@@ -37,7 +37,8 @@ describe("AboutPage", () => {
       expect(html).toContain(label);
     }
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(5);
-    expect(html.match(/bg-soft/g)).toHaveLength(5);
+    expect(html).not.toContain("bg-soft");
+    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(6);
     expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 });

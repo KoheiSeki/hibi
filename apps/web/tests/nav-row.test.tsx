@@ -18,12 +18,14 @@ describe("NavRow", () => {
     expect(html).not.toContain("aria-disabled");
   });
 
-  it("shows a leading icon in a soft tile when one is given", () => {
+  it("shows a leading icon in the primary color without a frame", () => {
     const html = renderToStaticMarkup(
       <NavRow label="通知" icon={Bell} href="/x" />,
     );
 
-    expect(html).toContain("bg-soft");
+    expect(html).toContain("text-primary");
+    expect(html).not.toContain("bg-soft");
+    expect(html).not.toContain("rounded-lg");
     expect(html.match(/<svg/g)).toHaveLength(2); // 先頭のアイコンと、右の矢印
   });
 

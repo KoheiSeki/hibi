@@ -18,12 +18,7 @@ export function SignOutRow(): ReactNode {
         pendingLabel="ログアウト中…"
         className="h-14 w-full justify-start gap-3 px-0 text-[15px] font-normal text-primary hover:bg-transparent"
       >
-        <span
-          aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-soft"
-        >
-          <LogOut size={20} strokeWidth={1.5} />
-        </span>
+        <LogOut strokeWidth={1.5} aria-hidden="true" className="size-[22px]" />
         ログアウト
       </FormSubmitButton>
     </form>

@@ -61,8 +61,9 @@ describe("AccountPage", () => {
 
     expect(html).toContain(user.email);
     expect(html).not.toContain("ログイン中");
-    // メールアドレスを、人の形のアイコンの隣に、主役として出す
-    expect(html).toContain("rounded-full bg-soft");
+    // メールアドレスを、人の形のアイコンの隣に、主役として出す。アイコンに外ぶちは付けない
+    expect(html).toContain("lucide-user-round");
+    expect(html).not.toContain("bg-soft");
     expect(html).toContain('href="/settings"');
     expect(html).toContain("アカウント削除");
     expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(3);
