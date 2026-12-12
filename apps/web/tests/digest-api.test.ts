@@ -49,7 +49,7 @@ describe("listDigestReportsFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -64,7 +64,7 @@ describe("listDigestReportsFromApi", () => {
     const result = await listDigestReportsFromApi({ kind: "daily", limit: 1 });
 
     expect(listDigestReportsMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       query: { kind: "daily", limit: 1 },
     });
@@ -81,7 +81,7 @@ describe("listDigestReportsFromApi", () => {
     const result = await listDigestReportsFromApi();
 
     expect(listDigestReportsMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       query: { kind: undefined, limit: undefined },
     });
@@ -103,7 +103,7 @@ describe("retryDigestReportFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -118,7 +118,7 @@ describe("retryDigestReportFromApi", () => {
     const result = await retryDigestReportFromApi("report-1");
 
     expect(retryDigestReportMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       path: { report_id: "report-1" },
     });

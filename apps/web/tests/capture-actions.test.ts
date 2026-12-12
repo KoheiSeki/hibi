@@ -105,7 +105,7 @@ describe("createCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/validation-error",
+          type: "https://api.misura.example/problems/validation-error",
           title: "Validation error",
           status: 422,
           detail: "Request validation failed.",
@@ -226,7 +226,7 @@ describe("listCapturesAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/invalid-cursor",
+          type: "https://api.misura.example/problems/invalid-cursor",
           title: "Invalid cursor",
           status: 400,
           detail: "カーソルが不正です。",
@@ -307,7 +307,7 @@ describe("updateCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/validation-error",
+          type: "https://api.misura.example/problems/validation-error",
           title: "Validation error",
           status: 422,
           detail: "Request validation failed.",
@@ -345,7 +345,7 @@ describe("updateCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/not-found",
+          type: "https://api.misura.example/problems/not-found",
           title: "Not found",
           status: 404,
           detail: "Capture was not found.",
@@ -431,7 +431,7 @@ describe("deleteCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/internal-error",
+          type: "https://api.misura.example/problems/internal-error",
           title: "Internal server error",
           status: 500,
           detail: "An unexpected error occurred.",
@@ -456,7 +456,7 @@ describe("deleteCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/not-found",
+          type: "https://api.misura.example/problems/not-found",
           title: "Not found",
           status: 404,
           detail: "Capture was not found.",
@@ -538,7 +538,7 @@ describe("getCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/capture-not-found",
+          type: "https://api.misura.example/problems/capture-not-found",
           title: "Capture not found",
           status: 404,
           detail: "The requested capture does not exist.",
@@ -628,7 +628,7 @@ describe("retryCaptureAction", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/capture-not-retryable",
+          type: "https://api.misura.example/problems/capture-not-retryable",
           title: "Capture cannot be retried",
           status: 409,
           detail: "Only failed captures can be retried.",
@@ -714,7 +714,7 @@ describe.each([
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/capture-not-found",
+          type: "https://api.misura.example/problems/capture-not-found",
           title: "Capture not found",
           status: 404,
           detail: "Capture was not found.",

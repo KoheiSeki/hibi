@@ -58,7 +58,7 @@ describe("createCaptureFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -82,7 +82,7 @@ describe("createCaptureFromApi", () => {
     const result = await createCaptureFromApi("牛乳を買う", "capture-key");
 
     expect(createCaptureMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       body: {
         rawText: "牛乳を買う",
@@ -124,7 +124,7 @@ describe("updateCaptureFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -146,7 +146,7 @@ describe("updateCaptureFromApi", () => {
     const result = await updateCaptureFromApi("capture-1", "牛乳を買った");
 
     expect(updateCaptureMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       body: {
         rawText: "牛乳を買った",
@@ -182,7 +182,7 @@ describe("getCaptureFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -202,7 +202,7 @@ describe("getCaptureFromApi", () => {
     const result = await getCaptureFromApi("capture-1");
 
     expect(getCaptureMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       path: {
         capture_id: "capture-1",
@@ -238,7 +238,7 @@ describe("retryCaptureFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -260,7 +260,7 @@ describe("retryCaptureFromApi", () => {
     const result = await retryCaptureFromApi("capture-1");
 
     expect(retryCaptureMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       path: {
         capture_id: "capture-1",
@@ -296,7 +296,7 @@ describe("deleteCaptureFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -311,7 +311,7 @@ describe("deleteCaptureFromApi", () => {
     const result = await deleteCaptureFromApi("capture-1");
 
     expect(deleteCaptureMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       path: {
         capture_id: "capture-1",
@@ -350,7 +350,7 @@ describe("searchCapturesFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -368,7 +368,7 @@ describe("searchCapturesFromApi", () => {
     const result = await searchCapturesFromApi({ q: "牛乳", mode: "keyword" });
 
     expect(searchCapturesMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       query: { q: "牛乳", mode: "keyword" },
     });
@@ -413,7 +413,7 @@ describe("listTodayCapturesFromApi", () => {
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -431,7 +431,7 @@ describe("listTodayCapturesFromApi", () => {
     const result = await listTodayCapturesFromApi({ limit: 3 });
 
     expect(listTodayCapturesMock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       query: { limit: 3 },
     });
@@ -485,7 +485,7 @@ describe.each([
     vi.clearAllMocks();
     getServerApiContextMock.mockResolvedValue({
       ok: true,
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       accessToken: "access-token",
     });
   });
@@ -503,7 +503,7 @@ describe.each([
     const result = await call("capture-1");
 
     expect(mock).toHaveBeenCalledWith({
-      baseUrl: "https://api.hibi.example",
+      baseUrl: "https://api.misura.example",
       auth: "access-token",
       path: { capture_id: "capture-1" },
     });

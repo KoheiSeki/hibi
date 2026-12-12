@@ -81,7 +81,7 @@ describe("getCurrentUserFromApi", () => {
   it("maps RFC 9457 problem details from the generated client", async () => {
     mockSession("access-token-123");
     const problem = {
-      type: "https://api.hibi.example/problems/unauthorized",
+      type: "https://api.misura.example/problems/unauthorized",
       title: "Unauthorized",
       status: 401,
       detail: "Authentication failed.",

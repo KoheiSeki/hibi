@@ -127,7 +127,7 @@ describe("CaptureDetailPage", () => {
       error: {
         kind: "problem",
         problem: {
-          type: "https://api.hibi.example/problems/not-found",
+          type: "https://api.misura.example/problems/not-found",
           title: "Not found",
           status: 404,
           detail: "Capture was not found.",
