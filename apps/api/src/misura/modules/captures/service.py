@@ -27,6 +27,8 @@ from misura.modules.captures.constants import (
     CAPTURE_STATUS_FAILED,
     CAPTURE_STATUS_PENDING,
     CAPTURE_STATUS_PROCESSING,
+    HYBRID_KEYWORD_WEIGHT,
+    HYBRID_RRF_K,
 )
 from misura.modules.captures.errors import (
     CaptureNotEditableError,
@@ -261,7 +263,9 @@ class CaptureService:
         embedder でベクトル化し、保存済みの embedding と比べる。本文の
         embedding は作り直さない。hybrid は、キーワードと意味の両方の順位を
         Reciprocal Rank Fusion でまとめる。語が重なる記録も、意味が近い記録も
-        落とさないため。それ以外は TF-IDF のキーワード検索。
+        落とさないため。keyword の重みは、言い換えの質問で、意味が近い記録を押し下げ
+        すぎないよう、1 より小さくしている(`HYBRID_KEYWORD_WEIGHT`)。それ以外は
+        TF-IDF のキーワード検索。
         0件なら空リストを返し、例外にはしない。
 
         Args:
@@ -279,7 +283,12 @@ class CaptureService:
             )
         elif query.mode == CAPTURE_SEARCH_MODE_HYBRID:
             ranked = await rank_captures_by_hybrid(
-                documents, user_id=query.user_id, query=query.q, embedder=self._embedder
+                documents,
+                user_id=query.user_id,
+                query=query.q,
+                embedder=self._embedder,
+                rrf_k=HYBRID_RRF_K,
+                keyword_weight=HYBRID_KEYWORD_WEIGHT,
             )
         else:
             ranked = rank_capture_by_keyword(documents, user_id=query.user_id, query=query.q)

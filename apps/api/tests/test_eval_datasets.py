@@ -10,6 +10,7 @@ from misura.ai.classification import CAPTURE_CATEGORIES
 from misura.evals.constants import (
     CLASSIFICATION_DATASET,
     DISPUTED_TAG,
+    EVALS_DIR,
     SEARCH_CORPUS,
     SEARCH_QUERIES,
 )
@@ -361,3 +362,19 @@ def test_the_committed_search_queries_use_only_known_tags() -> None:
     used = {tag for query in queries.cases for tag in query.tags}
 
     assert used <= _SEARCH_KINDS | {DISPUTED_TAG}
+
+
+def test_search_dataset_v2_keeps_v1_and_adds_proper_noun_queries() -> None:
+    v1_corpus, v1_queries = load_search_dataset(SEARCH_CORPUS, SEARCH_QUERIES)
+    v2_corpus, v2_queries = load_search_dataset(
+        EVALS_DIR / "capture-search-corpus-v2.jsonl",
+        EVALS_DIR / "capture-search-queries-v2.jsonl",
+    )
+
+    assert v2_corpus.cases[: len(v1_corpus.cases)] == v1_corpus.cases
+    assert len(v2_corpus.cases) >= len(v1_corpus.cases) + 12
+    assert v2_queries.cases[: len(v1_queries.cases)] == v1_queries.cases
+    proper = [query for query in v2_queries.cases if "proper-noun" in query.tags]
+    assert len(proper) >= 16
+    assert any("unseen" in query.tags for query in proper)
+    assert sum(len(query.relevant_doc_ids) >= 2 for query in proper) >= 2

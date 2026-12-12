@@ -10,6 +10,7 @@
 
 import argparse
 import asyncio
+import math
 import sys
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
@@ -31,6 +32,8 @@ from misura.core.config import get_settings
 from misura.evals.classification import run_classification
 from misura.evals.constants import (
     CLASSIFICATION_DATASET,
+    DEFAULT_KEYWORD_WEIGHT,
+    DEFAULT_RRF_K,
     REPO_ROOT,
     REPORTS_DIR,
     SEARCH_CORPUS,
@@ -225,7 +228,15 @@ def _run_search(args: argparse.Namespace) -> int:
     embedder = _build_embedder(args)
 
     try:
-        result = asyncio.run(run_search(corpus.cases, queries.cases, embedder=embedder))
+        result = asyncio.run(
+            run_search(
+                corpus.cases,
+                queries.cases,
+                embedder=embedder,
+                rrf_k=args.rrf_k,
+                keyword_weight=args.keyword_weight,
+            )
+        )
     except KeyboardInterrupt:
         print("interrupted; no report was written", file=sys.stderr)
         return _EXIT_INTERRUPTED
@@ -368,8 +379,27 @@ def _add_search_parser(suites: argparse._SubParsersAction[argparse.ArgumentParse
         ),
     )
     search.add_argument(
+        "--rrf-k",
+        type=int,
+        default=DEFAULT_RRF_K,
+        help=f"the RRF constant of the hybrid search (default: {DEFAULT_RRF_K})",
+    )
+    search.add_argument(
+        "--keyword-weight",
+        type=float,
+        default=DEFAULT_KEYWORD_WEIGHT,
+        help=(
+            "the weight of the keyword ranking in the hybrid search; "
+            f"the semantic ranking always has 1 (default: {DEFAULT_KEYWORD_WEIGHT})"
+        ),
+    )
+    search.add_argument(
         "--label",
-        help="the run name used in the report file name (default: <embedder>-<dimensions>d)",
+        help=(
+            "the run name used in the report file name "
+            "(default: <embedder>-<dimensions>d, followed by -k<N> and -w<X> "
+            "when --rrf-k or --keyword-weight differ from the defaults)"
+        ),
     )
     search.add_argument(
         "--corpus",
@@ -458,6 +488,10 @@ def _invalid_search_argument(args: argparse.Namespace) -> str | None:
         )
     if args.dimensions is not None and args.dimensions < 1:
         return "--dimensions must be 1 or more"
+    if args.rrf_k < 1:
+        return "--rrf-k must be 1 or more"
+    if not math.isfinite(args.keyword_weight) or args.keyword_weight < 0:
+        return "--keyword-weight must be a finite number, 0 or more"
 
     try:
         validate_label(_search_label(args))
@@ -669,6 +703,8 @@ def _build_search_metadata(
         temperature=conditions.temperature,
         repeats=1,
         dimensions=_dimensions(args),
+        rrf_k=args.rrf_k,
+        keyword_weight=args.keyword_weight,
     )
 
 
@@ -679,9 +715,21 @@ def _label(args: argparse.Namespace) -> str:
 
 
 def _search_label(args: argparse.Namespace) -> str:
-    """run の名前を返す。--label が無ければ `<embedder>-<dimensions>d` にする。"""
+    """run の名前を返す。--label が無ければ `<embedder>-<dimensions>d` にする。
 
-    return args.label or f"{args.embedder}-{_dimensions(args)}d"
+    --rrf-k と --keyword-weight が既定と違うときだけ、`-k10`、`-w0.5` のように後ろに足す。
+    設定の違う run が、同じ label で、レポートのファイルを上書きしないようにするため。
+    既定のときは、重みを足す前の label と同じ。
+    """
+
+    if args.label:
+        return str(args.label)
+    label = f"{args.embedder}-{_dimensions(args)}d"
+    if args.rrf_k != DEFAULT_RRF_K:
+        label += f"-k{args.rrf_k}"
+    if args.keyword_weight != DEFAULT_KEYWORD_WEIGHT:
+        label += f"-w{args.keyword_weight:g}"
+    return label
 
 
 def _build_classifier(args: argparse.Namespace) -> CaptureClassifier:

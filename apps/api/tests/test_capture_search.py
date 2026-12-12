@@ -352,6 +352,85 @@ async def test_hybrid_returns_nothing_when_neither_method_matches() -> None:
 
 
 @pytest.mark.asyncio
+async def test_hybrid_defaults_keep_the_current_order() -> None:
+    both = _vector_document(10, "牛乳を買う", (0.6, 0.8))
+    semantic_only = _vector_document(11, "ミルクを買う", (1, 0))
+    keyword_only = _vector_document(12, "牛乳を飲む", (0, 1))
+    documents = [keyword_only, semantic_only, both]
+    embedder = _StubEmbedder({"牛乳": (1, 0)})
+
+    omitted = await rank_captures_by_hybrid(
+        documents, user_id=_OWNER_ID, query="牛乳", embedder=embedder
+    )
+    explicit = await rank_captures_by_hybrid(
+        documents,
+        user_id=_OWNER_ID,
+        query="牛乳",
+        embedder=embedder,
+        rrf_k=60,
+        keyword_weight=1.0,
+    )
+
+    assert (
+        omitted == explicit == [both.capture_id, semantic_only.capture_id, keyword_only.capture_id]
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_lower_keyword_weight_lets_semantic_win() -> None:
+    # keyword だけに出る文書と、semantic だけに出る文書は、重み 1.0 では同点(1/61)で、
+    # capture_id の昇順になる。重みを下げると、keyword だけの点が下がり、順が入れ替わる
+    keyword_only = _vector_document(3, "牛乳を買う", (0, 1))  # semantic は類似度 0
+    semantic_only = _vector_document(5, "ミルクを買う", (1, 0))  # keyword に出ない
+    documents = [keyword_only, semantic_only]
+    embedder = _StubEmbedder({"牛乳": (1, 0)})
+
+    equal = await rank_captures_by_hybrid(
+        documents, user_id=_OWNER_ID, query="牛乳", embedder=embedder, keyword_weight=1.0
+    )
+    lowered = await rank_captures_by_hybrid(
+        documents, user_id=_OWNER_ID, query="牛乳", embedder=embedder, keyword_weight=0.25
+    )
+
+    assert equal == [keyword_only.capture_id, semantic_only.capture_id]
+    assert lowered == [semantic_only.capture_id, keyword_only.capture_id]
+
+
+@pytest.mark.asyncio
+async def test_keyword_weight_zero_matches_semantic_only() -> None:
+    both = _vector_document(10, "牛乳を買う", (0.6, 0.8))
+    semantic_only = _vector_document(11, "ミルクを買う", (1, 0))
+    keyword_only = _vector_document(12, "牛乳を飲む", (0, 1))
+    documents = [keyword_only, semantic_only, both]
+    embedder = _StubEmbedder({"牛乳": (1, 0)})
+
+    hybrid = await rank_captures_by_hybrid(
+        documents, user_id=_OWNER_ID, query="牛乳", embedder=embedder, keyword_weight=0
+    )
+    semantic = await rank_captures_by_semantic(
+        documents, user_id=_OWNER_ID, query="牛乳", embedder=embedder
+    )
+
+    assert hybrid == semantic == [semantic_only.capture_id, both.capture_id]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("rrf_k", "keyword_weight"), [(60, -0.1), (0, 1.0), (-5, 1.0)])
+async def test_hybrid_rejects_an_invalid_weight_or_constant(
+    rrf_k: int, keyword_weight: float
+) -> None:
+    with pytest.raises(ValueError):
+        await rank_captures_by_hybrid(
+            [],
+            user_id=_OWNER_ID,
+            query="x",
+            embedder=FakeTextEmbedder(),
+            rrf_k=rrf_k,
+            keyword_weight=keyword_weight,
+        )
+
+
+@pytest.mark.asyncio
 async def test_semantic_search_keeps_the_order_when_a_document_has_a_zero_vector() -> None:
     # 零ベクトルは向きが決まらず、類似度を出せない。0 で割って nan にすると、並べ替えの
     # 順序が崩れ、他の行の順位まで変わる。零ベクトルの行は結果から除き、他の行の順は保つ

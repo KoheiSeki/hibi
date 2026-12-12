@@ -37,12 +37,10 @@ type ListTodayCapturesParams = {
  * 完了した記録を、自分の分だけ検索する。
  *
  * @param search.q - 検索語。1 文字以上 200 文字以下。
- * @param search.mode - `keyword` は本文の語の重なり、`semantic` は意味の近さで選ぶ。
  * @returns 近い順の記録。最大 20 件で、見つからなければ空の配列。
  */
 export async function searchCapturesFromApi({
   q,
-  mode,
 }: CaptureSearch): Promise<ApiResult<CaptureResponse[]>> {
   const context = await getServerApiContext();
   if (!context.ok) {
@@ -52,10 +50,7 @@ export async function searchCapturesFromApi({
   const result = await searchCaptures({
     baseUrl: context.baseUrl,
     auth: context.accessToken,
-    query: {
-      q,
-      mode,
-    },
+    query: { q },
   });
   return normalizeGeneratedResult(result);
 }

@@ -355,7 +355,7 @@ describe("searchCapturesFromApi", () => {
     });
   });
 
-  it("passes q and mode with the bearer token and unwraps the data array", async () => {
+  it("passes q without a mode, with the bearer token and unwraps the data array", async () => {
     const capture = {
       id: "capture-1",
       rawText: "牛乳を買う",
@@ -365,12 +365,12 @@ describe("searchCapturesFromApi", () => {
     };
     searchCapturesMock.mockResolvedValue({ data: { data: [capture] } });
 
-    const result = await searchCapturesFromApi({ q: "牛乳", mode: "keyword" });
+    const result = await searchCapturesFromApi({ q: "牛乳" });
 
     expect(searchCapturesMock).toHaveBeenCalledWith({
       baseUrl: "https://api.misura.example",
       auth: "access-token",
-      query: { q: "牛乳", mode: "keyword" },
+      query: { q: "牛乳" },
     });
     expect(result).toEqual({ ok: true, data: [capture] });
   });
@@ -384,7 +384,7 @@ describe("searchCapturesFromApi", () => {
       },
     });
 
-    const result = await searchCapturesFromApi({ q: "牛乳", mode: "semantic" });
+    const result = await searchCapturesFromApi({ q: "牛乳" });
 
     expect(searchCapturesMock).not.toHaveBeenCalled();
     expect(result).toEqual({
@@ -402,7 +402,7 @@ describe("searchCapturesFromApi", () => {
       response: new Response(null, { status: 503 }),
     });
 
-    const result = await searchCapturesFromApi({ q: "牛乳", mode: "keyword" });
+    const result = await searchCapturesFromApi({ q: "牛乳" });
 
     expect(result.ok).toBe(false);
   });

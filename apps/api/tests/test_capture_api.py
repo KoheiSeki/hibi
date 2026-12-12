@@ -472,6 +472,15 @@ def test_search_captures_returns_matching_captures() -> None:
     assert response.status_code == 200
     body = response.json()
     assert [item["id"] for item in body["data"]] == [str(CAPTURE_ID)]
+    assert fake.search_calls == [("牛乳", "hybrid")]
+
+
+def test_search_captures_passes_the_keyword_mode() -> None:
+    fake = FakeCaptureService()
+
+    response = _client(fake).get("/api/v1/captures/search", params={"q": "牛乳", "mode": "keyword"})
+
+    assert response.status_code == 200
     assert fake.search_calls == [("牛乳", "keyword")]
 
 

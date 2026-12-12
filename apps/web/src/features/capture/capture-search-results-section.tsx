@@ -21,9 +21,8 @@ import { mapCaptureResponsesToListItemViews } from "./map-capture-to-list-item";
  */
 export async function CaptureSearchResultsSection({
   q,
-  mode,
 }: CaptureSearch): Promise<ReactNode> {
-  const result = await searchCapturesFromApi({ q, mode });
+  const result = await searchCapturesFromApi({ q });
   if (!result.ok) {
     if (result.error.kind === "unauthenticated") {
       redirect("/login");

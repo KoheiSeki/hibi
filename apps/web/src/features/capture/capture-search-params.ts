@@ -8,11 +8,11 @@ export const CAPTURE_SEARCH_MAX_LENGTH = 200;
  *
  * 値が配列(`?q=a&q=b`)なら先頭を使う。`q` は前後の空白を除き、
  * 1 文字以上 CAPTURE_SEARCH_MAX_LENGTH 文字以下のときだけ有効とする。
- * `mode` は `"semantic"` のときだけ semantic、それ以外は keyword に倒す。
- * 不正な入力でも例外にはしない。
+ * URL に `mode` が残っていても読まない。検索の方式は選ばせなくなったが、
+ * 古いリンクを壊さないため、無視して検索する。不正な入力でも例外にはしない。
  *
  * @param params - `await searchParams` の結果。URL の生の値。
- * @returns 検索すべきなら `{ q, mode }`。`q` が無い、空白だけ、
+ * @returns 検索すべきなら `{ q }`。`q` が無い、空白だけ、
  *   または長すぎるときは `null`(呼び出し側は通常の一覧を出す)。
  */
 export function parseCaptureSearchParams(
@@ -26,8 +26,7 @@ export function parseCaptureSearchParams(
   ) {
     return null;
   }
-  const mode = firstValue(params.mode) === "semantic" ? "semantic" : "keyword";
-  return { q, mode };
+  return { q };
 }
 
 function firstValue(value: string | string[] | undefined): string | undefined {

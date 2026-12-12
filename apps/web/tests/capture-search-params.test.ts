@@ -2,17 +2,17 @@ import { parseCaptureSearchParams } from "@/features/capture/capture-search-para
 import { describe, expect, it } from "vitest";
 
 describe("parseCaptureSearchParams", () => {
-  it("returns keyword mode by default", () => {
-    expect(parseCaptureSearchParams({ q: "牛乳" })).toEqual({
-      q: "牛乳",
-      mode: "keyword",
-    });
+  it("returns only the trimmed query", () => {
+    expect(parseCaptureSearchParams({ q: "  牛乳 " })).toEqual({ q: "牛乳" });
   });
 
-  it("trims q and accepts semantic", () => {
-    expect(
-      parseCaptureSearchParams({ q: "  ミルク ", mode: "semantic" }),
-    ).toEqual({ q: "ミルク", mode: "semantic" });
+  it("ignores a mode left in an old link", () => {
+    expect(parseCaptureSearchParams({ q: "ミルク", mode: "semantic" })).toEqual(
+      { q: "ミルク" },
+    );
+    expect(parseCaptureSearchParams({ q: "牛乳", mode: "bogus" })).toEqual({
+      q: "牛乳",
+    });
   });
 
   it("returns null when q is missing or blank", () => {
@@ -25,18 +25,9 @@ describe("parseCaptureSearchParams", () => {
     expect(parseCaptureSearchParams({ q: "あ".repeat(201) })).toBeNull();
   });
 
-  it("falls back to keyword for an unknown mode", () => {
-    expect(parseCaptureSearchParams({ q: "牛乳", mode: "bogus" })?.mode).toBe(
-      "keyword",
-    );
-  });
-
   it("uses the first value when a parameter is repeated", () => {
-    expect(
-      parseCaptureSearchParams({
-        q: ["牛乳", "記事"],
-        mode: ["semantic", "keyword"],
-      }),
-    ).toEqual({ q: "牛乳", mode: "semantic" });
+    expect(parseCaptureSearchParams({ q: ["牛乳", "記事"] })).toEqual({
+      q: "牛乳",
+    });
   });
 });

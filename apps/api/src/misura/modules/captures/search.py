@@ -47,14 +47,26 @@ class SearchDocument:
 
 
 async def rank_captures_by_hybrid(
-    documents: Sequence[SearchDocument], *, user_id: UUID, query: str, embedder: TextEmbedder
+    documents: Sequence[SearchDocument],
+    *,
+    user_id: UUID,
+    query: str,
+    embedder: TextEmbedder,
+    rrf_k: int = _RRF_K,
+    keyword_weight: float = 1.0,
 ) -> list[UUID]:
     """キーワード検索と意味検索の順位を、Reciprocal Rank Fusion (RRF) で 1 つにまとめる。
 
     2 つの検索の点は、単位が違う。TF-IDF の点は上限が無く、コサイン類似度は 0 から 1 で、
     足したり比べたりできない。そのため点は使わず、各検索での順位だけを使う。
-    文書 d の点は、d が出た検索ごとに `1 / (RRF_K + 順位)` を足したもの。順位は 1 始まりで、
-    出なかった検索の分は足さない。
+    文書 d の点は、d が出た検索ごとに `重み / (rrf_k + 順位)` を足したもの。順位は 1 始まりで、
+    出なかった検索の分は足さない。重みは、キーワード検索が `keyword_weight`、意味検索が 1。
+
+    重みを足したのは、人名や店名のようにモデルが知らない固有名詞を拾うキーワード検索を
+    残しつつ、言い換えの質問で、意味検索の上位の文書を、キーワードだけに出た文書が押し下げ
+    すぎないようにするため。既定(`rrf_k=60`、`keyword_weight=1.0`)は、重みを足す前と同じ順位になる。
+    `keyword_weight` が 0 のときは、キーワードの分を足さず、意味検索だけに出た文書が、
+    意味検索と同じ順位で残る。キーワードだけに出た文書は、点が 0 なので結果に出ない。
 
     語が重なる文書(キーワード)も、意味が近い文書(意味検索)も落とさないため、どちらか
     片方にだけ出た文書も結果に残る。両方に出た文書は、2 つの点を足すので上に来る。
@@ -73,23 +85,33 @@ async def rank_captures_by_hybrid(
         user_id: 検索する利用者。この利用者の行だけを対象にする。
         query: 検索語。
         embedder: 検索語を embedding にする。呼ぶのは 1 回だけ。
+        rrf_k: RRF の定数。1 以上。大きいほど、上位と下位の点の差が小さくなる。
+        keyword_weight: キーワード検索の点にかける重み。0 以上。
 
     Returns:
         点の高い順の capture_id。どちらの検索にも出なければ空のリスト。
 
     Raises:
+        ValueError: `rrf_k` が 1 未満、または `keyword_weight` が負のとき。embedding を
+            作る前に判定する。
         EmbeddingProviderError: 検索語の embedding を作れなかったとき。意味検索と同じく、
             キーワードだけに切り替えず、そのまま上げる。
     """
 
+    if rrf_k < 1:
+        raise ValueError("rrf_k must be at least 1")
+    if keyword_weight < 0:
+        raise ValueError("keyword_weight must not be negative")
     keyword = rank_capture_by_keyword(documents, user_id=user_id, query=query)
     semantic = await rank_captures_by_semantic(
         documents, user_id=user_id, query=query, embedder=embedder
     )
     scores: dict[UUID, float] = {}
-    for ranked in (keyword, semantic):
+    for ranked, weight in ((keyword, keyword_weight), (semantic, 1.0)):
+        if weight == 0:
+            continue
         for rank, capture_id in enumerate(ranked, start=1):
-            scores[capture_id] = scores.get(capture_id, 0.0) + 1 / (_RRF_K + rank)
+            scores[capture_id] = scores.get(capture_id, 0.0) + weight / (rrf_k + rank)
     return [
         capture_id for capture_id, _ in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
     ]
