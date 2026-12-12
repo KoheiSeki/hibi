@@ -1,7 +1,7 @@
 from typing import cast
 from uuid import UUID
 
-from hibi.modules.profiles.repository import ProfileRepository
+from misura.modules.profiles.repository import ProfileRepository
 
 
 class FakeProfileRepository:

@@ -8,14 +8,14 @@ from typing import Any, ClassVar, cast
 
 import pytest
 
-import hibi.evals.__main__ as cli
-from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
-from hibi.core.config import get_settings
-from hibi.evals.constants import DISPUTED_TAG
-from hibi.evals.datasets import SearchDocumentCase, SearchQueryCase
-from hibi.evals.report import RunMetadata, render_search_markdown
-from hibi.evals.search import run_search
-from hibi.modules.captures.constants import CAPTURE_SEARCH_MODES
+import misura.evals.__main__ as cli
+from misura.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
+from misura.core.config import get_settings
+from misura.evals.constants import DISPUTED_TAG
+from misura.evals.datasets import SearchDocumentCase, SearchQueryCase
+from misura.evals.report import RunMetadata, render_search_markdown
+from misura.evals.search import run_search
+from misura.modules.captures.constants import CAPTURE_SEARCH_MODES
 
 
 class _Clock:

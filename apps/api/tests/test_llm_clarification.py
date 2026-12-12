@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import pytest
 from openai import APITimeoutError, RateLimitError
 
-from hibi.ai.classification import CLARIFICATION_FALLBACK_TEXT, ClarificationProviderError
-from hibi.ai.llm_clarification import LlmClarificationGenerator, SdkClarificationClient
-from hibi.ai.metrics import llm_call_count, reset_llm_call
+from misura.ai.classification import CLARIFICATION_FALLBACK_TEXT, ClarificationProviderError
+from misura.ai.llm_clarification import LlmClarificationGenerator, SdkClarificationClient
+from misura.ai.metrics import llm_call_count, reset_llm_call
 
 
 class _Timeout(APITimeoutError):
@@ -133,7 +133,7 @@ async def test_sdk_client_maps_transient_errors(
     error: Exception,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_clarification.AsyncOpenAI",
+        "misura.ai.llm_clarification.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=error, **kwargs),
     )
 
@@ -146,7 +146,7 @@ async def test_sdk_client_does_not_map_non_transient_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_clarification.AsyncOpenAI",
+        "misura.ai.llm_clarification.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=RuntimeError("bad request"), **kwargs),
     )
 
@@ -157,7 +157,7 @@ async def test_sdk_client_does_not_map_non_transient_errors(
 @pytest.mark.asyncio
 async def test_sdk_client_returns_message_content(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_clarification.AsyncOpenAI",
+        "misura.ai.llm_clarification.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(result='{"question":"いつですか"}', **kwargs),
     )
 
@@ -171,7 +171,7 @@ async def test_sdk_client_prompt_mentions_json_for_json_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake = FakeAsyncOpenAI(result='{"question":"いつですか"}')
-    monkeypatch.setattr("hibi.ai.llm_clarification.AsyncOpenAI", lambda **kwargs: fake)
+    monkeypatch.setattr("misura.ai.llm_clarification.AsyncOpenAI", lambda **kwargs: fake)
 
     await SdkClarificationClient().complete_json(text="牛乳", category="shopping")
 

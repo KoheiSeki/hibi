@@ -10,12 +10,12 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from hibi.ai.classification import CAPTURE_QUESTION_VERSION
-from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
-from hibi.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL
-from hibi.core.config import get_settings
-from hibi.db.engine import dispose_engine, get_engine
-from hibi.modules.captures.constants import (
+from misura.ai.classification import CAPTURE_QUESTION_VERSION
+from misura.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION, Embedding
+from misura.ai.fake_embedder import CAPTURE_EMBED_FAKE_MODEL
+from misura.core.config import get_settings
+from misura.db.engine import dispose_engine, get_engine
+from misura.modules.captures.constants import (
     CAPTURE_PROCESSING_REQUESTED,
     CAPTURE_SCENARIO_STATUS_PROPOSED,
     CAPTURE_STATUS_COMPLETED,
@@ -23,27 +23,27 @@ from hibi.modules.captures.constants import (
     CAPTURE_STATUS_PENDING,
     CAPTURE_STATUS_PROCESSING,
 )
-from hibi.modules.captures.models import (
+from misura.modules.captures.models import (
     CaptureEmbeddingModel,
     CaptureModel,
     CaptureScenarioModel,
 )
-from hibi.modules.captures.policies import (
+from misura.modules.captures.policies import (
     CAPTURE_ROUTE_POLICY_VERSION,
     CAPTURE_SCENARIO_POLICY_VERSION,
     ScenarioProposal,
     propose_capture_scenario,
 )
-from hibi.modules.captures.repository import CaptureRepository
-from hibi.modules.captures.types import (
+from misura.modules.captures.repository import CaptureRepository
+from misura.modules.captures.types import (
     Capture,
 )
-from hibi.modules.outbox.constants import (
+from misura.modules.outbox.constants import (
     OUTBOX_STATUS_PENDING,
     OUTBOX_STATUS_PUBLISHED,
 )
-from hibi.modules.outbox.models import OutboxModel
-from hibi.modules.outbox.repository import OutboxRepository
+from misura.modules.outbox.models import OutboxModel
+from misura.modules.outbox.repository import OutboxRepository
 
 _HASH_A = "a" * 64
 _HASH_B = "b" * 64

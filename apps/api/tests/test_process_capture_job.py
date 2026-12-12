@@ -7,7 +7,7 @@ from uuid import UUID, uuid7
 import pytest
 from arq import Retry
 
-job_module = import_module("hibi.jobs.process_capture_job")
+job_module = import_module("misura.jobs.process_capture_job")
 
 
 class TransactionState:

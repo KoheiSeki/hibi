@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from hibi.evals.metrics import (
+from misura.evals.metrics import (
     CalibrationBin,
     LabelScores,
     accuracy,

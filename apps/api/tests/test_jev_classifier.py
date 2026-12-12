@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import pytest
 from typesafe_sdk import TypeSafeAPITimeoutError
 
-from hibi.ai import jev_classifier
-from hibi.ai.classification import CallUsage, ClassificationTimeoutError
-from hibi.ai.jev_classifier import JevCaptureClassifier
+from misura.ai import jev_classifier
+from misura.ai.classification import CallUsage, ClassificationTimeoutError
+from misura.ai.jev_classifier import JevCaptureClassifier
 
 
 class _FakeClient:

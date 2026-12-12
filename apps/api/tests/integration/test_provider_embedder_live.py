@@ -1,8 +1,8 @@
 import pytest
 
-from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION
-from hibi.ai.provider_embedder import ProviderTextEmbedder
-from hibi.core.config import get_settings
+from misura.ai.embedding import CAPTURE_EMBED_DIMENSIONS, CAPTURE_EMBED_VERSION
+from misura.ai.provider_embedder import ProviderTextEmbedder
+from misura.core.config import get_settings
 
 
 @pytest.mark.integration

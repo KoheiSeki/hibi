@@ -3,7 +3,7 @@ from pathlib import Path
 
 import httpx
 
-from hibi.core.config import Settings, get_settings
+from misura.core.config import Settings, get_settings
 
 _API_ROOT = Path(__file__).resolve().parents[2]
 ME_PATH = "/api/v1/me"

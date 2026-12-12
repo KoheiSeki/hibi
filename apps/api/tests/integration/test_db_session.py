@@ -5,9 +5,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hibi.core.config import get_settings
-from hibi.db.engine import dispose_engine
-from hibi.db.session import get_session
+from misura.core.config import get_settings
+from misura.db.engine import dispose_engine
+from misura.db.session import get_session
 
 
 def _database_url() -> str:

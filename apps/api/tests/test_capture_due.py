@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from hibi.modules.captures.due import extract_remind_text, parse_due_at
+from misura.modules.captures.due import extract_remind_text, parse_due_at
 
 # 2026-11-10 15:00 JST
 NOW = datetime(2026, 11, 10, 6, 0, tzinfo=UTC)

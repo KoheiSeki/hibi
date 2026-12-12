@@ -2,7 +2,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from hibi.modules.digests.schedule import (
+from misura.modules.digests.schedule import (
     daily_period_start,
     weekly_period_start,
 )

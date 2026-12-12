@@ -4,7 +4,7 @@ from importlib import import_module
 
 import pytest
 
-job_module = import_module("hibi.jobs.run_daily_digest")
+job_module = import_module("misura.jobs.run_daily_digest")
 
 
 class TransactionState:

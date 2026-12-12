@@ -6,14 +6,14 @@ from typing import Any
 
 import pytest
 
-from hibi.ai.classification import CAPTURE_CATEGORIES
-from hibi.evals.constants import (
+from misura.ai.classification import CAPTURE_CATEGORIES
+from misura.evals.constants import (
     CLASSIFICATION_DATASET,
     DISPUTED_TAG,
     SEARCH_CORPUS,
     SEARCH_QUERIES,
 )
-from hibi.evals.datasets import (
+from misura.evals.datasets import (
     ClassificationCase,
     DatasetError,
     SearchDocumentCase,

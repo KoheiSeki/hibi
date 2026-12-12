@@ -5,10 +5,10 @@ install:
     uv sync --project apps/api --frozen --python 3.14
 
 dev-api:
-    cd apps/api && uv run uvicorn hibi.api.main:app --reload --port 8000
+    cd apps/api && uv run uvicorn misura.api.main:app --reload --port 8000
 
 dev-worker:
-    cd apps/api && uv run arq hibi.jobs.main.WorkerSettings
+    cd apps/api && uv run arq misura.jobs.main.WorkerSettings
 
 test-api:
     cd apps/api && uv run pytest
@@ -32,7 +32,7 @@ check:
     uv run --project apps/api pytest apps/api/tests
 
 eval-classification *args:
-    cd apps/api && uv run python -m hibi.evals classification {{args}}
+    cd apps/api && uv run python -m misura.evals classification {{args}}
 
 eval-search *args:
-    cd apps/api && uv run python -m hibi.evals search {{args}}
+    cd apps/api && uv run python -m misura.evals search {{args}}

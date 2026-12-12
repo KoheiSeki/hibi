@@ -7,7 +7,7 @@ from supabase_local_helpers import (
     tamper_access_token,
 )
 
-from hibi.api.main import create_app
+from misura.api.main import create_app
 
 pytestmark = pytest.mark.integration
 

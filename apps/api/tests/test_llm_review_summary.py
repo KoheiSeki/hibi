@@ -5,10 +5,10 @@ import pytest
 from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
 from pydantic import SecretStr
 
-from hibi.ai.llm_review_summary import LlmReviewSummarizer, SdkReviewClient
-from hibi.ai.metrics import llm_call_count, reset_llm_call
-from hibi.ai.review_summary import ReviewProviderError, WeeklyReviewInput
-from hibi.modules.digests.content import WeeklyStats
+from misura.ai.llm_review_summary import LlmReviewSummarizer, SdkReviewClient
+from misura.ai.metrics import llm_call_count, reset_llm_call
+from misura.ai.review_summary import ReviewProviderError, WeeklyReviewInput
+from misura.modules.digests.content import WeeklyStats
 
 _REVIEW = WeeklyReviewInput(
     stats=WeeklyStats(captured_count=5, done_count=3, open_count=2, overdue_count=1),
@@ -113,7 +113,7 @@ async def test_llm_summarizer_reraises_a_provider_error() -> None:
 
 def test_llm_summarizer_reports_the_configured_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_review_summary.get_settings",
+        "misura.ai.llm_review_summary.get_settings",
         lambda: SimpleNamespace(open_ai_model="review-model", open_ai_api_key=SecretStr("k")),
     )
 
@@ -130,7 +130,7 @@ async def test_sdk_client_maps_transient_errors_to_review_provider_error(
     monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_review_summary.AsyncOpenAI",
+        "misura.ai.llm_review_summary.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=error, **kwargs),
     )
 
@@ -143,7 +143,7 @@ async def test_sdk_client_does_not_map_non_transient_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_review_summary.AsyncOpenAI",
+        "misura.ai.llm_review_summary.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(error=RuntimeError("bad request"), **kwargs),
     )
 
@@ -154,7 +154,7 @@ async def test_sdk_client_does_not_map_non_transient_errors(
 @pytest.mark.asyncio
 async def test_sdk_client_returns_message_content(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "hibi.ai.llm_review_summary.AsyncOpenAI",
+        "misura.ai.llm_review_summary.AsyncOpenAI",
         lambda **kwargs: FakeAsyncOpenAI(result='{"summary":"よくできました"}', **kwargs),
     )
 
@@ -166,7 +166,7 @@ async def test_sdk_client_prompt_mentions_json_for_json_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake = FakeAsyncOpenAI(result='{"summary":"よくできました"}')
-    monkeypatch.setattr("hibi.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
+    monkeypatch.setattr("misura.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
 
     await SdkReviewClient().complete_json(review=_REVIEW)
 
@@ -180,7 +180,7 @@ async def test_sdk_client_sends_only_the_stats_and_the_done_titles(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake = FakeAsyncOpenAI(result='{"summary":"よくできました"}')
-    monkeypatch.setattr("hibi.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
+    monkeypatch.setattr("misura.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
 
     await SdkReviewClient().complete_json(review=_REVIEW)
 
@@ -218,9 +218,9 @@ async def test_sdk_client_uses_the_configured_model_and_endpoint(
         return fake
 
     monkeypatch.setattr(
-        "hibi.ai.llm_review_summary.get_settings", lambda: _settings(base_url=base_url)
+        "misura.ai.llm_review_summary.get_settings", lambda: _settings(base_url=base_url)
     )
-    monkeypatch.setattr("hibi.ai.llm_review_summary.AsyncOpenAI", _build)
+    monkeypatch.setattr("misura.ai.llm_review_summary.AsyncOpenAI", _build)
 
     await SdkReviewClient().complete_json(review=_REVIEW)
 
@@ -242,7 +242,7 @@ async def test_sdk_client_cuts_each_title_before_sending(monkeypatch: pytest.Mon
     long_title = "あ" * 40 + "ここから先は送らない"
     review = WeeklyReviewInput(stats=_REVIEW.stats, done_titles=[long_title, "牛乳を買う"])
     fake = FakeAsyncOpenAI(result='{"summary":"よくできました"}')
-    monkeypatch.setattr("hibi.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
+    monkeypatch.setattr("misura.ai.llm_review_summary.AsyncOpenAI", lambda **kwargs: fake)
 
     await SdkReviewClient().complete_json(review=review)
 

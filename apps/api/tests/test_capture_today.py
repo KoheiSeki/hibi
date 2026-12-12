@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 
-from hibi.modules.captures.today import (
+from misura.modules.captures.today import (
     TodayCandidate,
     calculate_today_priority,
     local_day_end,

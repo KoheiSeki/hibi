@@ -5,8 +5,8 @@ from supabase_local_helpers import (
     supabase_local_reachable,
 )
 
-from hibi.api.dependencies import get_jwt_verifier
-from hibi.core.config import get_settings
+from misura.api.dependencies import get_jwt_verifier
+from misura.core.config import get_settings
 
 
 @pytest.fixture(scope="session", autouse=True)

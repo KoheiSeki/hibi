@@ -1,6 +1,6 @@
 import pytest
 
-from hibi.ai.tokens import tokenize_text
+from misura.ai.tokens import tokenize_text
 
 
 @pytest.mark.parametrize(

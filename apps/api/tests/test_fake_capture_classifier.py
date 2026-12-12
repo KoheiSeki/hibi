@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from hibi.ai.classification import CAPTURE_QUESTION_VERSION
-from hibi.ai.fake_classifier import FakeCaptureClassifier
+from misura.ai.classification import CAPTURE_QUESTION_VERSION
+from misura.ai.fake_classifier import FakeCaptureClassifier
 
 _DATASET_PATH = (
     Path(__file__).resolve().parents[3] / "docs" / "ai" / "evals" / "capture-route-v1.jsonl"

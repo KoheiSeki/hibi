@@ -2,21 +2,21 @@ from types import SimpleNamespace
 
 from pydantic import SecretStr
 
-from hibi.ai import factory
-from hibi.ai.factory import (
+from misura.ai import factory
+from misura.ai.factory import (
     build_capture_classifier,
     build_clarification_generator,
     build_review_summarizer,
     build_text_embedder,
 )
-from hibi.ai.fake_clarification import FakeClarificationGenerator
-from hibi.ai.fake_classifier import FakeCaptureClassifier
-from hibi.ai.fake_embedder import FakeTextEmbedder
-from hibi.ai.fake_review_summary import FakeReviewSummarizer
-from hibi.ai.jev_classifier import JevCaptureClassifier
-from hibi.ai.llm_clarification import LlmClarificationGenerator
-from hibi.ai.llm_review_summary import LlmReviewSummarizer
-from hibi.ai.provider_embedder import ProviderTextEmbedder
+from misura.ai.fake_clarification import FakeClarificationGenerator
+from misura.ai.fake_classifier import FakeCaptureClassifier
+from misura.ai.fake_embedder import FakeTextEmbedder
+from misura.ai.fake_review_summary import FakeReviewSummarizer
+from misura.ai.jev_classifier import JevCaptureClassifier
+from misura.ai.llm_clarification import LlmClarificationGenerator
+from misura.ai.llm_review_summary import LlmReviewSummarizer
+from misura.ai.provider_embedder import ProviderTextEmbedder
 
 
 def test_build_capture_classifier_uses_fake_without_api_key(monkeypatch) -> None:

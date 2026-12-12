@@ -1,6 +1,6 @@
 import pytest
 
-from hibi.core.config import get_settings
+from misura.core.config import get_settings
 
 
 def test_database_url_reads_hibi_database_url(monkeypatch: pytest.MonkeyPatch) -> None:

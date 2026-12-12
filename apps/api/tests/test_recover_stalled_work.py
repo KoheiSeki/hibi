@@ -7,9 +7,9 @@ from uuid import UUID, uuid7
 
 import pytest
 
-from hibi.jobs.names import RECOVER_STALLED_WORK_JOB_NAME
+from misura.jobs.names import RECOVER_STALLED_WORK_JOB_NAME
 
-job_module = import_module("hibi.jobs.recover_stalled_work")
+job_module = import_module("misura.jobs.recover_stalled_work")
 
 _NOW = datetime(2026, 11, 22, 0, 0, tzinfo=UTC)
 

@@ -4,15 +4,15 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from hibi.api.dependencies import get_principal
-from hibi.api.main import create_app
-from hibi.auth.principal import Principal
-from hibi.modules.digests.errors import (
+from misura.api.dependencies import get_principal
+from misura.api.main import create_app
+from misura.auth.principal import Principal
+from misura.modules.digests.errors import (
     DigestReportNotFoundError,
     DigestReportNotRetryableError,
 )
-from hibi.modules.digests.router import _get_digest_service
-from hibi.modules.digests.types import (
+from misura.modules.digests.router import _get_digest_service
+from misura.modules.digests.types import (
     DigestReport,
     ListDigestReportsQuery,
 )

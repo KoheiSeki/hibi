@@ -5,20 +5,20 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from hibi.ai.review_summary import WeeklyReviewInput
-from hibi.modules.captures.constants import (
+from misura.ai.review_summary import WeeklyReviewInput
+from misura.modules.captures.constants import (
     CAPTURE_STATUS_COMPLETED,
 )
-from hibi.modules.captures.today import TodayCandidate
-from hibi.modules.captures.types import (
+from misura.modules.captures.today import TodayCandidate
+from misura.modules.captures.types import (
     Capture,
     CaptureScenario,
 )
-from hibi.modules.digests.constants import (
+from misura.modules.digests.constants import (
     DIGEST_KIND_DAILY,
     DIGEST_STATUS_PENDING,
 )
-from hibi.modules.digests.types import (
+from misura.modules.digests.types import (
     ActiveUser,
     DigestReport,
 )

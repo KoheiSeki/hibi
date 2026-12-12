@@ -1,7 +1,7 @@
 import pytest
 
-from hibi.ai.fake_clarification import FakeClarificationGenerator
-from hibi.ai.metrics import llm_call_count, reset_llm_call
+from misura.ai.fake_clarification import FakeClarificationGenerator
+from misura.ai.metrics import llm_call_count, reset_llm_call
 
 
 @pytest.fixture(autouse=True)

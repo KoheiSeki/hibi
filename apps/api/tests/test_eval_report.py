@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from hibi.ai.usage import LlmUsage
-from hibi.evals.report import (
+from misura.ai.usage import LlmUsage
+from misura.evals.report import (
     DatasetRef,
     RunMetadata,
     base_url_host,

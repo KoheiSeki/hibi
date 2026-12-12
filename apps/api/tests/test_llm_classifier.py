@@ -5,13 +5,13 @@ import pytest
 from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
 from pydantic import SecretStr
 
-from hibi.ai.classification import CallUsage, Classification, ClassificationTimeoutError
-from hibi.ai.llm_classifier import (
+from misura.ai.classification import CallUsage, Classification, ClassificationTimeoutError
+from misura.ai.llm_classifier import (
     CompletionResult,
     LlmCaptureClassifier,
     SdkClassificationClient,
 )
-from hibi.ai.metrics import llm_call_count, reset_llm_call
+from misura.ai.metrics import llm_call_count, reset_llm_call
 
 _QUESTION_VERSION = "capture-classify-v1"
 
@@ -96,8 +96,8 @@ def _settings(*, api_key: str = "secret-key", base_url: str = "") -> SimpleNames
 
 
 def _patch_sdk(monkeypatch: pytest.MonkeyPatch, fake: _FakeAsyncOpenAI, **settings: str) -> None:
-    monkeypatch.setattr("hibi.ai.llm_classifier.AsyncOpenAI", fake)
-    monkeypatch.setattr("hibi.ai.llm_classifier.get_settings", lambda: _settings(**settings))
+    monkeypatch.setattr("misura.ai.llm_classifier.AsyncOpenAI", fake)
+    monkeypatch.setattr("misura.ai.llm_classifier.get_settings", lambda: _settings(**settings))
 
 
 def _completion(

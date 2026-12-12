@@ -1,6 +1,6 @@
 """embedding を使うテストが共有する、ベクトルを作る補助。"""
 
-from hibi.ai.embedding import CAPTURE_EMBED_DIMENSIONS
+from misura.ai.embedding import CAPTURE_EMBED_DIMENSIONS
 
 
 def one_hot(index: int) -> tuple[float, ...]:

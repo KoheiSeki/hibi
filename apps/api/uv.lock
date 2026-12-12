@@ -241,63 +241,6 @@ wheels = [
 ]
 
 [[package]]
-name = "hibi-api"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "arq" },
-    { name = "asyncpg" },
-    { name = "cryptography" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "numpy" },
-    { name = "openai" },
-    { name = "pgvector" },
-    { name = "pydantic-settings" },
-    { name = "pyjwt", extra = ["crypto"] },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "structlog" },
-    { name = "typesafe-sdk" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "httpx2" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "arq", specifier = ">=0.26,<1" },
-    { name = "asyncpg", specifier = ">=0.30,<1" },
-    { name = "cryptography", specifier = "==46.0.3" },
-    { name = "fastapi", specifier = ">=0.119,<1" },
-    { name = "httpx", specifier = ">=0.28,<1" },
-    { name = "numpy", specifier = ">=2.5.4" },
-    { name = "openai", specifier = ">=3.42.1" },
-    { name = "pgvector", specifier = ">=0.5.1" },
-    { name = "pydantic-settings", specifier = ">=2.10,<3" },
-    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10,<3" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0,<3" },
-    { name = "structlog", specifier = ">=26.1.0" },
-    { name = "typesafe-sdk", specifier = ">=0.7,<1" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.37,<1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "httpx2", specifier = ">=2,<3" },
-    { name = "pytest", specifier = ">=8.4,<9" },
-    { name = "pytest-asyncio", specifier = ">=1.2,<2" },
-    { name = "ruff", specifier = ">=0.13,<1" },
-    { name = "ty", specifier = ">=0.0.1a20,<1" },
-]
-
-[[package]]
 name = "hiredis"
 version = "3.4.2"
 source = { registry = "https://pypi.org/simple" }
@@ -473,6 +416,63 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/0a/ea/1e8bc5b0c920a13e5b698106dbb2d2da5c5e3474668746246f649abb6d5f/jiter-0.18.0-cp314-cp314t-win32.whl", hash = "sha256:c435e795a7ea4b372166a058a5b49a25caeb9c94e469a1414868b14c83ee5c41", size = 185058, upload-time = "2026-10-23T13:50:24.098Z" },
     { url = "https://files.pythonhosted.org/packages/1e/0f/a742b397699c3af52dd95443332164884fe6204e5faa5321b7c073beab0f/jiter-0.18.0-cp314-cp314t-win_amd64.whl", hash = "sha256:5a3d5397da7ae46c7a9601ef02d2c9ec47a6c3abe15e1ea940eaf93e675ee20e", size = 225598, upload-time = "2026-10-23T13:50:25.44Z" },
     { url = "https://files.pythonhosted.org/packages/b3/b7/08ae26347dca48d5cadca33be2f2f5b6b1ae790b322109083d6f95959feb/jiter-0.18.0-cp314-cp314t-win_arm64.whl", hash = "sha256:4b81b474e4a8ec745ab20a6762275a360e1147cb70cf08872ec14e1aa5debc37", size = 183052, upload-time = "2026-10-23T13:50:26.675Z" },
+]
+
+[[package]]
+name = "misura-api"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "arq" },
+    { name = "asyncpg" },
+    { name = "cryptography" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "numpy" },
+    { name = "openai" },
+    { name = "pgvector" },
+    { name = "pydantic-settings" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "structlog" },
+    { name = "typesafe-sdk" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "arq", specifier = ">=0.26,<1" },
+    { name = "asyncpg", specifier = ">=0.30,<1" },
+    { name = "cryptography", specifier = "==46.0.3" },
+    { name = "fastapi", specifier = ">=0.119,<1" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "numpy", specifier = ">=2.5.4" },
+    { name = "openai", specifier = ">=3.42.1" },
+    { name = "pgvector", specifier = ">=0.5.1" },
+    { name = "pydantic-settings", specifier = ">=2.10,<3" },
+    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10,<3" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0,<3" },
+    { name = "structlog", specifier = ">=26.1.0" },
+    { name = "typesafe-sdk", specifier = ">=0.7,<1" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.37,<1" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2", specifier = ">=2,<3" },
+    { name = "pytest", specifier = ">=8.4,<9" },
+    { name = "pytest-asyncio", specifier = ">=1.2,<2" },
+    { name = "ruff", specifier = ">=0.13,<1" },
+    { name = "ty", specifier = ">=0.0.1a20,<1" },
 ]
 
 [[package]]

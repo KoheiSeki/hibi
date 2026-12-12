@@ -1,15 +1,15 @@
-from hibi.jobs.generate_digest_report_job import generate_digest_report_job
-from hibi.jobs.main import WorkerSettings
-from hibi.jobs.names import (
+from misura.jobs.generate_digest_report_job import generate_digest_report_job
+from misura.jobs.main import WorkerSettings
+from misura.jobs.names import (
     GENERATE_DIGEST_REPORT_JOB_NAME,
     PROCESS_CAPTURE_JOB_NAME,
     RECOVER_STALLED_WORK_JOB_NAME,
 )
-from hibi.jobs.process_capture_job import process_capture_job
-from hibi.jobs.recover_stalled_work import recover_stalled_work
-from hibi.jobs.relay_outbox_events import relay_outbox_events
-from hibi.jobs.run_daily_digest import run_daily_digest
-from hibi.modules.captures.constants import (
+from misura.jobs.process_capture_job import process_capture_job
+from misura.jobs.recover_stalled_work import recover_stalled_work
+from misura.jobs.relay_outbox_events import relay_outbox_events
+from misura.jobs.run_daily_digest import run_daily_digest
+from misura.modules.captures.constants import (
     CAPTURE_PROCESSING_MAX_ATTEMPTS,
 )
 

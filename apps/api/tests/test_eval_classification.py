@@ -10,22 +10,22 @@ from typing import ClassVar
 
 import pytest
 
-import hibi.evals.__main__ as cli
-from hibi.ai.classification import (
+import misura.evals.__main__ as cli
+from misura.ai.classification import (
     CAPTURE_QUESTION_VERSION,
     CallUsage,
     Classification,
     ClassificationTimeoutError,
 )
-from hibi.ai.jev_classifier import JEV_MODEL, JevCaptureClassifier
-from hibi.ai.llm_classifier import CAPTURE_LLM_CLASSIFY_PROMPT_VERSION
-from hibi.core.config import get_settings
-from hibi.evals.classification import (
+from misura.ai.jev_classifier import JEV_MODEL, JevCaptureClassifier
+from misura.ai.llm_classifier import CAPTURE_LLM_CLASSIFY_PROMPT_VERSION
+from misura.core.config import get_settings
+from misura.evals.classification import (
     ClassificationRunResult,
     run_classification,
 )
-from hibi.evals.datasets import ClassificationCase
-from hibi.evals.report import RunMetadata, base_url_host, render_classification_markdown
+from misura.evals.datasets import ClassificationCase
+from misura.evals.report import RunMetadata, base_url_host, render_classification_markdown
 
 _TIMEOUT = "TIMEOUT"
 
