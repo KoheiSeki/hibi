@@ -1,7 +1,4 @@
-import { SearchCapturesData } from "@misura/api-client";
-
-export type CaptureSearchMode = NonNullable<
-  SearchCapturesData["query"]["mode"]
->;
-
-export type CaptureSearch = { q: string; mode: CaptureSearchMode };
+/**
+ * 検索の条件。検索の方式は選ばせず、API の既定(hybrid)に任せる。
+ */
+export type CaptureSearch = { q: string };

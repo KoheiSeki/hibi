@@ -32,19 +32,11 @@ export default async function CapturePage({
     <CapturePageFrame
       dateLabel={formatJstDateLabel()}
       composer={<CaptureComposer />}
-      search={
-        <CaptureSearchForm
-          defaultQuery={search?.q ?? ""}
-          defaultMode={search?.mode ?? "keyword"}
-        />
-      }
+      search={<CaptureSearchForm defaultQuery={search?.q ?? ""} />}
     >
       {search ? (
-        <Suspense
-          key={`${search.mode}:${search.q}`}
-          fallback={<CaptureSearchPending />}
-        >
-          <CaptureSearchResultsSection q={search.q} mode={search.mode} />
+        <Suspense key={search.q} fallback={<CaptureSearchPending />}>
+          <CaptureSearchResultsSection q={search.q} />
         </Suspense>
       ) : (
         <Suspense fallback={<CaptureListSkeleton />}>

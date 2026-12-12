@@ -34,13 +34,10 @@ describe("CaptureSearchResultsSection", () => {
     });
 
     const html = renderToStaticMarkup(
-      await CaptureSearchResultsSection({ q: "牛乳", mode: "keyword" }),
+      await CaptureSearchResultsSection({ q: "牛乳" }),
     );
 
-    expect(searchCapturesFromApiMock).toHaveBeenCalledWith({
-      q: "牛乳",
-      mode: "keyword",
-    });
+    expect(searchCapturesFromApiMock).toHaveBeenCalledWith({ q: "牛乳" });
     expect(html).toContain("牛乳を買う");
     expect(html).toContain("14:02");
     expect(html).toContain('href="/captures/capture-1"');
@@ -52,7 +49,7 @@ describe("CaptureSearchResultsSection", () => {
     searchCapturesFromApiMock.mockResolvedValue({ ok: true, data: [] });
 
     const html = renderToStaticMarkup(
-      await CaptureSearchResultsSection({ q: "ミルク", mode: "keyword" }),
+      await CaptureSearchResultsSection({ q: "ミルク" }),
     );
 
     expect(html).toContain("見つかりませんでした");
@@ -71,9 +68,9 @@ describe("CaptureSearchResultsSection", () => {
       throw new Error("NEXT_REDIRECT");
     });
 
-    await expect(
-      CaptureSearchResultsSection({ q: "牛乳", mode: "keyword" }),
-    ).rejects.toThrow("NEXT_REDIRECT");
+    await expect(CaptureSearchResultsSection({ q: "牛乳" })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
     expect(redirectMock).toHaveBeenCalledWith("/login");
   });
 
@@ -84,7 +81,7 @@ describe("CaptureSearchResultsSection", () => {
     });
 
     const html = renderToStaticMarkup(
-      await CaptureSearchResultsSection({ q: "ミルク", mode: "semantic" }),
+      await CaptureSearchResultsSection({ q: "ミルク" }),
     );
 
     expect(html).toContain("通信に失敗しました");

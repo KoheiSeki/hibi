@@ -2,29 +2,20 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { CaptureSearchMode } from "@/lib/api/capture-search";
 
 import { CAPTURE_SEARCH_MAX_LENGTH } from "./capture-search-params";
 
 type CaptureSearchFormProps = {
   defaultQuery: string;
-  defaultMode: CaptureSearchMode;
 };
 
-const MODE_OPTIONS: readonly { value: CaptureSearchMode; label: string }[] = [
-  { value: "keyword", label: "キーワード" },
-  { value: "semantic", label: "意味" },
-];
-
 /**
- * 記録の検索欄。GET で `/captures?q=&mode=` へ遷移するだけで、状態は持たない。
+ * 記録の検索欄。GET で `/captures?q=` へ遷移するだけで、状態は持たない。
  *
  * @param props.defaultQuery - 入力欄の初期値。検索中は現在の検索語。
- * @param props.defaultMode - 選択済みにする検索方法。
  */
 export function CaptureSearchForm({
   defaultQuery,
-  defaultMode,
 }: CaptureSearchFormProps): ReactNode {
   return (
     <form
@@ -50,24 +41,6 @@ export function CaptureSearchForm({
           検索
         </Button>
       </div>
-      <fieldset className="flex gap-4 border-0 p-0">
-        <legend className="sr-only">検索方法</legend>
-        {MODE_OPTIONS.map(({ value, label }) => (
-          <label
-            key={value}
-            className="flex items-center gap-1.5 text-sm text-[#5A6A62]"
-          >
-            <input
-              type="radio"
-              name="mode"
-              value={value}
-              defaultChecked={value === defaultMode}
-              className="accent-[#1E6B43]"
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
     </form>
   );
 }

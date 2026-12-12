@@ -16,11 +16,7 @@ vi.mock("@/features/capture/capture-list-section", () => ({
   CaptureListSection: () => <div>timeline</div>,
 }));
 vi.mock("@/features/capture/capture-search-results-section", () => ({
-  CaptureSearchResultsSection: ({ q, mode }: { q: string; mode: string }) => (
-    <div>
-      results:{q}:{mode}
-    </div>
-  ),
+  CaptureSearchResultsSection: ({ q }: { q: string }) => <div>results:{q}</div>,
 }));
 
 import CapturePage from "@/app/captures/page";
@@ -80,7 +76,8 @@ describe("CapturePage", () => {
       }),
     );
 
-    expect(html).toContain("results:牛乳:semantic");
+    // 古いリンクの mode は無視され、結果は出る
+    expect(html).toContain("results:牛乳");
     expect(html).toContain('value="牛乳"');
     expect(html).not.toContain("timeline");
   });
