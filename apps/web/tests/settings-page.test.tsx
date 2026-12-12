@@ -52,7 +52,20 @@ describe("SettingsPage", () => {
 
     // 7 つのアイコンと、リンクの行 2 つの右の矢印
     expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(9);
-    expect(html.match(/bg-soft/g)).toHaveLength(7);
+    // 7 つの行と、ログアウトの行
+    expect(html.match(/bg-soft/g)).toHaveLength(8);
+  });
+
+  it("puts the logout below the list as a form with an icon", async () => {
+    const html = renderToStaticMarkup(await SettingsPage());
+
+    expect(html).toContain("ログアウト");
+    expect(html).toContain("<form");
+    expect(html.indexOf("ログアウト")).toBeGreaterThan(
+      html.indexOf("Misura について"),
+    );
+    // ログアウトは、押せる。非活性の 5 行に、数えない
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(5);
   });
 
   it("uses the theme colors only", async () => {

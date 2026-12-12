@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { NavRow } from "@/components/app/nav-row";
+import { SignOutRow } from "@/components/app/sign-out-row";
 import { requireUser } from "@/lib/auth/require-user";
 import { ROUTES } from "@/lib/routes";
 
@@ -18,7 +19,8 @@ import { ROUTES } from "@/lib/routes";
  * 重要な順に 7 つの行を並べる。
  *
  * まだ作っていない 5 つの行(記憶、自動実行、通知、使用量、削除したビュー)は、
- * 薄くして、押せない状態にする。行の位置を、できたあとも動かさないため。
+ * 薄くして、押せない状態にする。行の位置を、できたあとも動かさないため。一覧の下に、
+ * ログアウトの行を、離して置く。
  */
 export default async function SettingsPage(): Promise<ReactNode> {
   await requireUser();
@@ -38,6 +40,9 @@ export default async function SettingsPage(): Promise<ReactNode> {
           value={process.env.NEXT_PUBLIC_APP_VERSION}
           href={ROUTES.about}
         />
+      </div>
+      <div className="mt-6 border-y border-thread">
+        <SignOutRow />
       </div>
     </section>
   );

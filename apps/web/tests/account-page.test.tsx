@@ -40,7 +40,7 @@ describe("AccountPage", () => {
     mockAuthenticatedUser();
   });
 
-  it("renders a logout control for an authenticated user", async () => {
+  it("leaves the logout to the settings list", async () => {
     getCurrentUserMock.mockResolvedValue({
       ok: true,
       data: { userId: user.id },
@@ -48,7 +48,7 @@ describe("AccountPage", () => {
 
     const html = renderToStaticMarkup(await AccountPage());
 
-    expect(html).toContain("ログアウト");
+    expect(html).not.toContain("ログアウト");
   });
 
   it("shows the signed-in email, a back link and a disabled delete row, without ids", async () => {
@@ -65,8 +65,7 @@ describe("AccountPage", () => {
     expect(html).toContain("rounded-full bg-soft");
     expect(html).toContain('href="/settings"');
     expect(html).toContain("アカウント削除");
-    expect(html).toContain("ログアウト");
-    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(3);
     expect(html).toContain('aria-disabled="true"');
     expect(html).not.toContain(user.id);
     expect(html).not.toContain("API ID");
