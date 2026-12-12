@@ -30,7 +30,30 @@ describe("Capture presentation", () => {
     expect(html).not.toMatch(/shadow-(\[|xs|sm|md|lg|xl)/);
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain("入力内容を確認してください");
-    expect(html).toContain("記録する");
+    // 送るボタンは、文字ではなく、アイコン(上向きの矢印)。名前は aria-label で伝える
+    expect(html).toContain('aria-label="記録する"');
+    expect(html).toContain("lucide-arrow-up");
+    expect(html).not.toContain(">記録する<");
+  });
+
+  it("shows the send icon only when there is text to send", () => {
+    const empty = renderToStaticMarkup(<CaptureComposerView />);
+    const filled = renderToStaticMarkup(
+      <CaptureComposerView defaultValue="牛乳を買う" />,
+    );
+
+    expect(empty).not.toContain('aria-label="記録する"');
+    expect(filled).toContain('aria-label="記録する"');
+  });
+
+  it("shows a spinner and a pending name while sending", () => {
+    const html = renderToStaticMarkup(
+      <CaptureComposerView defaultValue="牛乳を買う" pending />,
+    );
+
+    expect(html).toContain('aria-label="記録しています"');
+    expect(html).toContain("animate-spin");
+    expect(html).toContain("disabled");
   });
 
   it("renders captures as a time-led list and escapes raw text", () => {
