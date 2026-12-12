@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Bell } from "lucide-react";
+
 import { NavRow } from "@/components/app/nav-row";
 
 describe("NavRow", () => {
@@ -14,6 +16,22 @@ describe("NavRow", () => {
     expect(html).toContain("Google");
     expect(html).toContain("<svg");
     expect(html).not.toContain("aria-disabled");
+  });
+
+  it("shows a leading icon in a soft tile when one is given", () => {
+    const html = renderToStaticMarkup(
+      <NavRow label="通知" icon={Bell} href="/x" />,
+    );
+
+    expect(html).toContain("bg-soft");
+    expect(html.match(/<svg/g)).toHaveLength(2); // 先頭のアイコンと、右の矢印
+  });
+
+  it("keeps the icon on a disabled row, without the chevron", () => {
+    const html = renderToStaticMarkup(<NavRow label="通知" icon={Bell} />);
+
+    expect(html).toContain('aria-disabled="true"');
+    expect(html.match(/<svg/g)).toHaveLength(1);
   });
 
   it("renders a disabled row without a link, a chevron or focus", () => {

@@ -47,6 +47,14 @@ describe("SettingsPage", () => {
     expect(html).toContain("0.1.0");
   });
 
+  it("gives every row a leading icon so the list does not look bare", async () => {
+    const html = renderToStaticMarkup(await SettingsPage());
+
+    // 7 つのアイコンと、リンクの行 2 つの右の矢印
+    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(9);
+    expect(html.match(/bg-soft/g)).toHaveLength(7);
+  });
+
   it("uses the theme colors only", async () => {
     const html = renderToStaticMarkup(await SettingsPage());
 

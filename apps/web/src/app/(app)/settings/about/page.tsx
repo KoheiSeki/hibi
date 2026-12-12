@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FileText, History, Mail, Scale, ShieldCheck } from "lucide-react";
 
 import { AppMark } from "@/components/app/app-mark";
 import { BackLink } from "@/components/app/back-link";
@@ -30,11 +31,11 @@ export default async function AboutPage(): Promise<ReactNode> {
         <p className="mt-2 text-[15px]">日常を、ひとことで整理</p>
       </div>
       <div className="mt-10 divide-y divide-thread">
-        <NavRow label="更新の履歴" />
-        <NavRow label="利用規約" />
-        <NavRow label="プライバシーポリシー" />
-        <NavRow label="ライセンス" />
-        <NavRow label="お問い合わせ" />
+        <NavRow label="更新の履歴" icon={History} />
+        <NavRow label="利用規約" icon={FileText} />
+        <NavRow label="プライバシーポリシー" icon={ShieldCheck} />
+        <NavRow label="ライセンス" icon={Scale} />
+        <NavRow label="お問い合わせ" icon={Mail} />
       </div>
     </section>
   );
