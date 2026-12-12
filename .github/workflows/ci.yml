@@ -6,6 +6,11 @@ on:
     branches: [main]
 
 jobs:
+  names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/check_old_name.sh
   web:
     runs-on: ubuntu-latest
     steps:
