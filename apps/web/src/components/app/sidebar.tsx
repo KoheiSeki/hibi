@@ -22,7 +22,7 @@ const ITEM_CLASS =
  * 広い画面(1024px 以上)で、左に出すサイドバー。5 つのタブを縦に並べる。
  *
  * 下のタブバーと同じ並び、同じ行き先、同じ決まり(現在のタブに `aria-current`、未実装の
- * チャットは非活性)を使う。上に、マークと名前、開閉のボタンを置く。閉じると、アイコン
+ * チャットは非活性)を使う。選ばれているタブは、囲まず、青と太字だけで示す。上に、マークと名前、開閉のボタンを置く。閉じると、アイコン
  * だけの細い帯になる。そのときも、名前はスクリーンリーダーに読ませる(`sr-only`)。
  *
  * @param props.current - 選ばれているタブ。
@@ -60,7 +60,7 @@ export function SidebarView({
           onClick={onToggle}
           aria-label={collapsed ? "サイドバーを開く" : "サイドバーを閉じる"}
           aria-expanded={!collapsed}
-          className="grid size-9 place-items-center rounded-lg text-dusk outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-primary"
+          className="grid size-9 place-items-center rounded-lg text-dusk outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-primary"
         >
           <ToggleIcon size={20} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -95,8 +95,8 @@ export function SidebarView({
                   aria-current={isCurrent ? "page" : undefined}
                   className={`${ITEM_CLASS} focus-visible:ring-2 focus-visible:ring-primary ${
                     isCurrent
-                      ? "bg-soft font-bold text-primary"
-                      : "text-ink hover:bg-soft"
+                      ? "font-bold text-primary"
+                      : "text-ink hover:text-primary"
                   }`}
                 >
                   {icon}

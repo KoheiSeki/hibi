@@ -30,6 +30,17 @@ describe("SidebarView", () => {
     expect(disabled).not.toContain("href");
   });
 
+  it("shows the current tab in the primary color and bold, without a frame", () => {
+    const html = renderToStaticMarkup(
+      <SidebarView current="captures" collapsed={false} onToggle={() => {}} />,
+    );
+    const current = html.match(/<a[^>]*aria-current="page"[^>]*>/)?.[0] ?? "";
+
+    expect(current).toContain("text-primary");
+    expect(current).toContain("font-bold");
+    expect(html).not.toContain("bg-soft");
+  });
+
   it("has a toggle that says what it will do", () => {
     const open = renderToStaticMarkup(
       <SidebarView current="today" collapsed={false} onToggle={() => {}} />,
