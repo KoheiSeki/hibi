@@ -9,12 +9,13 @@ import type {
   RetryDigestReportActionState,
 } from "./digest-action-state";
 import { toActionErrorState } from "@/lib/api/action-error";
+import { ROUTES } from "@/lib/routes";
 import { revalidatePath } from "next/cache";
 
 /**
  * 作れなかったダイジェストを、もう一度作るよう API に頼む。
  *
- * 成功すると、レポートは pending に戻る。`/captures/digest` を revalidate して、
+ * 成功すると、レポートは pending に戻る。`/views/digest` を revalidate して、
  * 次に表示するときに新しい状態を読むようにする。存在しないレポート(404)や、
  * まだ作っている途中のレポート(409)は、画面全体を not found にせず、
  * カードの下に出すエラーの state として返す。
@@ -37,7 +38,7 @@ export async function retryDigestReportAction(
     return toActionErrorState(result.error);
   }
 
-  revalidatePath("/captures/digest");
+  revalidatePath(ROUTES.digest);
 
   return {
     status: "success",

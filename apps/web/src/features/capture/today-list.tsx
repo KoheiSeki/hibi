@@ -82,7 +82,7 @@ export function TodayList({ items: initialItems }: TodayListProps) {
 
   return (
     <div>
-      <ul className="relative" aria-label="今日やること">
+      <ul className="relative" aria-label="やること">
         {items.map((item, index) => {
           const dueAt = item.scenario?.dueAt;
           const isLeaving = leavingId === item.id;
@@ -106,30 +106,34 @@ export function TodayList({ items: initialItems }: TodayListProps) {
               <div className="relative min-h-0 overflow-hidden">
                 <span
                   aria-hidden="true"
-                  className={`absolute left-[0.42rem] w-px bg-[#D5E3D9] ${threadClass}`}
+                  className={`absolute left-[0.42rem] w-px bg-thread ${threadClass}`}
                 />
                 <div className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-4">
                   <Link
                     href={`/captures/${item.id}`}
-                    className="group grid grid-cols-[1.15rem_4.6rem_minmax(0,1fr)] items-start gap-3 text-[#15201A] no-underline outline-none"
+                    className="group grid grid-cols-[1.15rem_4.6rem_minmax(0,1fr)] items-start gap-3 text-ink no-underline outline-none"
                   >
                     <span
                       aria-hidden="true"
-                      className="relative z-10 mt-1.5 size-2.5 justify-self-center rounded-full bg-[#1E6B43] ring-4 ring-[#EEF3EF] transition-transform group-hover:scale-125"
+                      data-node
+                      data-current={index === 0 ? "true" : undefined}
+                      className={`relative z-10 mt-1.5 size-2.5 justify-self-center rounded-full ${
+                        index === 0
+                          ? "bg-primary ring-4 ring-soft"
+                          : "bg-field ring-2 ring-edge"
+                      }`}
                     />
                     {dueAt ? (
                       <time
                         dateTime={dueAt}
-                        className="pt-0.5 text-sm font-medium tabular-nums text-[#5A6A62]"
+                        className="pt-0.5 font-heading text-sm tabular-nums text-dusk"
                       >
                         {formatJstDueLabel(dueAt)}
                       </time>
                     ) : (
-                      <span className="pt-0.5 text-sm text-[#5A6A62]">
-                        期限なし
-                      </span>
+                      <span className="pt-0.5 text-sm text-dusk">期限なし</span>
                     )}
-                    <span className="line-clamp-2 text-[1.0625rem] leading-7 group-hover:text-[#1E6B43] group-focus-visible:rounded-md group-focus-visible:ring-2 group-focus-visible:ring-[#1E6B43]">
+                    <span className="line-clamp-2 text-[1.0625rem] leading-7 group-hover:text-primary group-focus-visible:rounded-md group-focus-visible:ring-2 group-focus-visible:ring-primary">
                       {item.scenario?.title ?? item.rawText}
                     </span>
                   </Link>
@@ -138,7 +142,7 @@ export function TodayList({ items: initialItems }: TodayListProps) {
                     variant="ghost"
                     onClick={() => handleDone(item.id)}
                     disabled={pending}
-                    className="h-8 rounded-full px-3 text-sm text-[#1E6B43] hover:bg-[#F7FBF8] hover:text-[#1E6B43]"
+                    className="h-8 rounded-full px-3 text-sm text-primary hover:bg-soft hover:text-primary"
                   >
                     {pendingId === item.id ? "完了しています" : "完了にする"}
                   </Button>

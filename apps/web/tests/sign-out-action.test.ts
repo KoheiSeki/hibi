@@ -9,7 +9,7 @@ const { createClientMock, redirectMock, signOutMock } = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 vi.mock("@/lib/auth/server", () => ({ createClient: createClientMock }));
 
-import { signOutAction } from "@/app/account/actions";
+import { signOutAction } from "@/app/(app)/settings/account/actions";
 
 describe("signOutAction", () => {
   beforeEach(() => {

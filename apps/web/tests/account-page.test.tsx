@@ -19,7 +19,7 @@ vi.mock("@/lib/api/server", () => ({
   getCurrentUserFromApi: getCurrentUserMock,
 }));
 
-import AccountPage from "@/app/account/page";
+import AccountPage from "@/app/(app)/settings/account/page";
 
 const user = {
   id: "11111111-1111-4111-8111-111111111111",

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-import { signOutAction } from "@/app/account/actions";
+import { signOutAction } from "@/app/(app)/settings/account/actions";
 
 import { FormSubmitButton } from "./form-submit-button";
 
 /**
- * アカウント画面の中身。画面の枠(ヘッダーとタブバー)は、`app/account/layout.tsx` が出す。
+ * アカウント画面の中身。画面の枠(ヘッダーとタブバー)は、`app/(app)/layout.tsx` が出す。
  *
  * 枠は、ここでは持たない。持つと、枠の中に、もう 1 つ枠が重なるため。
  *

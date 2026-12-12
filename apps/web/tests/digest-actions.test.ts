@@ -54,7 +54,7 @@ describe("retryDigestReportAction", () => {
     vi.clearAllMocks();
   });
 
-  it("revalidates /captures/digest and returns the report", async () => {
+  it("revalidates /views/digest and returns the report", async () => {
     retryDigestReportFromApiMock.mockResolvedValue({
       ok: true,
       data: pendingReport,
@@ -63,7 +63,7 @@ describe("retryDigestReportAction", () => {
     const state = await retryDigestReportAction("report-1");
 
     expect(retryDigestReportFromApiMock).toHaveBeenCalledWith("report-1");
-    expect(revalidatePathMock).toHaveBeenCalledWith("/captures/digest");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/views/digest");
     expect(state).toEqual({
       status: "success",
       data: pendingReport,

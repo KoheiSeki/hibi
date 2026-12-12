@@ -29,7 +29,7 @@ describe("signInAction", () => {
     });
   });
 
-  it("redirects a successful sign-in to the captures page", async () => {
+  it("redirects a successful sign-in to the today screen", async () => {
     signInMock.mockResolvedValue({ error: null });
 
     await expect(signInAction(createFormData())).rejects.toThrow(
@@ -39,7 +39,7 @@ describe("signInAction", () => {
       email: "week3@example.com",
       password: "password",
     });
-    expect(redirectMock).toHaveBeenCalledWith("/captures");
+    expect(redirectMock).toHaveBeenCalledWith("/today");
   });
 
   it("returns invalid credentials to the login page", async () => {

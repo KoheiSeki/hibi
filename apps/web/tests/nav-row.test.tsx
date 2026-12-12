@@ -5,10 +5,10 @@ import { NavRow } from "@/components/app/nav-row";
 describe("NavRow", () => {
   it("renders a link row with the label, the value and a chevron", () => {
     const html = renderToStaticMarkup(
-      <NavRow label="アカウント" value="Google" href="/account" />,
+      <NavRow label="アカウント" value="Google" href="/settings/account" />,
     );
 
-    expect(html).toContain('href="/account"');
+    expect(html).toContain('href="/settings/account"');
     expect(html).toContain("<a ");
     expect(html).toContain("アカウント");
     expect(html).toContain("Google");

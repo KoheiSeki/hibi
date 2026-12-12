@@ -26,8 +26,8 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
 
-import CaptureDetailPage from "@/app/captures/[captureId]/page";
-import CaptureNotFound from "@/app/captures/[captureId]/not-found";
+import CaptureDetailPage from "@/app/(app)/captures/[captureId]/page";
+import CaptureNotFound from "@/app/(app)/captures/[captureId]/not-found";
 
 describe("CaptureDetailPage", () => {
   beforeEach(() => {

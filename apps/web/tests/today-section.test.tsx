@@ -67,6 +67,8 @@ describe("TodaySection", () => {
     expect(html).toContain("09:00");
     expect(html).toContain('href="/captures/capture-1"');
     expect(html).toContain("完了にする");
+    expect(html).toContain("やること 1 件");
+    expect(html).toContain("<h2");
   });
 
   it("keeps the order of the API and omits the time without a deadline", async () => {
@@ -88,7 +90,9 @@ describe("TodaySection", () => {
 
     const html = renderToStaticMarkup(await TodaySection());
 
-    expect(html).toContain("今日やることはありません");
+    expect(html).toContain("記録すると、やることが、ここに並ぶ");
+    expect(html).not.toContain("今日やることはありません");
+    expect(html).not.toContain("やること 0 件");
     expect(html).not.toContain("完了にする");
   });
 
@@ -117,6 +121,6 @@ describe("TodaySection", () => {
     const html = renderToStaticMarkup(await TodaySection());
 
     expect(html).toContain("通信に失敗しました");
-    expect(html).not.toContain("今日やることはありません");
+    expect(html).not.toContain("記録すると、やることが、ここに並ぶ");
   });
 });
