@@ -38,6 +38,12 @@ CAPTURE_SCENARIO_ROUTES = frozenset(
 CAPTURE_SEARCH_MODE_KEYWORD = "keyword"
 CAPTURE_SEARCH_MODE_SEMANTIC = "semantic"
 CAPTURE_SEARCH_MODE_HYBRID = "hybrid"
+# mode を指定しない検索の方式。固有名詞を拾えない危険を避けるため hybrid にする
+CAPTURE_SEARCH_MODE_DEFAULT = CAPTURE_SEARCH_MODE_HYBRID
+# hybrid の RRF の定数と、keyword の重み。固有名詞を足した評価データ(v2)で、あらかじめ決めた
+# 基準に沿って選んだ値。理由と数字は docs/architecture/30-week10-5-evaluation-and-hybrid-search.md
+HYBRID_RRF_K = 10
+HYBRID_KEYWORD_WEIGHT = 0.25
 CAPTURE_SEARCH_LIMIT = 20
 
 TODAY_MAX_LIMIT = 20

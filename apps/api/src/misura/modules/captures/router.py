@@ -15,7 +15,7 @@ from misura.api.schemas import ApiResponse, ApiResponseWithMeta, CursorMeta
 from misura.auth.principal import Principal
 from misura.db.session import get_session
 from misura.modules.captures.constants import (
-    CAPTURE_SEARCH_MODE_KEYWORD,
+    CAPTURE_SEARCH_MODE_DEFAULT,
     TODAY_DEFAULT_LIMIT,
     TODAY_MAX_LIMIT,
     CaptureSearchMode,
@@ -241,14 +241,15 @@ async def list_today_captures(
 )
 async def search_captures(
     q: str = Query(min_length=1, max_length=200),
-    mode: Annotated[CaptureSearchMode, Query()] = CAPTURE_SEARCH_MODE_KEYWORD,
+    mode: Annotated[CaptureSearchMode, Query()] = CAPTURE_SEARCH_MODE_DEFAULT,
     principal: Principal = Depends(get_principal),
     service: CaptureService = Depends(_get_capture_service),
 ):
     """完了した記録を、自分の分だけ検索する。
 
-    mode=keyword は本文の語の重なり、mode=semantic は意味の近さで選ぶ。
-    mode=hybrid は両方の順位をまとめる。
+    mode を省くと hybrid で検索する。mode=hybrid は、本文の語の重なりと意味の近さの
+    両方の順位をまとめる。mode=keyword は本文の語の重なりだけ、mode=semantic は意味の
+    近さだけで選ぶ。
     近い順に最大20件を返し、見つからなければ空配列を返す。
     """
 

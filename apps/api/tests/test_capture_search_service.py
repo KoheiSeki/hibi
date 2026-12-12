@@ -10,12 +10,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from misura.ai.fake_clarification import FakeClarificationGenerator
 from misura.ai.fake_classifier import FakeCaptureClassifier
 from misura.ai.fake_embedder import FakeTextEmbedder
+from misura.modules.captures import service as service_module
 from misura.modules.captures.constants import (
+    CAPTURE_SEARCH_MODE_DEFAULT,
     CAPTURE_SEARCH_MODE_HYBRID,
     CAPTURE_SEARCH_MODE_KEYWORD,
     CAPTURE_SEARCH_MODE_SEMANTIC,
     CAPTURE_STATUS_COMPLETED,
     CAPTURE_STATUS_PENDING,
+    HYBRID_KEYWORD_WEIGHT,
+    HYBRID_RRF_K,
 )
 from misura.modules.captures.repository import CaptureRepository
 from misura.modules.captures.search import SearchDocument
@@ -171,8 +175,8 @@ _MILK_WORD_ID = UUID(int=4)
 @pytest.mark.asyncio
 async def test_hybrid_search_returns_the_captures_found_by_either_method() -> None:
     # 質問「ミルク」: 「牛乳を買う」は意味だけで見つかり、「ミルクを買う」は語だけで見つかる。
-    # keyword だけなら後者、semantic だけなら前者だけが返る。点は同じ 1/61 なので、
-    # capture_id の順に並ぶ
+    # keyword だけなら後者、semantic だけなら前者だけが返る。keyword の重みが 1 より小さいので、
+    # 意味だけで見つかった前者が上に来る
     repository = FakeSearchRepository(
         [*_default_captures(), _capture(_MILK_WORD_ID, "ミルクを買う")]
     )
@@ -182,6 +186,31 @@ async def test_hybrid_search_returns_the_captures_found_by_either_method() -> No
     )
 
     assert [capture.id for capture in found] == [_MILK_ID, _MILK_WORD_ID]
+
+
+def test_the_default_search_mode_is_hybrid_with_the_chosen_weights() -> None:
+    # 値は、v2 の評価で選んだ設定(docs/architecture/30-week10-5-evaluation-and-hybrid-search.md)
+    assert CAPTURE_SEARCH_MODE_DEFAULT == CAPTURE_SEARCH_MODE_HYBRID
+    assert HYBRID_RRF_K == 10
+    assert HYBRID_KEYWORD_WEIGHT == 0.25
+
+
+@pytest.mark.asyncio
+async def test_hybrid_search_passes_the_chosen_weights(monkeypatch: pytest.MonkeyPatch) -> None:
+    received: dict[str, object] = {}
+
+    async def fake_rank(*_: object, **kwargs: object) -> list[UUID]:
+        received.update(kwargs)
+        return []
+
+    monkeypatch.setattr(service_module, "rank_captures_by_hybrid", fake_rank)
+
+    await _service(FakeSearchRepository(_default_captures())).search_captures(
+        _query("牛乳", mode=CAPTURE_SEARCH_MODE_HYBRID)
+    )
+
+    assert received["rrf_k"] == HYBRID_RRF_K
+    assert received["keyword_weight"] == HYBRID_KEYWORD_WEIGHT
 
 
 @pytest.mark.asyncio
