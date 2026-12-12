@@ -42,7 +42,7 @@ type DigestReportCardProps = {
 };
 
 /**
- * 朝のダイジェストか週次レビューを 1 件、状態に合わせて出す。
+ * 今日(朝のダイジェスト)か先週(週次レビュー)を 1 件、状態に合わせて出す。
  *
  * ready は中身を、pending は「作っています」を出し、3 秒おきに読み直す。failed は
  * 理由の一言と「もう一度作る」を出す。もう一度作るのに成功したら、返った pending の
@@ -87,28 +87,22 @@ export function DigestReportCard({
 
   return (
     <section aria-labelledby={`digest-${report.id}`}>
-      <header className="grid grid-cols-[1.15rem_minmax(0,1fr)] items-baseline gap-3">
-        <span
-          aria-hidden="true"
-          className="size-3 translate-y-0.5 justify-self-center rounded-full border-2 border-primary bg-field"
-        />
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2
-            id={`digest-${report.id}`}
-            className="text-[1.3rem] font-medium leading-tight tracking-[0.04em] text-ink [font-family:var(--font-capture-display),serif]"
-          >
-            {isDaily ? "朝のダイジェスト" : "週次レビュー"}
-          </h2>
-          <time
-            dateTime={report.periodStart}
-            className="text-sm tabular-nums text-dusk"
-          >
-            {periodLabel}
-          </time>
-        </div>
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-thread pb-2">
+        <h2
+          id={`digest-${report.id}`}
+          className="font-heading text-lg leading-none tracking-[0.04em] text-ink"
+        >
+          {isDaily ? "今日" : "先週"}
+        </h2>
+        <time
+          dateTime={report.periodStart}
+          className="text-[13px] tabular-nums text-dusk"
+        >
+          {periodLabel}
+        </time>
       </header>
 
-      <div className="mt-3 pl-[calc(1.15rem+0.75rem)]">
+      <div className="mt-3">
         {report.status === "ready" ? (
           isDaily ? (
             <DailyDigestBody
@@ -191,10 +185,7 @@ function DailyDigestBody({
           今日やることはありません。
         </p>
       ) : (
-        <ul
-          className="relative mt-2 -ml-[calc(1.15rem+0.75rem)]"
-          aria-label="今日やることの上位"
-        >
+        <ul className="relative mt-2" aria-label="今日やることの上位">
           {items.map((item, index) => {
             const threadClass =
               items.length === 1

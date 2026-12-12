@@ -4,12 +4,11 @@
  * 5 つのタブは、それぞれこの定数の 1 つに対応する。URL の構成を変えるときに、
  * 書き換える場所をここ 1 か所にするため。
  *
- * `views` は、ビューの一覧の画面ができるまで、ダイジェストへ向ける。
  */
 export const ROUTES = {
   today: "/today",
   captures: "/captures",
-  views: "/views/digest",
+  views: "/views",
   digest: "/views/digest",
   settings: "/settings",
   account: "/settings/account",

@@ -24,5 +24,9 @@ describe("DigestPage", () => {
     expect(requireUserMock).toHaveBeenCalledOnce();
     expect(html).toContain("ダイジェスト");
     expect(html).toContain("digest-cards");
+    expect(html).toContain("<h1");
+    // 上に、ビューの一覧へ戻るリンク
+    expect(html).toContain('href="/views"');
+    expect(html).toContain("ビュー");
   });
 });
